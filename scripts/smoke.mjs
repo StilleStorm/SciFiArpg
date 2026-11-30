@@ -2764,15 +2764,29 @@ try {
     await shotOf(qp, 'S14-gate-after');
 
     await ev(() => { window.__game.state().player.suspended = false; });
+    // queued level-ups (the kills of a page of zones come at other levels) open the update form when the turn is calm: put them away
+    const putAwayUpdates = async () => {
+      for (let i = 0; i < 4; i++) {
+        await sleep(400);
+        if (!(await qp.locator('.sheet:not(.hidden) .entry').first().isVisible().catch(() => false))) return;
+        await qp.locator('.sheet:not(.hidden) .entry').first().click({ timeout: 2000 }).catch(() => undefined);
+        await qp.locator('.sheet:not(.hidden) .install').click({ timeout: 2000 }).catch(() => undefined);
+        await sleep(300);
+        await qp.locator('.sheet.assigning:not(.hidden) .report.later').click({ timeout: 2000 }).catch(() => undefined);
+      }
+    };
+    await putAwayUpdates();
     await turn(4);
+    await putAwayUpdates();
     await qp.waitForFunction(() => window.__game.state()?.enemies.some((e) => e.boss), null, { timeout: 8000 }).catch(() => undefined);
+    const turnedS14 = await ev(() => { const s = window.__game.state(); return { pi: s.pageIndex, turning: s.turning, status: s.status, modal: s.modal ?? null, n: s.enemies.length, sheets: [...document.querySelectorAll('.sheet:not(.hidden)')].map((n) => n.className) }; });
     await sleep(600);
     const boss = await ev(() => {
       const b = window.__game.state().enemies.find((e) => e.boss);
       const v = document.querySelector('[data-part=variant]');
       return b ? { hp: b.hpMax, range: b.attackRange, loc: window.__game.state().page.location, variant: v?.textContent ?? null, arm: document.querySelectorAll('#world g[data-kind="enemy"] [data-part=arm]').length } : null;
     });
-    check('S14 boss: Prototyp on the biuro hall has attackRange 60, the variant line and its one extra arm', boss !== null && boss.range === 60 && boss.loc === 'biuro' && boss.variant === 'Prototyp, seria 3, wersja biurowa' && boss.arm === 1, JSON.stringify(boss));
+    check('S14 boss: Prototyp on the biuro hall has attackRange 60, the variant line and its one extra arm', boss !== null && boss.range === 60 && boss.loc === 'biuro' && boss.variant === 'Prototyp, seria 3, wersja biurowa' && boss.arm === 1, JSON.stringify({ boss, turnedS14 }));
     await shotOf(qp, 'S14-boss');
     if (boss) {
       let first = null;

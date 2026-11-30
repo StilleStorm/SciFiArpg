@@ -584,10 +584,57 @@ export function atExit(page: Page, pos: Vec): boolean {
  * Push a circle out of obstacles and keep it inside the page walls. Mutates `pos`.
  * Returns the wall that was hit, if any (used for the "margines" note).
  */
+/** Colliders of a page bucketed in COLLIDE_CELL cells (a page of zones has hundreds); rebuilt when the obstacle list changes. */
+interface CollideGrid {
+  obstacles: readonly Obstacle[];
+  count: number;
+  all: Circle[];
+  maxR: number;
+  cols: number;
+  rows: number;
+  cells: number[][];
+}
+const COLLIDE_CELL = 200;
+const collideGrids = new WeakMap<Page, CollideGrid>();
+function collideGrid(page: Page): CollideGrid {
+  const g = collideGrids.get(page);
+  if (g && g.obstacles === page.obstacles && g.count === page.obstacles.length) return g;
+  const all = page.obstacles.flatMap((o) => o.colliders);
+  const cols = Math.max(1, Math.ceil(page.w / COLLIDE_CELL));
+  const rows = Math.max(1, Math.ceil(page.h / COLLIDE_CELL));
+  const cells: number[][] = Array.from({ length: cols * rows }, () => []);
+  let maxR = 0;
+  all.forEach((c, i) => {
+    maxR = Math.max(maxR, c.r);
+    const cx = Math.min(cols - 1, Math.max(0, Math.floor(c.x / COLLIDE_CELL)));
+    const cy = Math.min(rows - 1, Math.max(0, Math.floor(c.y / COLLIDE_CELL)));
+    cells[cy * cols + cx]?.push(i);
+  });
+  const made = { obstacles: page.obstacles, count: page.obstacles.length, all, maxR, cols, rows, cells };
+  collideGrids.set(page, made);
+  return made;
+}
+
+/** Indices (in page order) of the colliders that may touch a body of radius `r` at `pos`. */
+function nearColliders(g: CollideGrid, pos: Vec, r: number, out: number[]): number[] {
+  out.length = 0;
+  const reach = g.maxR + r;
+  const x0 = Math.max(0, Math.floor((pos.x - reach) / COLLIDE_CELL));
+  const x1 = Math.min(g.cols - 1, Math.floor((pos.x + reach) / COLLIDE_CELL));
+  const y0 = Math.max(0, Math.floor((pos.y - reach) / COLLIDE_CELL));
+  const y1 = Math.min(g.rows - 1, Math.floor((pos.y + reach) / COLLIDE_CELL));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) for (const i of g.cells[y * g.cols + x] ?? []) out.push(i);
+  return out.sort((a, b) => a - b);
+}
+const nearBuf: number[] = [];
+
 export function resolveMove(page: Page, pos: Vec, r: number): Side | null {
+  const grid = collideGrid(page);
   for (let pass = 0; pass < 2; pass++) {
-    for (const o of page.obstacles) {
-      for (const c of o.colliders) {
+    for (const i of nearColliders(grid, pos, r, nearBuf)) {
+      {
+        const c = grid.all[i];
+        if (!c) continue;
         const dx = pos.x - c.x;
         const dy = pos.y - c.y;
         const d = Math.hypot(dx, dy);
