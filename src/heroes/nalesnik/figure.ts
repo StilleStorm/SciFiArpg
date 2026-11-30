@@ -129,9 +129,9 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
   ]);
   named.disc = lie;
 
-  // rolling: the face of the disc as a narrow ellipse, its edge beside it on the shaded right
+  // rolling: the face of the disc as a narrow ellipse, its edge beside it on the shaded right; the craters keep to the rim
   const pores = el('g', { 'data-part': 'pores' }, [
-    el('path', { d: circlePath(-12, -4, 4.4) + circlePath(10, -10, 3.2) + circlePath(-4, 11, 3.8), 'stroke-width': WHEEL_DETAIL_W, 'vector-effect': 'non-scaling-stroke' }),
+    el('path', { d: circlePath(-11, -14, 3.2) + circlePath(15, -8, 2.6) + circlePath(-5, 17, 3), 'stroke-width': WHEEL_DETAIL_W, 'vector-effect': 'non-scaling-stroke' }),
   ]);
   named.pores = pores;
   const wheelInk = el('path', { d: `M0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 0 0-${RX}Z`, fill: 'url(#hatch)', stroke: 'none' });
@@ -141,6 +141,9 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
     el('path', { d: `M-5.56-16.54A${WHEEL_RX} ${RX} 0 0 1 0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 1-6.3-14.16` }),
     el('path', { d: `M0-${RX}A${WHEEL_RX} ${RX} 0 0 1 0 ${RX}`, 'stroke-width': detailW }),
     el('g', { transform: `scale(${n2(WHEEL_RX / RX)} 1)` }, [pores]),
+    // the face stays on the narrow disc and stays upright while the craters turn round it (without it two craters read as eyes)
+    el('path', { d: circlePath(-2.6, -4.6, 2.3) + circlePath(3.2, -5, 1.9), fill: PAPER, 'stroke-width': detailW }),
+    el('path', { d: 'M-5-8.8Q-2.6-10.4-0.2-9M-1.4 3.6H1.8L3.2 2.4M-1.5-4.5h.01M4.1-4.9h.01' }),
   ]);
   hide(wheel, true);
 

@@ -69,14 +69,15 @@ export const figureDef: FigureDef = {
     },
     // the head in profile: the hat (crown open at the lit side), the nose that has been everywhere, the two strokes of the moustache
     head: {
-      paper: [`M-2.4-14Q-4.8-17.4-4.4-21.2L-4.2-24.6H5.4L5.6-22.8L11.4-19.9L6.5-18.6L6.2-16.2Q5.8-14.4 3.4-14.4L3-13.4Z${BRIM}M-5.8-26L-4.8-31.6Q-2.4-33.6 0.4-32.2Q3.4-33.6 5.6-31.4L6.6-25.8Z`],
+      paper: [`M-2.4-14Q-4.8-17.4-4.4-21.2L-4.2-24.6H5.4L5.6-22.8L10.6-20.9L6.5-19.8L6.2-16.2Q5.8-14.4 3.4-14.4L3-13.4Z${BRIM}M-5.8-26L-4.8-31.6Q-2.4-33.6 0.4-32.2Q3.4-33.6 5.6-31.4L6.6-25.8Z`],
       body: [
         `${BRIM}M-5.8-26L-5.3-29M-4.4-32Q-2.4-33.6 0.4-32.2Q3.4-33.6 5.6-31.4L6.6-25.8` +
-          'M-2.6-14.8Q-4.8-17.4-4.4-21.2L-4.3-23M5.5-23.2L5.6-22.8L11.4-19.9L6.6-18.7' +
-          'M6.9-17.5Q9.6-17.4 10.2-14.8M5.8-17.4Q4.2-15.6 2-16.2M6.2-15.4Q5.6-14 3.2-14.2',
+          'M-2.6-14.8Q-4.8-17.4-4.4-21.2L-4.3-23M5.5-23.2L5.6-22.8L10.6-20.9L6.6-19.9' +
+          'M6.2-15.4Q5.6-14 3.2-14.2',
       ],
-      // the hat band, the eye under a level brow
-      detail: [`M-5.5-28Q0.6-29.4 6.3-27.8${circlePath(3.4, -20.2, 1.9)}M1.4-22L5.6-21.6`],
+      // the hat band, the eye under a level brow; the moustache in the thin pen, drooping, a strip of paper clear under the
+      // nose (in the contour pen the two closed into a beak at play size)
+      detail: [`M-5.5-28Q0.6-29.4 6.3-27.8${circlePath(3.4, -20.2, 1.9)}M1.4-22L5.6-21.6M6.8-17Q8.9-16.6 9-13.9M5.7-17Q4.4-15.4 2.4-15.8`],
       dots: ['M4.4-20h.01'],
     },
   },

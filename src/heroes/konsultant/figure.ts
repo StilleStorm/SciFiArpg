@@ -11,7 +11,7 @@ import { circlePath, hide, setPart, type DriveCtx, type FigureDef, type HeroFigu
 import { attackWeight, clamp01, keyframes, LASH_BACK_MS, LASH_OUT_MS, neutralPose, smooth, THROW_DEG, type HeroPose } from '../poseKit';
 
 /** Where each part turns, in figure units: the near arm at its shoulder, the head at the neck, the cord where it leaves the headset. */
-const PIVOT = { shoulder: [-6.4, -11], neck: [1.5, -14.6], cord: [-8, -18] } as const;
+const PIVOT = { shoulder: [-6.4, -11], neck: [1.5, -14.6], cord: [-1.6, -18.2] } as const;
 /** One walk pose of his short quick steps, ms. */
 const POSE_MS = 85;
 /** The hand the ticket leaves and the cord is lashed from, figure units. */
@@ -55,9 +55,10 @@ export const figureDef: FigureDef = {
   dots: ['M2.1-0.6h.01M2.2 2.6h.01'],
   circles: [],
   parts: {
-    // the cord: out from behind the head, kinked down the back to the ground, and the plug with its two pins
+    // the cord: it drops from the ear cup straight to the back of the shoulder (arched out behind the head it read as a pack
+    // on his back), hangs kinked off the back to the ground, and ends in the plug with its two pins
     cable: {
-      body: [`M-1.5-18.6Q-10.4-20.6-13.6-13${kinks(-2.4, 27, 9, 3.2)}Q-16.4 18.6-19.8 18.4M-19.8 16.4v4h-3.6v-4ZM-23.4 17.5h-2.2M-23.4 19.3h-2.2`],
+      body: [`M-1.6-18.2L-10.8-11.2${kinks(-5.2, 25.2, 8, 3)}Q-16.4 18.6-19.8 18.4M-19.8 16.4v4h-3.6v-4ZM-23.4 17.5h-2.2M-23.4 19.3h-2.2`],
     },
     // the pad of tickets in the far hand: binding strip, two typed lines, the number box; the thumb on its edge
     ticket: {

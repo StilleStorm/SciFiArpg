@@ -1,7 +1,7 @@
 /**
  * The Petlowiec's drawing and his motion (ART-2, on the rig of ART-1): a cosmonaut who arrived before departing, calm, slightly
  * doubled. The helmet is two fifths of his height, with an aerial; under it a stubby suit with one chest panel and a backpack. Two
- * pupils sit low in the visor. The dashed arc behind the helmet is his echo: it hugs the helmet while he stands and hangs where
+ * eyes look out of the flat visor. The dashed arc behind the helmet is his echo: it hugs the helmet while he stands and hangs where
  * the helmet was one pose ago while he walks. He checks his wrist, then makes the same gesture again.
  */
 import { el, n2 } from '../../render/svg';
@@ -39,15 +39,17 @@ export const figureDef: FigureDef = {
   hatch: ['M-14.4-6.8H-7.6V3.4H-14.4Z'],
   circles: [],
   parts: {
-    // the helmet, open at the upper left; the aerial and its knob; the visor wraps round the front, two pupils low in it
+    // the helmet, open at the upper left; the aerial and its knob; the flat visor across the front, two eyes in it
     head: {
       paper: [circlePath(1.5, -18.8, 9.4)],
       body: [`M-4.09-26.36A9.4 9.4 0 1 1-6.06-24.39M-0.9-27.9L-3.4-36${circlePath(-3.8, -37.4, 1.4)}`],
       detail: [
-        // the visor, its glint, the neck seal, the radio disc over the ear
-        `M9.1-24.3Q5-27 1.6-23.2Q-0.4-19.6 1.6-16.2Q4.6-12.6 9.2-13.6M3-21.4Q3.8-23.4 5.8-24M-5-12.6Q1.6-9.8 8.2-12.9${circlePath(-4.4, -17.8, 2)}`,
+        // the visor as a flat window (a round one closed with the helmet into a single eye), two eyes in it, the far one
+        // smaller; the neck seal, the radio disc over the ear
+        `M10.2-22.4H1.4Q-0.8-22.4-0.8-20.2V-17Q-0.8-14.8 1.4-14.8H10${circlePath(3.7, -18.5, 1.9)}${circlePath(8.1, -18.7, 1.5)}` +
+          `M-5-12.6Q1.6-9.8 8.2-12.9${circlePath(-4.4, -17.8, 2)}`,
       ],
-      dots: ['M5.4-17h.01M8.6-17.2h.01'],
+      dots: ['M4.7-18.4h.01M8.8-18.6h.01'],
     },
     // the near arm and its glove, the instrument strapped to the wrist
     arm: {
