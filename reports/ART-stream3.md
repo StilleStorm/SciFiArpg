@@ -34,3 +34,6 @@
 - Thinly verified: the builder opened one portrait frame and made no fix pass; the hand variant has not been seen rendered; night, landscape, tiers and elites were not reviewed. The lead opened only boss-wygenerowane.png. Needs a look review.
 - SEAM (`src/enemies/partsBosses.ts`, ART-4 A): Hipoteza is built from `bearArt(2)`, `dragonWings(1)`, `dragonTail()`; the bear's back is now a taller hump and the wing root sits about 15 units inside it (visible in boss-wygenerowane.png). Lift the wing root.
 - Still open: the four ART-2 look fixes (budget), ART-7, ART-6, frame time with 40 enemies.
+
+## Round 4 (finishing pass)
+- Wygenerowane reviewed on rendered frames (bodies, tiers, elites, night, landscape; new `scripts/shot-generated.mjs` pins seeds so all four bodies show). Dragon and nogacz kept. Hand redrawn twice (it read as a jellyfish in a hat, then as a crowned head): now a low palm on seven spread, curved fingers, thumb propped behind, wrist leaning back into a cuff and an open sleeve; `ownLegLen` 36 to 30, anchors moved (drawing values only). Bear: the ears stood touching and read as wool; now two apart on the skull, the third on the hump. `npm run check` exit 0.

@@ -2,7 +2,7 @@
  * Wygenerowane: the probable beasts, plausible from afar and wrong up close (ART-direction 3). Four bodies with four
  * outlines: a dragon (thick neck, open jaw, one raised wing, a spade on the tail), a thing that is mostly legs (one great
  * eye carried on five to seven arched stilts), the "ewentualny" bear (a hump with the head carried low under it, one to
- * three ears) and a hand walking on its seven fingers (palm, shirt cuff, the eye in the palm).
+ * three ears) and a hand walking on its seven fingers (palm, shirt cuff, the eye in the palm, a thumb propped behind).
  * Every body is paper under a solid contour whose pen lifts once at the upper-left; only the legs take the family's dashes
  * (render/enemyFigures.ts reads `dotted`). The eye is the lashed almond, one per body; the `eye` decoration adds two, so
  * a figure has one or three and never two. One hatched region each, on the under or right side.
@@ -178,10 +178,11 @@ const nogacz: BodyPart = {
 // ---------- ewentualny bear ----------
 
 const BEAR_HIPS = [-15, -8, 10, 17];
+// two on the skull, apart enough to stay two (side by side they read as a sheep's wool); the third sits wrong, on the hump
 const EAR_AT: readonly (readonly [number, number])[] = [
-  [19.4, -32.6],
-  [30.2, -30.6],
-  [24.6, -33],
+  [20, -34],
+  [29.8, -31.8],
+  [9.6, -40],
 ];
 
 /**
@@ -193,7 +194,7 @@ export function bearArt(v: number): Art {
   let ear = '';
   for (let i = 0; i < ears; i++) {
     const c = EAR_AT[i];
-    if (c) ear += `M${r1(c[0] - 2.8)} ${r1(c[1] + 1.4)}a3.2 3.2 0 1 1 5.6-1`;
+    if (c) ear += `M${r1(c[0] - 3)} ${r1(c[1] + 2)}a3.5 3.5 0 1 1 6-1.2`;
   }
   return {
     paper:
@@ -250,26 +251,29 @@ const bear: BodyPart = {
 // ---------- hand with seven fingers ----------
 
 const HAND_HIPS = [-18, -12, -6, 0, 6, 12, 18];
-const FINGER_LEN = [30, 33, 35, 36, 35, 33, 30];
+const FINGER_LEN = [24, 27, 29, 30, 29, 27, 24];
 
 /**
- * Seven fingers to walk on: each a tapered outline with one knuckle and a round tip, fanned a little outward. Every other
- * finger is a far one and comes down short.
+ * Seven fingers to walk on, as a hand crawls: each goes out to a knuckle and then down to a round tip, so the row
+ * spreads wider than the palm. Every other finger is a far one and comes down short.
  */
 function handLegs(_v: number, phase: 0 | 1): string[] {
   return HAND_HIPS.map((hx, i) => {
     const k = (i + phase) % 2 === 0 ? 1.5 : -1.5;
-    const len = (FINGER_LEN[i] ?? 32) - (i % 2 === 1 ? 2 : 0);
-    const a = hx * 0.14 + k;
-    const b = hx * 0.2 + k * 0.3;
-    const y1 = r1(len * 0.45);
-    const y2 = r1(len - 1.5);
+    const len = (FINGER_LEN[i] ?? 26) - (i % 2 === 1 ? 2 : 0);
+    const a = hx * 0.4 + k;
+    const b = hx * 0.5 + k * 0.3;
+    const y1 = r1(len * 0.42);
+    // the second joint is one curve round the tip (its control point hangs as far under the tip as the knuckle is over it)
     return (
-      `M${r1(hx - 1.9)} 0L${r1(hx - 1.9 + a)} ${y1}L${r1(hx - 1.3 + b)} ${y2}` +
-      `Q${r1(hx + b)} ${r1(len + 1.5)} ${r1(hx + 1.3 + b)} ${y2}L${r1(hx + 1.9 + a)} ${y1}L${r1(hx + 1.9)} 0`
+      `M${r1(hx - 2.5)} 0L${r1(hx - 2.4 + a)} ${y1}` +
+      `Q${r1(hx + b * 2 - a)} ${r1(len * 2 - y1)} ${r1(hx + 2.4 + a)} ${y1}L${r1(hx + 2.5)} 0`
     );
   });
 }
+
+/** The open end of the sleeve: an ellipse across the forearm, which leans back. */
+const SLEEVE_MOUTH = 'a8.5 2.8-21 1 0 15.8-6.2a8.5 2.8-21 1 0-15.8 6.2';
 
 const hand: BodyPart = {
   id: 'hand',
@@ -278,27 +282,34 @@ const hand: BodyPart = {
   w: 44,
   h: 38,
   neck: null,
-  anchors: { topL: { x: -16, y: -25 }, topR: { x: 15, y: -26 }, back: { x: -21, y: -14 }, front: { x: -12.6, y: -8 }, side: { x: 6, y: -6.4 } },
+  anchors: { topL: { x: -12, y: -35 }, topR: { x: 14, y: -16 }, back: { x: -19, y: -12 }, front: { x: -11.5, y: -6.5 }, side: { x: 12, y: -5 } },
   variants: 1,
   rise: 0,
   headChance: 0,
   dotted: 0.4,
-  ownLegLen: 36,
+  ownLegLen: 30,
   ownLegs: handLegs,
-  // a palm walking on its seven fingers: a shirt cuff with its button where the wrist ends, a row of knuckles over the
-  // fingers, one lashed eye in the palm and the life line beside it
+  // a hand crawling on its seven fingers: a low slab of a palm, the thumb propped down behind it, the wrist rising
+  // backward into a shirt cuff with its button and a stub of sleeve that ends in its own open mouth; one lashed eye
   draw: () => ({
     art: {
-      paper: 'M-21 0C-23-12-21-23-11-28L-12-37.4L9.6-38L12-28C21-24 23-12 21 0Z',
-      hatch: 'M12.6-27.6C21-24 23-12 21 0L15 0C17-11 15.6-20 12.6-27.6Z',
+      paper:
+        'M-21 0L-21-2.6Q-24-2-24.6 2.4Q-27.4 10-30 3Q-30-8-20.6-10C-20.4-13-19-16-15.5-17.5' +
+        'L-18-24L-20-31.7L-4.2-37.9L2.1-24.3L6-21.5C15-19 21-12 21 0Z',
+      hatch: 'M15.4 0Q17-12 6-21.5C15-19 21-12 21 0Z',
       line:
-        'M-21 .5C-23-12-21-22.4-13.6-26.6' +
-        'M-11-28.4L-12.2-37.4L9.8-38.2L12-28C21-24 23-12 21 .5' +
+        // the back of the hand, round the thumb, down to the first knuckle
+        'M-15.5-17.5C-19-16-20.4-13-20.6-10Q-30-8-30 3Q-27.4 10-24.6 2.4Q-24-2-21-2.6L-21 .5' +
+        'M6-21.5C15-19 21-12 21 .5' +
         'M-21 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0' +
-        almond(3, -16, 7.6, 7.8) +
-        dot(6.4, -33.4),
-      thin: 'M-11-28.6L12-28.2M-17-19Q-8-17-6-9' + lashes(3, -16, 7.6, 7.8, 3.6),
-      ink: circ(5.2, -16, 2.3),
+        // the cuff, the two sides of the sleeve, its open end
+        'M-15.5-17.5L2.1-24.3L-.4-30.8L-18-24Z' +
+        'M-1.3-30.4L-4.2-37.9M-17.1-24.3L-20-31.7' +
+        SLEEVE_MOUTH +
+        almond(4, -10.4, 6.6, 7) +
+        dot(-4.3, -25.5),
+      thin: 'M-20.6-10Q-14-9.4-12.4-2.6' + lashes(4, -10.4, 6.6, 7, 2.8),
+      ink: circ(5.8, -10.4, 2.1),
     },
     hips: HAND_HIPS,
   }),
