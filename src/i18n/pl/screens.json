@@ -70,8 +70,8 @@
     "importConfirm": "Zastąp zapis",
     "importCancel": "Anuluj",
     "importDone": "Archiwum wczytano. Zapis zastąpiono.",
-    "importBadFile": "Plik nie jest archiwum tej gry. Zapis nie został zmieniony.",
-    "importNewer": "Plik sporządzono w nowszej wersji gry. Zapis nie został zmieniony.",
+    "importBadFile": "Plik nie jest archiwum tej gry. Zapisu nie zmieniono.",
+    "importNewer": "Plik sporządzono w nowszej wersji gry. Zapisu nie zmieniono.",
     "exportDone": "Archiwum przygotowano do pobrania.",
     "exportFailed": "Przeglądarka odmówiła zapisania pliku. Odmowy nie uzasadniono."
   },
@@ -203,7 +203,7 @@
   },
   "pageStamp": "Strona {page}",
   "victoryStamp": "Rozpatrzono",
-  "noBoss": "Przeciwnika ostatniej strony nie przydzielono. Strona zostaje zamknięta bez niego.",
+  "noBoss": "Przeciwnika ostatniej strony nie przydzielono. Stronę zamyka się bez niego.",
   "pause": {
     "title": "Zgłoszenie wstrzymane",
     "sub": "Zgłoszenie nr {number}. {planet}, strona {page} z {total}.",
@@ -271,7 +271,7 @@
     "dropConfirm": "Porzuć i zacznij nowe",
     "dropCancel": "Zostaw otwarte",
     "gate": {
-      "boss": "Przejście zablokowano do rozpatrzenia sprawy z udziałem osoby decyzyjnej. Osoba decyzyjna jest na tej stronie.",
+      "boss": "Przejście zablokowano do czasu rozpatrzenia sprawy z udziałem osoby decyzyjnej. Osoba decyzyjna jest na tej stronie.",
       "teczka": "Przejście zablokowano do czasu dołączenia teczki. Teczki leżą na stronach.",
       "quest": "Przejście zablokowano do czasu wykonania zgłoszenia z tablicy. Tablica jest w bazie.",
       "lifted": "Przejście odblokowano. Warunek uznano za spełniony."
@@ -296,7 +296,7 @@
         "2": "Lądowisko oznaczono okręgiem. Okrąg jest starszy niż lądowanie."
       },
       "wioska": {
-        "0": "Wioska. Z kominów idzie dym, co uznano za wystarczający dowód istnienia mieszkańców.",
+        "0": "Wioska. Z kominów idzie dym. Mieszkańców uznano za istniejących.",
         "1": "Wioska liczy cztery chaty i paczkomat. Najstarszy jest paczkomat.",
         "2": "Wioska. Drogowskaz przy wjeździe wskazuje drogę do wioski."
       },
@@ -481,7 +481,7 @@
     "reach": {
       "0": {
         "title": "Odbiór na miejscu",
-        "text": "Dotrzeć do strony {count} zgłoszenia i potwierdzić swoją obecność. Obecność potwierdza się obecnością."
+        "text": "Dotrzeć do strony {count} zgłoszenia i potwierdzić obecność. Obecność potwierdza się obecnością."
       },
       "1": {
         "title": "Wizja lokalna",

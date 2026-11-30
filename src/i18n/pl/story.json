@@ -18,7 +18,7 @@
       "lines": {
         "1": "Wnioskodawca stawił się na planecie przydzielonej i wniósł o zmianę przydziału. Zgłoszenie przyjęto.",
         "2": "Według akt planeta jest magazynem przesyłek zaległych. Na miejscu stwierdzono przedmieście z urządzeniami.",
-        "3": "Zjawisko lokalne: urządzenia wymagające aktualizacji. Zgłoszenie zostanie rozpatrzone po usunięciu zjawiska."
+        "3": "Zjawisko lokalne: urządzenia wymagające aktualizacji. Aktualizację przeprowadza się przez skreślenie."
       },
       "hero": {
         "pralka": "Program rozpoczęto. Planeta nie odpowiada opisowi. Ja też nie. Wniosek o osobowość w toku.",
@@ -53,9 +53,9 @@
       "b": {
         "title": "Rzeczy pozostawione",
         "text": {
-          "one": "Bagaż wnioskodawcy doręczono na planetę zgodną z aktami. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztukę.",
-          "few": "Bagaż wnioskodawcy doręczono na planetę zgodną z aktami. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuki.",
-          "many": "Bagaż wnioskodawcy doręczono na planetę zgodną z aktami. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuk."
+          "one": "Bagaż wnioskodawcy doręczono na planetę właściwą. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztukę.",
+          "few": "Bagaż wnioskodawcy doręczono na planetę właściwą. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuki.",
+          "many": "Bagaż wnioskodawcy doręczono na planetę właściwą. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuk."
         }
       },
       "c": {
@@ -183,7 +183,7 @@
       "name": "Pełnomocnik ds. Aktualizacji",
       "role": "Komisja do Spraw Zjawisk Lokalnych, oddział terenowy (w aktualizacji)",
       "line0": "Oddział jest w trakcie aktualizacji. Do jej zakończenia działa w trybie ograniczonym, to jest jak zawsze.",
-      "line1": "Po usunięciu zjawiska zgłoszenie podlega eskalacji. Eskalacja oznacza więcej formularzy.",
+      "line1": "Po usunięciu zjawiska zgłoszenie podlega eskalacji. Eskalacja oznacza większy formularz. Miejsca na odpowiedź nie powiększono.",
       "line2": "Pełnomocnik posiada pełnomocnictwo. Pełnomocnictwo wymaga aktualizacji."
     },
     "gate": {
@@ -252,7 +252,7 @@
     "rewritten": {
       "lines": {
         "1": "Sprawę przepisano. Eskalację uznano za zakończoną, a instancję drugą za pierwszą.",
-        "2": "Wnioskodawca wraca do miasta. Powiadomienia odebrano. Miasto wysyła nowe."
+        "2": "Wnioskodawca wraca do miasta. Powiadomienia odebrano. Miasto powiadamia o odbiorze."
       }
     },
     "clerk": {
@@ -278,9 +278,9 @@
       "c": {
         "title": "Załączniki",
         "text": {
-          "one": "Eskalacja wymaga załączników. Załączniki dołączono, a następnie rozesłano po mieście. Zebrać {count} załącznik i dołączyć ponownie.",
-          "few": "Eskalacja wymaga załączników. Załączniki dołączono, a następnie rozesłano po mieście. Zebrać {count} załączniki i dołączyć ponownie.",
-          "many": "Eskalacja wymaga załączników. Załączniki dołączono, a następnie rozesłano po mieście. Zebrać {count} załączników i dołączyć ponownie."
+          "one": "Eskalacja wymaga załączników. Załączniki rozesłano po mieście jako powiadomienia. Zebrać {count} załącznik i dołączyć ponownie.",
+          "few": "Eskalacja wymaga załączników. Załączniki rozesłano po mieście jako powiadomienia. Zebrać {count} załączniki i dołączyć ponownie.",
+          "many": "Eskalacja wymaga załączników. Załączniki rozesłano po mieście jako powiadomienia. Zebrać {count} załączników i dołączyć ponownie."
         }
       }
     },
@@ -354,9 +354,9 @@
       "c": {
         "title": "Koszyk",
         "text": {
-          "one": "Koszyk wnioskodawcy tęskni. Jego zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkt. Zakupu nie przewidziano.",
-          "few": "Koszyk wnioskodawcy tęskni. Jego zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkty. Zakupu nie przewidziano.",
-          "many": "Koszyk wnioskodawcy tęskni. Jego zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produktów. Zakupu nie przewidziano."
+          "one": "Koszyk nie ma właściciela. Zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkt. Zakupu nie przewidziano.",
+          "few": "Koszyk nie ma właściciela. Zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkty. Zakupu nie przewidziano.",
+          "many": "Koszyk nie ma właściciela. Zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produktów. Zakupu nie przewidziano."
         }
       }
     },
@@ -488,9 +488,9 @@
       "a": {
         "title": "Weryfikacja negatywna",
         "text": {
-          "one": "Zjawiska wygenerowane weryfikuje się przez skreślenie. Zjawisko skreślone uznaje się za niepotwierdzone. Innego wyniku weryfikacji nie przewidziano. Zweryfikować {count} zjawisko.",
-          "few": "Zjawiska wygenerowane weryfikuje się przez skreślenie. Zjawisko skreślone uznaje się za niepotwierdzone. Innego wyniku weryfikacji nie przewidziano. Zweryfikować {count} zjawiska.",
-          "many": "Zjawiska wygenerowane weryfikuje się przez skreślenie. Zjawisko skreślone uznaje się za niepotwierdzone. Innego wyniku weryfikacji nie przewidziano. Zweryfikować {count} zjawisk."
+          "one": "Zjawiska wygenerowane weryfikuje się po cichu, przez skreślenie. Wynik weryfikacji jest negatywny. Innego nie przewidziano. Zweryfikować {count} zjawisko.",
+          "few": "Zjawiska wygenerowane weryfikuje się po cichu, przez skreślenie. Wynik weryfikacji jest negatywny. Innego nie przewidziano. Zweryfikować {count} zjawiska.",
+          "many": "Zjawiska wygenerowane weryfikuje się po cichu, przez skreślenie. Wynik weryfikacji jest negatywny. Innego nie przewidziano. Zweryfikować {count} zjawisk."
         }
       },
       "b": {
@@ -529,7 +529,7 @@
   "p8": {
     "card": {
       "lines": {
-        "1": "Zjawisko na planecie poprzedniej zweryfikowano negatywnie. Wnioskodawcy nie zweryfikowano. Zgłoszenie przekazano na planetę następną w drodze domniemania.",
+        "1": "Zjawisko na planecie poprzedniej zweryfikowano negatywnie. Wnioskodawcy nie zweryfikowano. Zgłoszenie przekazano mimo to.",
         "2": "Według akt planeta jest obserwatorium Komisji, chwilowo niedostępnym. Na miejscu stwierdzono planetę wygenerowaną. Na wyżynę schodzi się tu przez jaskinię.",
         "3": "Zjawisko lokalne: istoty istniejące w drodze domniemania. Grawitacja ma charakter doradczy."
       },
@@ -609,7 +609,7 @@
         "pralka": "Awaria. Procedurę znam: wyłączyć, odczekać, włączyć. Obserwatorium nie ma wyłącznika. Ja mam i nie pozwalam go dotykać.",
         "konsultant": "Z powodu awarii czas oczekiwania może się wydłużyć. Czytałem to z kartki codziennie. Awarii wtedy nie było.",
         "petlowiec": "Po siedemnastej czas płynie wstecz. U mnie od rana. Pierwszy raz jestem zgodny z regulaminem.",
-        "kartograf": "W archiwum leżą akta wszystkich planet z listy. Każdy opis pasuje do planety sąsiedniej. Błąd jest stały, więc nie jest błędem pomiaru.",
+        "kartograf": "W archiwum leżą akta wszystkich planet z listy. Każdy opis pasuje do planety następnej. Błąd jest stały, więc nie jest błędem pomiaru.",
         "nalesnik": "Stąd oglądała mnie Komisja ds. Kulistości. Z boku. Ciała nie stwierdzono."
       }
     },
@@ -657,7 +657,7 @@
       "spor1": {
         "comment": "Przedstawiam planetę wnioskodawcy zgodnie z aktami. Wizualizacja ma charakter poglądowy. Stan faktyczny może się różnić.",
         "reply": {
-          "mechaniczny": "Obraz zdejmuje się ze sztalugi. Sztaluga ma trzy nogi, wystarczy jedna.",
+          "mechaniczny": "Obraz zdejmuje się ze sztalugi. Sztaluga stoi, dopóki ma trzy nogi.",
           "regulaminowy": "Charakter poglądowy wymaga oznaczenia w rogu. Oznaczenia nie umieszczono.",
           "egzystencjalny": "Stan faktyczny nie różni się od siebie. Różni się wizualizacja. Różnicę zapisuje się na jej rachunek."
         }
