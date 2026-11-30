@@ -46,6 +46,19 @@ describe('Q2 page turn: the hero does not bring the last page along', () => {
   });
 });
 
+describe('Q2 page turn: Numer sprawy stays with its sheet', () => {
+  // Q2-312: enterPage cleared the zones (the drawn number) but not `s.hero.numer`, so stepNumer handed the +35% to an enemy of
+  // the new page standing near the old coordinates, with no marker drawn.
+  it('Q2-312 the case number does not cross a page turn', () => {
+    const bus = createBus();
+    const s = quiet(15, 'parzystosc');
+    s.hero.numer = { id: 9999, until: s.time + 10, handovers: 0, number: 1234, x: 600, y: 800 };
+    enterPage(s, bus, 1);
+    expect(s.hero.numer).toBe(null);
+    expect(s.zones.some((z) => z.variant === 'numer')).toBe(false);
+  });
+});
+
 describe('Q2 step: a sheet opened inside a step stops the rest of it', () => {
   /** heroes/layer.ts openUpdate, as the layer runs it on `update:ready`: the run is paused at once, the form is drawn. */
   function updateForm(s: RunState, bus: ReturnType<typeof createBus>): { open: boolean } {
@@ -60,7 +73,7 @@ describe('Q2 step: a sheet opened inside a step stops the rest of it', () => {
   }
 
   // Q2-202: heroStep opens the update form mid-step (status 'paused'), yet tickLaw and tickPageTurn still run in that step.
-  it.fails('Q2-202 the Ciasteczka banner does not open over the update form opened in the same step', () => {
+  it('Q2-202 the Ciasteczka banner does not open over the update form opened in the same step', () => {
     const bus = createBus();
     const s = quiet(12, 'ciasteczka');
     s.law.stillFor = COOKIE_IDLE_S - 0.001; // standing still for 30 s ends on this step
@@ -70,7 +83,7 @@ describe('Q2 step: a sheet opened inside a step stops the rest of it', () => {
     expect(s.modal).toBe(null); // actual: 'cookies' (two sheets at once)
   });
 
-  it.fails('Q2-202 the page does not turn under the update form opened in the same step', () => {
+  it('Q2-202 the page does not turn under the update form opened in the same step', () => {
     const bus = createBus();
     const s = quiet(13, 'parzystosc');
     const exit = s.page.exit;

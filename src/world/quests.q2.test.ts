@@ -19,7 +19,7 @@ function finish(s: RunState, id: string): void {
 describe('Q2 quests: a hand-written ticket is done once', () => {
   // Q2-205: `log` is capped at LOG_CAP (24) on completion and on load, and `offersFor` only hides a hand-written ticket whose id is
   // still in the log: 24 completions later it is pinned on the board again, with its reward (stars, a set piece on p5 / p8).
-  it.fails('Q2-205 a hand-written ticket stays off the board after 24 more side tickets', () => {
+  it('Q2-205 a hand-written ticket stays off the board after 24 more side tickets', () => {
     const s = createRun(21);
     finish(s, 'h:p1:a');
     const q = questsOf(s);

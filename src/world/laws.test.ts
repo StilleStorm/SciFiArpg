@@ -240,7 +240,7 @@ describe('Nie przeszkadzac, Opłata serwisowa, Grawitacja', () => {
     bindLaws(bus, () => s);
     s.time = 10;
     expect(aggroMul(s)).toBe(1);
-    bus.emit('skill:2');
+    bus.emit('skill:cast', { slot: 1, skill: 1, free: false }); // only a cast is loud (Q2-403)
     expect(aggroMul(s)).toBe(2);
     s.time = 20;
     expect(aggroMul(s)).toBe(1);

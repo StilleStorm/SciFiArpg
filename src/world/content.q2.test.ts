@@ -16,7 +16,7 @@ describe('Q2 content: folder loot lands where the player can pick it up', () => 
   // and never checks the spot against the obstacles: on prop-heavy location pages a drop lies inside a prop or in a pocket the
   // hero cannot enter. A one-off sweep (real `openTeczka` from 8 sides of every folder, 9 planets x 3 seeds) lost 9 drops in
   // ~700 openings; two of those cases are replayed here (p1 seed 2931 page 2 folder 102, p4 seed 980 page 1 folder 2).
-  it.fails('Q2-206 every drop of a folder opened from any side is within the pick-up reach of a walkable spot', () => {
+  it('Q2-206 every drop of a folder opened from any side is within the pick-up reach of a walkable spot', () => {
     const lost: string[] = [];
     const cases = [
       { planet: 0, seed: 2931, index: 1, id: 102, sides: [4, 5] },

@@ -28,6 +28,7 @@ import {
   type Zdarzenie,
 } from './contentKinds';
 import { nextId, type RunState } from './run';
+import { walkableAt, WALK_R } from './base';
 
 export * from './contentKinds';
 
@@ -165,7 +166,13 @@ function around(s: RunState, x: number, y: number, k = 0): { x: number; y: numbe
   const away = Math.hypot(dx, dy) > 12 ? Math.atan2(dy, dx) : rng.range(0, Math.PI * 2);
   const a = away + (k - 1) * 0.95 + rng.range(-0.2, 0.2);
   const d = 96 + rng.range(0, 30);
-  return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d };
+  // the fanned spot, else nearer the folder on the same ray, else the folder's own spot (placeContent keeps it clear); no extra
+  // draw, so no other roll moves (Q2-206)
+  for (const f of [1, 0.75, 0.5]) {
+    const at = { x: x + Math.cos(a) * d * f, y: y + Math.sin(a) * d * f };
+    if (walkableAt(s.page, at, WALK_R)) return at;
+  }
+  return { x, y };
 }
 
 function payStars(s: RunState, x: number, y: number, base: number): number {

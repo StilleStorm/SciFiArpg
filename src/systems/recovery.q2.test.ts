@@ -9,7 +9,7 @@ import { createRun } from '../world/run';
 import { useHeld } from './recovery';
 
 describe('Q2 potwierdzenie under a law banner', () => {
-  it.fails('Q2-406 the held potwierdzenie is not used while a banner holds the run', () => {
+  it('Q2-406 the held potwierdzenie is not used while a banner holds the run', () => {
     const bus = createBus();
     const s = createRun(11);
     s.phase = 'run';

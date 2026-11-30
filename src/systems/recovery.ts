@@ -58,7 +58,7 @@ export function takePotwierdzenie(s: RunState, bus: Bus, _k: Pickup): boolean {
  */
 export function useHeld(s: RunState, bus: Bus, auto = false, incoming = 0): boolean {
   const p = s.player;
-  if (s.status !== 'running' || s.phase !== 'run' || p.suspended || p.hp <= 0) return false;
+  if (s.status !== 'running' || s.phase !== 'run' || s.modal || p.suspended || p.hp <= 0) return false;
   if (heldOf(p) <= 0 || p.hp - incoming >= p.hpMax) return false;
   const healed = room(p, incoming);
   p.hp += healed;

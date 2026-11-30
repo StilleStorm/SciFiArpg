@@ -39,7 +39,7 @@ describe('Q2 ultimates: a record switched away from while it runs', () => {
   // calling its `end`. Konfiguracja opens from the pause sheet mid-run (ui/konfiguracja.ts header, ui/konfLoadout.ts:38 writes
   // `s.hero.ultimateId`), so: cast Pełnia, pause, choose another ultimate, resume -> `endPelnia` never runs and the +20 upór stays
   // for the rest of the run (Pralka's Uznanie has a janitor in pralka/running.ts:249; Naleśnik's Pełnia has none).
-  it.fails('Q2-310 Pełnia\'s upór is given back when the ultimate is switched while it runs', () => {
+  it('Q2-310 Pełnia\'s upór is given back when the ultimate is switched while it runs', () => {
     const bus = createBus();
     const s = createRun(5, { heroId: 'nalesnik' });
     s.enemies.length = 0;
@@ -92,7 +92,7 @@ describe('Q2 skills: when a pad may fire', () => {
   // and the keys go to heroes/skills.ts castSkill (:34-50) and heroes/ultimate.ts castUltimate (:70-75), which do not look at
   // `s.turning`: a skill or a full meter is spent on the sheet that is going away (its enemies, zones and drops are cleared by
   // enterPage), and the cooldown is started.
-  it.fails('Q2-307 no skill and no ultimate is cast while the page turns', () => {
+  it('Q2-307 no skill and no ultimate is cast while the page turns', () => {
     const bus = createBus();
     const s = createRun(5, { heroId: 'pralka' });
     s.player.level = 12;

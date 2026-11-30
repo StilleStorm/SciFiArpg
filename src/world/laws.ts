@@ -38,6 +38,7 @@ import { t } from '../i18n';
 import type { RunState } from './run';
 import { resolveMove } from './pages';
 import { enemyInfo } from './enemyInfo';
+import { isRetired } from '../enemies/anomalia/state';
 
 export type LawId =
   | 'parzystosc'
@@ -478,25 +479,24 @@ export function bindLaws(bus: Bus, getState: () => RunState | null): () => void 
   for (const ev of ['skill:1', 'skill:2', 'skill:3', 'inventory'] as const) off.push(bus.on(ev, reply));
   off.push(bus.on('pickup:taken', reply));
   off.push(bus.on('player:tap', reply));
-  for (const ev of ['skill:1', 'skill:2', 'skill:3'] as const) {
-    off.push(
-      bus.on(ev, () => {
-        const s = getState();
-        if (s && s.law.noiseAggroMul > 1) {
-          const quiet = s.time >= s.law.noisyUntil;
-          s.law.noisyUntil = s.time + NOISE_S;
-          if (quiet && s.law.id && s.law.noiseNoted < 2) {
-            s.law.noiseNoted++;
-            bus.emit('law:trigger', { law: s.law.id, kind: 'noise' });
-          }
+  // only a skill that was cast is loud (Q2-403): a refused press (cooldown, silence, a paused run) is not
+  off.push(
+    bus.on('skill:cast', () => {
+      const s = getState();
+      if (s && s.law.noiseAggroMul > 1) {
+        const quiet = s.time >= s.law.noisyUntil;
+        s.law.noisyUntil = s.time + NOISE_S;
+        if (quiet && s.law.id && s.law.noiseNoted < 2) {
+          s.law.noiseNoted++;
+          bus.emit('law:trigger', { law: s.law.id, kind: 'noise' });
         }
-      }),
-    );
-  }
+      }
+    }),
+  );
   off.push(
     bus.on('enemy:died', (e) => {
       const s = getState();
-      if (!s) return;
+      if (!s || isRetired(s, e.id)) return; // a body the Anomalia left is not a kill (Q2-306)
       const L = s.law;
       if (L.killCost > 0) {
         const before = s.player.gwiazdki;

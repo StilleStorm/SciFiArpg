@@ -11,7 +11,7 @@ describe('Q2 noise clause and pad presses', () => {
   // Q2-403: the Załączniki sheet (I) pauses the run but leaves the input on, so Q W E still emit skill:N; castSkill refuses
   // (status paused), yet the clause marks the player loud for NOISE_S: aggro radius x2 for 4 s after the sheet closes, and the
   // "noise" law:trigger (footnote + crumple sound). The same happens for a press on a pad that is cooling down or silenced.
-  it.fails('Q2-403 a pad press that casts nothing (run paused by the inventory) does not make noise', () => {
+  it('Q2-403 a pad press that casts nothing (run paused by the inventory) does not make noise', () => {
     const bus = createBus();
     const s = createRun(7, { lawId: 'nie-przeszkadzac' });
     expect(s.law.noiseAggroMul).toBe(2); // setup: the clause is on

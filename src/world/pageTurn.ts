@@ -153,6 +153,7 @@ export function enterPage(s: RunState, bus: Bus, index: number): void {
   s.player.y = page.entry.y;
   s.player.target = null;
   s.player.moving = false;
+  s.hero.numer = null; // Numer sprawy stays with its sheet: its marker was a zone, cleared above (Q2-312)
   s.hero.ring.length = 0; // Pętla returns within this page only (as Cofnięcie): a spot of the last sheet means nothing here
   s.kioskPending = false;
   s.populate = true;

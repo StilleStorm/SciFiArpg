@@ -254,7 +254,7 @@ function meet(s: RunState, e: Enemy, bus: Bus): void {
     if (!m.keys.has(nk) && d < MEET_RANGE) {
       const body = assemble(e.seed, e.family, e.tier).body;
       const affixes = ownAffixes(e).map((a) => eliteWord(a, body)).join(', ');
-      note(nk, t('enemies.named.footnote', { serial: serialOf(e.seed), name: rt.named.name, affixes }));
+      note(nk, t('enemies.named.footnote', { name: rt.named.name, affixes }));
       const rec = namedRecord(s, e.id);
       if (rec) bus.emit('elite:named', { id: e.id, x: e.x, y: e.y, name: rec.name });
       return;

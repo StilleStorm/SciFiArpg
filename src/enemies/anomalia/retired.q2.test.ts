@@ -35,7 +35,7 @@ describe('Q2 finale: a body the Anomalia leaves is not a kill', () => {
   // Konsultant's buff gwiazdki, life on kill, an appeal drop roll, 10 xp), world/laws.ts:496-506 (Opłata serwisowa fee),
   // world/quests.ts:328-331 (a kill for a side ticket), narration/asystent.ts:173 (first-kill note). Shown here with the fee law
   // (the layer needs the DOM): the fee is taken for a body nobody killed.
-  it.fails('Q2-306 a retired body costs no Opłata serwisowa fee', () => {
+  it('Q2-306 a retired body costs no Opłata serwisowa fee', () => {
     const c = finale();
     bindLaws(c.bus, () => c.s);
     c.s.law.killCost = 1;
