@@ -49,7 +49,7 @@ export interface HeroSounds {
 
 /**
  * The pad glyphs (five, then one per further skill), by SkillIndex (ui/pads.ts draws them). Each is a list of path strings centred on 0,0 inside a
- * 52 x 52 box; a leading "~" draws that stroke dotted.
+ * 52 x 52 box; a leading "~" draws that stroke dotted, "'" in the thin detail pen, "#" filled with ink.
  */
 export type HeroPadGlyphs = readonly [readonly string[], readonly string[], readonly string[], readonly string[], readonly string[], ...(readonly string[])[]];
 

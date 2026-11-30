@@ -101,11 +101,18 @@ let busRef: Bus | null = null;
 let drawer: number | null = null;
 let frame = 0;
 
+/** The detail pen of a glyph (the contour pen is the pad's own 1.5, style.css). */
+const GLYPH_THIN = 0.9;
+
+/** Strokes of a pad glyph (heroes/module.ts `HeroPadGlyphs`): "~" in front draws it dotted, "'" in the thin pen, "#" filled with ink. */
 function drawGlyph(g: SVGGElement, strokes: readonly string[]): void {
   g.replaceChildren(
     ...strokes.map((d) => {
-      const dotted = d.startsWith('~');
-      return el('path', dotted ? { d: d.slice(1), 'stroke-dasharray': '2 3' } : { d });
+      const mark = d.charAt(0);
+      if (mark === '~') return el('path', { d: d.slice(1), 'stroke-dasharray': '2 3' });
+      if (mark === "'") return el('path', { d: d.slice(1), 'stroke-width': GLYPH_THIN });
+      if (mark === '#') return el('path', { d: d.slice(1), fill: 'var(--ink)', 'stroke-width': GLYPH_THIN });
+      return el('path', { d });
     }),
   );
 }

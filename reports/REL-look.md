@@ -36,3 +36,10 @@ update form, wash samples, land-entrance, the two lefty exits, land-exit-night).
 5. World drawings pass under the pads and their labels (a drawer under "Piana" in `land-mid`, a blot under "Wirowanie" in
    `port-mid`). Expected for a HUD over a moving page; the labels stay readable.
 6. ART-6 item drawings and cast effects are still the old pictogram hand (inventory plates).
+
+## After the check: ART-7 pad glyphs (Pralka, Konsultant)
+Both sets of ten redrawn from the figures' own parts (her porthole ring, sock, cabinet, dial, hose, sheet; his kinked cord
+and plug, headset with ink ear cup and microphone, spectacles, ticket pad). The glyph format gained two marks next to "~":
+"'" for the thin detail pen and "#" for solid ink (`src/ui/pads.ts` `drawGlyph`, `src/heroes/module.ts`). Seen on a
+contact sheet of all twenty and on the real pads in `land-run` and `land-run-night`. Still open in ART-7: the other three
+heroes' glyphs, the pencilled off state, and the fourth to tenth glyphs have only been seen on the contact sheet, not in game.
