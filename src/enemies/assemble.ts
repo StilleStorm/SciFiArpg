@@ -293,7 +293,7 @@ export function assembleBoss(boss: BossId, seed = 1): Assembly {
         dotted: 0.6,
         serial,
         boss,
-        height: 54 + 17,
+        height: 58 + 17, // the wing stands 4 over the body box: the bubble clears it
         radius: Math.round(32 * ENEMY_SCALE),
         width: 64,
       };

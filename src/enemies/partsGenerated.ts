@@ -32,15 +32,18 @@ function lashes(x: number, y: number, hw: number, hh: number, len: number): stri
 
 const DRAGON_HIPS = [-17, -9, 9, 17];
 
-/** The loose wing of the first drawing, in its frame: kept for callers outside the family. */
+/**
+ * A loose wing in the bear's frame, for the Hipoteza (partsBosses.ts): it stands on the top of the hump, where the
+ * contour passes, swept back clear of the bubble's tail, and its trailing edge comes back down onto the back. Paper under it, two ribs in the thin pen.
+ */
 export function dragonWings(_v: number): Art {
-  const line = 'M3-24L-6-47M3-24L10-49M3-24L22-36' + 'M-6-47Q-1-38 10-49Q13-40 22-36' + 'M22-36Q14-32 8-26';
-  return { line };
+  const edge = 'M-.6-39.2L-13-56Q-15.6-49.6-24-50Q-23.6-43.6-30-40Q-20-38-12.4-33.7';
+  return { paper: edge + 'Z', line: edge, thin: 'M-.6-39.2L-24-50M-.6-39.2L-30-40' };
 }
 
-/** The loose tail of the first drawing, in its frame: kept for callers outside the family. */
+/** A loose tail in the bear's frame, for the Hipoteza: it leaves the rump on the contour and ends in the dragon's spade. */
 export function dragonTail(): Art {
-  return { line: 'M-19-8C-30-6-36-16-44-12' + poly(-45, -11.5, -52, -8, -47, -4.5) };
+  return { line: 'M-23.7-8C-32-5-37-16-45-12' + poly(-46, -11.5, -53, -8, -48, -4.5) };
 }
 
 /**

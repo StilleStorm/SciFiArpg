@@ -37,3 +37,4 @@
 
 ## Round 4 (finishing pass)
 - Wygenerowane reviewed on rendered frames (bodies, tiers, elites, night, landscape; new `scripts/shot-generated.mjs` pins seeds so all four bodies show). Dragon and nogacz kept. Hand redrawn twice (it read as a jellyfish in a hat, then as a crowned head): now a low palm on seven spread, curved fingers, thumb propped behind, wrist leaning back into a cuff and an open sleeve; `ownLegLen` 36 to 30, anchors moved (drawing values only). Bear: the ears stood touching and read as wool; now two apart on the skull, the third on the hump. `npm run check` exit 0.
+- Hipoteza: the loose wing (`dragonWings`, used only by the boss) now stands on the hump's contour, swept back clear of the bubble's tail, with paper under it; the loose tail leaves the rump on the contour; boss drawn height 71 to 75 (`assembleBoss`, drawing value). Seam closed from the Generated side, `partsBosses.ts` itself untouched. `npm run check` exit 0.
