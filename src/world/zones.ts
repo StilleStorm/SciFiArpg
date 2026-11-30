@@ -42,6 +42,25 @@ export interface ZonePlan {
   borders: Border[];
 }
 
+/** What a zone border is built of (render/walls.ts draws it; world/levelPage.ts picks it by the location). */
+export type WallStyle = 'akta' | 'regal' | 'rack' | 'scianka' | 'plot' | 'skala' | 'mur' | 'paczki';
+
+/**
+ * One continuous run of a zone border as it is drawn: from t0 to t1 along the border, `half` thick either side of it. A jamb end
+ * stands at a door (a post is drawn there, and the threshold from jamb1 across the door). Drawing only: the colliders are the wall obstacles'.
+ */
+export interface WallRun {
+  axis: 'h' | 'v';
+  at: number;
+  t0: number;
+  t1: number;
+  half: number;
+  style: WallStyle;
+  jamb0: boolean;
+  jamb1: boolean;
+  seed: number;
+}
+
 const key = (c: Cell): number => c.r * LEVEL_COLS + c.c;
 
 /** The cell a point stands in. */

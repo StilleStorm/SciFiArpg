@@ -7,6 +7,7 @@
 import type { Rng } from '../core/rng';
 import { dist, type Vec } from '../core/vec';
 import { DOOR_W, LEVEL_PAGE_H, LEVEL_PAGE_W } from '../balance/level';
+import type { LocationType } from './campaign';
 import { locationSpec, propSpec, type PropSpec } from './planets/locations';
 import {
   arrivalPoint,
@@ -23,7 +24,7 @@ import {
   type PageExit,
   type PagePlan,
 } from './pages';
-import { blockedSpan, borderPoint, flood, inSight, planZones, reached, reachedNear, rerollDoors, zoneReach, type Border, type Reach, type Zone, type ZonePlan } from './zones';
+import { blockedSpan, borderPoint, flood, inSight, planZones, reached, reachedNear, rerollDoors, zoneReach, type Border, type Reach, type WallRun, type WallStyle, type Zone, type ZonePlan } from './zones';
 
 /** The one zone of a generation-1 sheet: the whole page, the route's start. */
 export function sheetZone(w: number, h: number): Zone {
@@ -112,6 +113,53 @@ function buildWall(r: Rng, b: Border, pick: PickProp): Obstacle[] {
 
 function buildWalls(r: Rng, plan: ZonePlan, pickH: PickProp, pickV: PickProp): Obstacle[] {
   return plan.borders.flatMap((b) => buildWall(r, b, b.axis === 'h' ? pickH : pickV));
+}
+
+/** What each location's zone borders are built of: its own partitions, shelving, racks, fences, rock; a generic sheet has shelves of binders. */
+const WALL_STYLE: Partial<Record<LocationType, WallStyle>> = {
+  przedmiescie: 'plot',
+  magazyn: 'regal',
+  serwerownia: 'rack',
+  biuro: 'scianka',
+  miasto: 'mur',
+  centrum: 'paczki',
+  archiwum: 'regal',
+  jaskinia: 'skala',
+  rownina: 'plot',
+  wyzyna: 'skala',
+};
+/** The drawn wall stops this far short of the door's walkable edge (the blocking circles end a body's radius before it). */
+const JAMB = 24;
+
+/** The borders as drawn runs: a border without a door is one run, with a door two (a jamb at each side of the door). No rng: the seed is the run's place. */
+function wallRuns(plan: ZonePlan, walls: readonly Obstacle[], style: WallStyle): WallRun[] {
+  const cs = walls.flatMap((o) => o.colliders);
+  const out: WallRun[] = [];
+  for (const b of plan.borders) {
+    const parts: [number, number, boolean, boolean][] =
+      b.door === null
+        ? [[b.t0, b.t1, false, false]]
+        : [
+            [b.t0, b.door - DOOR_W / 2 - JAMB, false, true],
+            [b.door + DOOR_W / 2 + JAMB, b.t1, true, false],
+          ];
+    for (const [t0, t1, jamb0, jamb1] of parts) {
+      if (t1 - t0 < 20) continue;
+      let sum = 0;
+      let n = 0;
+      for (const c of cs) {
+        const along = b.axis === 'h' ? c.x : c.y;
+        const perp = Math.abs((b.axis === 'h' ? c.y : c.x) - b.at);
+        if (perp < c.r && along > t0 - 5 && along < t1 + 5) {
+          sum += c.r;
+          n++;
+        }
+      }
+      const half = Math.round(Math.max(18, Math.min(44, n > 0 ? (sum / n) * 0.8 : 24)));
+      out.push({ axis: b.axis, at: b.at, t0, t1, half, style, jamb0, jamb1, seed: Math.round(b.at * 7 + t0 * 13 + (b.axis === 'h' ? 1 : 2)) });
+    }
+  }
+  return out;
 }
 
 const doorPoints = (plan: ZonePlan): Vec[] => plan.borders.flatMap((b) => (b.door === null ? [] : [borderPoint(b, b.door)]));
@@ -244,6 +292,7 @@ export function generateLevelPage(rng: Rng, plan: PagePlan): Page {
     f = flood(all(), W, H, PAGE_INSET, entry);
   }
 
+  for (const o of walls) o.wall = true;
   const obstacles: Obstacle[] = [...flats, tornO, ...walls, ...clutter];
   const sides = zp.zones.filter((z) => z.kind === 'side');
   const content = placeContent(r.fork('content'), {
@@ -275,5 +324,6 @@ export function generateLevelPage(rng: Rng, plan: PagePlan): Page {
     hasKiosk: hasKiosk && clutter.some((o) => o.kind === 'kiosk'),
     content,
     ...(spec && plan.location ? { location: plan.location } : {}),
+    walls: wallRuns(zp, walls, (spec && plan.location ? WALL_STYLE[plan.location] : undefined) ?? 'akta'),
   };
 }

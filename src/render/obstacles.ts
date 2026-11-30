@@ -14,6 +14,7 @@ import { drawStopPost } from './stop';
 import { tween, easeIn } from './tween';
 import { gateFigureAt } from '../world/gate';
 import { STAIN_HUES, washGroup } from './wash';
+import { drawWalls } from './walls';
 
 const solid = (node: SVGElement, fill: string): void => {
   node.style.fill = fill;
@@ -769,7 +770,11 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
   ink.append(strip, frame2, frame);
   if (floor) ink.append(floor);
 
+  // the zone borders: continuous runs (render/walls.ts) in place of their beads
+  const runs = page.walls ?? [];
+  for (const w of drawWalls(runs)) ink.append(tagObstacle(w, 'wall'));
   for (const o of page.obstacles) {
+    if (o.wall && runs.length > 0) continue;
     const r = createRng(o.seed);
     switch (o.kind) {
       case 'blot':

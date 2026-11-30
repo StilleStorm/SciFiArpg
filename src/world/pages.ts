@@ -7,7 +7,7 @@ import type { LocationType } from './campaign';
 import { locationSpec, propColliders, propSpec, type PropSpec } from './planets/locations';
 import { LEVEL_GEN } from '../balance/level';
 import { generateLevelPage, sheetZone } from './levelPage';
-import type { Zone } from './zones';
+import type { WallRun, Zone } from './zones';
 import { CONTENT, EVENT_IDS, SEAL_IDS, type EventId, type PageContent } from './contentKinds';
 
 export const PAGE_W = 1200;
@@ -38,6 +38,8 @@ export interface Obstacle {
   station?: StationId | 'prop';
   /** Kind 'prop' only: the id of the location prop (world/planets/locations.ts); `size` is its width. */
   variant?: string;
+  /** Generation 2: part of a zone border; drawn as its run (`Page.walls`), not on its own. */
+  wall?: boolean;
 }
 
 export type Corner = 'tl' | 'tr' | 'bl' | 'br';
@@ -95,6 +97,8 @@ export interface Page {
   gen: number;
   /** The zones of the page (world/zones.ts); a generation-1 page has one route zone covering the sheet. */
   zones: Zone[];
+  /** Generation 2: the zone borders as continuous runs, for the drawing (render/walls.ts); the wall obstacles keep the colliders. */
+  walls?: readonly WallRun[];
 }
 
 /** What generatePage needs to know about the page's place in the run. */
