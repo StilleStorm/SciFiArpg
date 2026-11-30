@@ -172,7 +172,7 @@
     },
     "standby": {
       "cause": "tryb czuwania nie ma wyłącznika",
-      "effect": "nie reaguje, dopóki ktoś się nie zbliży lub nie uderzy"
+      "effect": "nie reaguje, dopóki ktoś się nie zbliży lub go nie uderzy"
     }
   },
   "elite": {
@@ -182,7 +182,7 @@
       "f": "zweryfikowana",
       "n": "zweryfikowane",
       "pl": "zweryfikowane",
-      "effect": "Aura zaufania: pobliskie egzemplarze zadają o 25% większe obrażenia."
+      "effect": "Aura zaufania: pobliskie egzemplarze zadają obrażenia większe o 25%."
     },
     "sponsorowany": {
       "m": "sponsorowany",
@@ -224,14 +224,14 @@
       "f": "powielona",
       "n": "powielone",
       "pl": "powielone",
-      "effect": "Po usunięciu pozostawia dwa odpisy."
+      "effect": "Po skreśleniu pozostawia dwa odpisy."
     },
     "poufny": {
       "m": "poufny",
       "f": "poufna",
       "n": "poufne",
       "pl": "poufne",
-      "effect": "Treść poufna. Obrażenia mniejsze o 30%, chyba że trafienie odpowiada na tezę."
+      "effect": "Treść poufna. Przyjmuje o 30% mniej obrażeń, chyba że trafienie odpowiada na tezę."
     },
     "nadgorliwy": {
       "m": "nadgorliwy",
@@ -245,7 +245,7 @@
       "f": "wielokrotna",
       "n": "wielokrotne",
       "pl": "wielokrotne",
-      "effect": "Składany w trzech egzemplarzach: strzela trzykrotnie, a z bliska sięga dalej."
+      "effect": "W trzech egzemplarzach: strzela trzykrotnie, a w walce wręcz sięga dalej."
     },
     "oddzwaniajacy": {
       "m": "oddzwaniający",

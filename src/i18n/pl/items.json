@@ -204,7 +204,7 @@
     },
     "liczydlo": {
       "noun": "liczydło",
-      "desc": "Nie wymaga aktualizacji. Wynik jest zawsze o jedną kulkę większy."
+      "desc": "Nie wymaga aktualizacji. Wynik jest zawsze o jeden koralik większy."
     },
     "zegarek": {
       "noun": "zegarek z krokomierzem",
@@ -358,9 +358,9 @@
   "unique": {
     "paraMark": "§ {n}",
     "ranks": {
-      "one": "Umiejętność „{skill}”: +{count} ulepszenie. Odblokowana na czas noszenia.",
-      "few": "Umiejętność „{skill}”: +{count} ulepszenia. Odblokowana na czas noszenia.",
-      "many": "Umiejętność „{skill}”: +{count} ulepszeń. Odblokowana na czas noszenia."
+      "one": "Umiejętność {skill}: +{count} ulepszenie. Odblokowana na czas noszenia.",
+      "few": "Umiejętność {skill}: +{count} ulepszenia. Odblokowana na czas noszenia.",
+      "many": "Umiejętność {skill}: +{count} ulepszeń. Odblokowana na czas noszenia."
     },
     "concerns": "Paragraf dotyczy: {hero}.",
     "notYours": "Paragraf dotyczy: {hero}. Dla pozostałych zgłaszających przedmiot jest tylko przedmiotem.",
@@ -374,7 +374,7 @@
     "kabelrozny": {
       "name": "Kabel (różny), egzemplarz jedyny",
       "desc": "Przewód w kartonie opisanym jako «kabel (różny)». Karton zachowano.",
-      "story": "Pasuje do trzech gniazd, z których żadne nie istnieje w tym wszechświecie. Producent nie odpowiada na pytania, ponieważ również jest różny. Każdy, kto go użył, potwierdza, że coś zaczęło działać. Nie umie wskazać, co.",
+      "story": "Pasuje do trzech gniazd, z których żadne nie istnieje w tym wszechświecie. Producent nie odpowiada na pytania, ponieważ również jest różny. Każdy, kto go użył, potwierdza, że coś zaczęło działać. Nikt nie umie wskazać, co.",
       "note": "Przedmiot unikatowy. Producent kabla pozostaje różny."
     },
     "regulamin43": {
@@ -410,7 +410,7 @@
     "pralnia": {
       "name": "Kombinezon «Pralnia Zakładowa»",
       "desc": "Kombinezon roboczy, prany tak często, że kolor jest już tylko domniemany.",
-      "story": "Egzemplarz z zakładu, który zamknięto za cykl. Identyfikator wskazuje numer, nie osobę. Delikatność jest wymogiem BHP.",
+      "story": "Egzemplarz z zakładu, który zamknięto w połowie cyklu. Identyfikator wskazuje numer, nie osobę. Delikatność jest wymogiem BHP.",
       "note": "Przedmiot unikatowy. Prać osobno."
     },
     "oczekiwanie": {
@@ -434,7 +434,7 @@
     "zapasowe": {
       "name": "Szelki «Zapasowe»",
       "desc": "Szelki z dwiema parami klamer. Obie pary są w użyciu.",
-      "story": "Szelki dla dwóch osób naraz, obu tych samych. Jedna para klamer jest z przyszłego tygodnia. Reklamacji nie uwzględniono, bo jeszcze nie wpłynęła.",
+      "story": "Szelki dla dwóch osób naraz. Obie są tą samą osobą. Jedna para klamer jest z przyszłego tygodnia. Reklamacji nie uwzględniono, bo jeszcze nie wpłynęła.",
       "note": "Przedmiot unikatowy w dwóch egzemplarzach. Drugi dostarczono z wyprzedzeniem."
     },
     "granica": {
@@ -515,7 +515,7 @@
     },
     "label": "Opinie",
     "unverified": "Opinie nie były weryfikowane.",
-    "none": "Przedmiot unikatowy. Opinii nie zebrano, ponieważ nie ma go z czym porównać.",
+    "none": "Przedmiot unikatowy. Opinii nie zebrano. Nie ma go z czym porównać.",
     "trial": "Próba użytkowania: {done} z {total}.",
     "trialDone": "Próba użytkowania zakończona.",
     "honest": "Opinie potwierdzono w granicach błędu.",
@@ -526,12 +526,12 @@
     "honest": "Przedmiot nr {n} zweryfikowano w użytkowaniu. Opinie potwierdzono w granicach błędu.",
     "bought": "Przedmiot nr {n}: opinie nie znalazły potwierdzenia w użytkowaniu.",
     "underrated": "Przedmiot nr {n}: opinie zaniżono. Przedmiot okazał się lepszy, niż go opisano.",
-    "free": "Okres próbny przedmiotu nr {n} dobiegł końca. Przedmiot działa nadal, z ograniczeniem o 40%."
+    "free": "Okres próbny przedmiotu nr {n} dobiegł końca. Przedmiot działa nadal, słabiej o 40%."
   },
   "compat": {
     "blocked": "Ten przedmiot nie jest kompatybilny z Twoim urządzeniem.",
     "clash": "Przedmiot nr {a} nie jest kompatybilny z przedmiotem nr {b}. Powód: {tag}. Dostępny adapter.",
-    "set": "Przedmioty nr {a} i nr {b} tworzą zestaw (wspólna słabość: {tag}). Pewność siebie i upór: +{bonus}.",
+    "set": "Przedmioty nr {a} i nr {b} tworzą parę (wspólna słabość: {tag}). Pewność siebie i upór: +{bonus}.",
     "likes": "Lubi: {tag}",
     "dislikes": "Nie znosi: {tag}",
     "adapter": "Adapter",
@@ -546,7 +546,7 @@
     "poor": "Wykup kosztuje {price}. Stan konta nie pozwala na jego zakup."
   },
   "ads": {
-    "a1": "Reklama: Przeglądaj planety bez ograniczeń.",
+    "a1": "Reklama: Przeglądaj planety bez ograniczeń! Ograniczenia w regulaminie.",
     "a2": "Reklama: Twój przedmiot jest w wersji darmowej. Wersja płatna jest taka sama, tylko bez tego zdania.",
     "a3": "Reklama: Odkryj regulamin, który pokochasz!",
     "a4": "Reklama: Czy wiesz, że gwiazdki można wydawać? Sprawdź, na co!",

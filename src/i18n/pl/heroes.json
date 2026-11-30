@@ -38,7 +38,7 @@
     "desc3": "Do tego czasu walczy wręcz i nie odsłania bębna bez potrzeby.",
     "quirk": "Co dziesiąte trafienie w nią powoduje błąd programu. Losowa umiejętność uruchamia się bez odnowienia.",
     "quirkNote": "Błąd programu. Uruchomiono umiejętność, o którą nikt nie prosił.",
-    "auto": "Uderzenie obudową. Mechaniczne, krótkie, wolne.",
+    "auto": "Uderzenie obudową. Mechaniczne, krótki zasięg, wolne.",
     "skill1": {
       "name": "Wirowanie",
       "pad": "Wirowanie",
@@ -143,7 +143,7 @@
     "alreadySaid": "Pętlowiec podtrzymuje, że już to mówił."
   },
   "kartograf": {
-    "exit": "Kartograf zaznacza wyjście: w {corner} rogu strony. Terenu nie sprawdzano.",
+    "exit": "Kartograf zaznacza wyjście w {corner} rogu strony. Terenu nie sprawdzano.",
     "corner": {
       "tl": "lewym górnym",
       "tr": "prawym górnym",
@@ -199,7 +199,7 @@
     "desc1": "Planetoida spłaszczona.",
     "desc2": "Wniosek o uznanie za planetę karłowatą przyjęto i odłożono.",
     "desc3": "Do czasu decyzji Komisji ds. Kulistości uważa się za planetę karłowatą.",
-    "quirk": "Od 90% racji leży płasko i pociski ześlizgują się po nim: obrażenia od pocisków niższe o 30%. Poniżej jednej trzeciej racji na 5 sekund osiąga równowagę hydrostatyczną: upór wyższy o 20, nie da się go odepchnąć. Raz na 20 sekund.",
+    "quirk": "Od 90% racji leży płasko i pociski ześlizgują się po nim: przyjmuje od nich o 30% mniej obrażeń. Poniżej jednej trzeciej racji na 5 sekund osiąga równowagę hydrostatyczną: upór wyższy o 20, nie da się go odepchnąć. Raz na 20 sekund.",
     "quirkNote": "Naleśnik przyjął kształt kulisty. Wniosek skierowano do ponownego rozpatrzenia.",
     "chosen": "Postać zgłoszona przez osobę niepełnoletnią. Zgłoszenie uznano.",
     "auto": "Przewrócenie na drugą stronę. Mechaniczne, krótki zasięg.",
