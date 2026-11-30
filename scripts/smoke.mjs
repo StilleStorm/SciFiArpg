@@ -1691,8 +1691,10 @@ try {
     g.placePlayer(600, 800);
     s.player.hp = s.player.hpMax = 1e9;
     await sleep(300);
+    const shown = () => (disc() ? disc().style.display !== 'none' : null);
     const standing = disc()?.getAttribute('transform') ?? null;
-    // walk: edge-on, the craters turn
+    const standingShown = shown();
+    // walk: the disc stands on its edge (the lying disc hidden), the craters turn
     s.player.target = { x: 1000, y: 800 };
     const tfs = new Set();
     const rolls = new Set();
@@ -1702,9 +1704,11 @@ try {
       rolls.add(pores()?.getAttribute('transform'));
     }
     const walking = disc()?.getAttribute('transform') ?? null;
+    const walkingShown = shown();
     s.player.target = null;
-    await sleep(500);
+    await sleep(800);
     const flat = disc()?.getAttribute('transform') ?? null;
+    const flatShown = shown();
     // the flip of the auto-attack
     const [id] = g.enemies.spawnFamily('urzadzenia', 1);
     const e = s.enemies.find((x) => x.id === id);
@@ -1724,10 +1728,13 @@ try {
       if (m) flips.push(Number(m[2]));
       slap = Math.max(slap, document.querySelectorAll('#fx .attack-ink').length);
     }
-    return { standing, walking, flat, tfs: tfs.size, rolls: rolls.size, minFlip: Math.min(...flips), maxFlip: Math.max(...flips), slap };
+    return { standing, walking, flat, standingShown, walkingShown, flatShown, tfs: tfs.size, rolls: rolls.size, minFlip: Math.min(...flips), maxFlip: Math.max(...flips), slap };
   });
-  check('nalesnik: standing it lies flat, the full disc', nal.standing === 'scale(1 1)' && nal.flat === 'scale(1 1)', JSON.stringify(nal));
-  check('nalesnik: walking it is edge-on (0.35) and the craters turn', /^scale\(0\.35 1\)$/.test(nal.walking ?? '') && nal.rolls > 5, JSON.stringify(nal));
+  // ART-2 (2026-11-30): the lying disc is its own part, translated to the ground and unscaled at rest; rolling hides it and shows the
+  // disc on its edge, whose craters (`pores`) turn
+  const lying = (tf) => /^translate\(0 [\d.]+\)$/.test(tf ?? '');
+  check('nalesnik: standing it lies flat, the full disc', lying(nal.standing) && lying(nal.flat) && nal.standingShown === true && nal.flatShown === true, JSON.stringify(nal));
+  check('nalesnik: walking it stands on its edge and the craters turn', nal.walkingShown === false && nal.rolls > 5, JSON.stringify(nal));
   check('nalesnik: the auto-attack turns the disc over (vertical scale passes through negative to 1) with an ink slap', nal.minFlip < -0.5 && nal.maxFlip > 0.9 && nal.slap >= 1, JSON.stringify(nal));
   const skills = await page.evaluate(async () => {
     const g = window.__game;
