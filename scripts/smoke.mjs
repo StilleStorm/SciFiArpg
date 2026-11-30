@@ -299,12 +299,13 @@ try {
       const f = document.querySelector('#world > g[data-kind="player"]');
       if (!f) continue;
       phases.add(f.dataset.phase);
-      legs.add([...f.querySelectorAll('[data-leg]')].map((l) => l.getAttribute('d')).join('|'));
+      // a rigged hero (ART-1) turns its legs about the hips (transform), a legacy one swaps the leg paths (d)
+      legs.add([...f.querySelectorAll('[data-leg]')].map((l) => `${l.getAttribute('d')}@${l.getAttribute('transform') ?? ''}`).join('|'));
       moving = moving || s.player.moving;
     }
     return { phases: [...phases], legs: legs.size, moving, time: s.time };
   });
-  check('base: the walk cycle runs while the player walks (legs alternate, the base clock stays at 0)', baseWalk.moving && baseWalk.phases.length === 2 && baseWalk.legs >= 2 && baseWalk.time === 0, JSON.stringify(baseWalk));
+  check('base: the walk cycle runs while the player walks (legs alternate, the base clock stays at 0)', baseWalk.moving && baseWalk.legs >= 2 && baseWalk.time === 0, JSON.stringify(baseWalk));
   // the wall of the base page: the "margines" note is written inside the base page (900 x 700), beside the player
   await page.evaluate(() => {
     const g = window.__game;
@@ -2765,7 +2766,7 @@ try {
     const boss = await ev(() => {
       const b = window.__game.state().enemies.find((e) => e.boss);
       const v = document.querySelector('[data-part=variant]');
-      return b ? { hp: b.hpMax, range: b.attackRange, loc: window.__game.state().page.location, variant: v?.textContent ?? null, arm: document.querySelectorAll('[data-part=arm]').length } : null;
+      return b ? { hp: b.hpMax, range: b.attackRange, loc: window.__game.state().page.location, variant: v?.textContent ?? null, arm: document.querySelectorAll('#world g[data-kind="enemy"] [data-part=arm]').length } : null;
     });
     check('S14 boss: Prototyp on the biuro hall has attackRange 60, the variant line and its one extra arm', boss !== null && boss.range === 60 && boss.loc === 'biuro' && boss.variant === 'Prototyp, seria 3, wersja biurowa' && boss.arm === 1, JSON.stringify(boss));
     await shotOf(qp, 'S14-boss');
@@ -3326,7 +3327,7 @@ try {
     const boss = await ev(() => {
       const b = window.__game.state().enemies.find((e) => e.boss);
       const v = document.querySelector('[data-part=variant]');
-      return b ? { hp: b.hpMax, reach: b.attackRange, loc: window.__game.state().page.location, variant: v?.textContent ?? null, arm: document.querySelectorAll('[data-part=arm]').length } : null;
+      return b ? { hp: b.hpMax, reach: b.attackRange, loc: window.__game.state().page.location, variant: v?.textContent ?? null, arm: document.querySelectorAll('#world g[data-kind="enemy"] [data-part=arm]').length } : null;
     });
     check('S26p8 boss: Hipoteza on the wyzyna summit, racja 260, reach 60, the variant line and one arm drawn', boss !== null && boss.loc === 'wyzyna' && boss.hp === 260 && boss.reach === 60 && boss.variant === 'Hipoteza, wygenerowana ponownie, anatomia poprawiona' && boss.arm === 1, JSON.stringify(boss));
     let first = null;
@@ -3661,10 +3662,12 @@ try {
       g.enemies.spawnFamily('urzadzenia', 1, { elite: 'niepotwierdzony' });
     });
     await sleep(400);
+    // ART 2.4: existence is drawn as inherited stroke-opacity on the body group (no group opacity); absent = solid
     const opac = () => ev(() => {
-      const f = document.querySelector('#world g[data-kind="enemy"] [data-part], #world g[data-kind="enemy"]');
-      const g = [...document.querySelectorAll('#world g[data-kind="enemy"] g')].find((x) => x.style.opacity !== '');
-      return g ? Number(g.style.opacity) : (f ? 1 : -1);
+      const f = document.querySelector('#world g[data-kind="enemy"] [data-part="fig"]');
+      if (!f) return -1;
+      const o = f.getAttribute('stroke-opacity');
+      return o === null ? 1 : Number(o);
     });
     await ev(() => window.__game.advance(3));
     const n0 = await ev(() => window.__game.enemies.list()[0]?.existence ?? null);

@@ -101,11 +101,12 @@
   color-scheme: dark;
 }
 /* A wash: the night edition dims the stain, a summon's stain is half of that */
-.wash {
-  opacity: var(--wash-alpha);
+/* ART 2.4: no opacity on a group (it forces an offscreen layer); the strength goes into each blob's own fill-opacity */
+.wash > path {
+  fill-opacity: calc(var(--wash-alpha) * var(--o, 0.22));
 }
-.wash.wash-faint {
-  opacity: calc(var(--wash-alpha) * 0.5);
+.wash.wash-faint > path {
+  fill-opacity: calc(var(--wash-alpha) * 0.5 * var(--o, 0.22));
 }
 
 *,

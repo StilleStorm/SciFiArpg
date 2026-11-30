@@ -330,3 +330,19 @@ describe('the record on a figure', () => {
     expect(attackAt(g, 5301, 200)).toBeNull();
   });
 });
+
+describe('enemy rig timing (ART 2.8)', () => {
+  it('holds anticipation, strike, follow-through and the arm overshoot in turn', async () => {
+    const { enemyAttackPose, ENEMY_ATTACK_MS } = await import('./attackFx');
+    expect([0, 60, 119].map((t) => enemyAttackPose(t, false))).toEqual([1, 1, 1]);
+    expect([120, 169].map((t) => enemyAttackPose(t, false))).toEqual([2, 2]);
+    expect(enemyAttackPose(200, false)).toBe(3);
+    expect(enemyAttackPose(300, false)).toBe(4);
+    expect(enemyAttackPose(ENEMY_ATTACK_MS, false)).toBe(0);
+    expect(enemyAttackPose(100, true)).toBe(0);
+  });
+  it('holds a recoil 80 ms and steps home by 200 ms', async () => {
+    const { recoilLevel, RECOIL_MS } = await import('./attackFx');
+    expect([0, 79, 80, 139, 140, 199, RECOIL_MS, -5].map(recoilLevel)).toEqual([3, 3, 2, 2, 1, 1, 0, 0]);
+  });
+});

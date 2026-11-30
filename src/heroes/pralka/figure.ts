@@ -1,87 +1,138 @@
-/** The Pralka's drawing and her auto-attack animation: the lurch, the turning drum, the swinging door, the whip of ink. */
+/**
+ * The Pralka's drawing and her motion, the reference hero of the rig (ART-1): a square cabinet in three-quarter view, sure of her
+ * case, tilted 3 degrees forward. The porthole is her eye and the sock in the drum its pupil; the application form is held out in
+ * front as evidence, the hose trails behind. She waddles (no knees), rolls the eye for a fidget, and a blow knocks the door ajar.
+ */
 import { n2 } from '../../render/svg';
-import { circlePath, setPart, type DriveCtx, type FigureDef, type HeroFigure } from '../figureKit';
-import { clamp01, keyframes, LURCH, neutralPose, smooth, WHIP_AT_MS, WHIP_DRAW_MS, WHIP_ERASE_MS, WHIP_HOLD_MS, type HeroPose } from '../poseKit';
+import { circlePath, setPart, type DriveCtx, type FigureDef, type HeroFigure, type Parts } from '../figureKit';
+import { attackWeight, clamp01, keyframes, LURCH, neutralPose, smooth, WHIP_AT_MS, WHIP_DRAW_MS, WHIP_ERASE_MS, WHIP_HOLD_MS, type HeroPose } from '../poseKit';
 
-/** a washing machine with opinions, a hose and a pending application */
+/** Where each part turns, in figure units: the drum about the middle of the porthole, the door on its hinge. */
+const PIVOT = { drum: [2, -0.5], door: [-6.5, -0.5] } as const;
+
+/**
+ * A washing machine with opinions, a hose and a pending application. The front is x -11..17, the lit side panel recedes 6 units
+ * up-left behind it; light from the upper left, so the only hatch is the 5-unit strip down the right edge and the kick plate.
+ */
 export const figureDef: FigureDef = {
   scale: 1.4,
+  paper: ['M-17-22.5H11L17-20V12H-11L-17 9.5Z'],
   body: [
-    'M-17-21H17V12H-17Z', // cabinet
-    'M-17-13H17', // control panel
-    'M3-18.5H13V-15.5H3Z', // detergent slot
-    'M-14-9L-8-7.5M14-9L8-7.5', // brows
-    'M-5 9.5Q0 7.5 5 9.5', // mouth
-    'M0-21V-25M-3-25Q0-28.5 3-25', // lint tuft
-    'M-17-6Q-25-5-26 3', // left arm
-    'M17-6Q25-8 27-1', // right arm
-    'M24-1L33-3L34 9L25 11Z', // application form
-    'M-17 6Q-24 9-22 15Q-20 19-15 17', // hose
+    // the cabinet in one line, open at the lit upper-left corner, two corners overshot; then the lint tuft and the hose behind
+    'M-14.4-22.5H12.3M11-22.5L17-20V13.3M18.3 12H-11L-17 9.5V-20.4' +
+      'M-6-22.5V-25.4M-9.2-25.2Q-6-29-2.8-25.6' +
+      'M-17 2Q-24.6 2.4-24.6 9.6Q-24.6 16.4-30.4 16.4M-30.6 14.2V18.6',
+    // the brow over the eye, set for an argument
+    'M-5.6-13L9.8-10.7',
   ],
   detail: [
-    'M26 2.5L32 1.5M26.5 5.5L32.5 4.5M27 8.2L30 7.7', // typed lines
-    'M28.6-2.4L29.4-4.2L31-4.4', // the paper clip
-    'M-15-19h.01M15-19h.01M-15 10h.01M15 10h.01M7-17h.01M10-17h.01', // rivets and dials
-    'M-11-20.2V-19.4M-13.2-17H-14M-11-13.8V-14.6M-8.8-17H-8M-12.6-18.6l.5.5M-9.4-18.6l-.5.5', // ticks of the programme dial
-    'M-11-17L-12.1-18.3', // its pointer
-    'M-17-10.5H-11.5M-14.2-10.5V12', // panel seam down the side
-    'M-15.6-8h.01M-15.6-4h.01M-15.6 0h.01M-15.6 4h.01M-15.6 8h.01', // rivets along the seam
-    `M-21.2 6.1L-18.6 9.1M-22.2 7.1L-19.6 10.1${circlePath(-18.1, 9.9, 0.6)}`, // hose clamp, its screw
-    'M4-17h8', // the drawer's grip
-    'M-12 12V14M12 12V14', // adjustable feet
-    'M-17 12H17', // the plinth
+    // the edges of the front, the control panel, the kick plate; the drawer and its grip; the programme dial and its pointer; the hose clamp
+    'M-11-20V13.2M-12.3-20H17M-11-15.4H17M-11 9H17' +
+      'M6-19H14.4V-16.8H6ZM8.4-17.9h3.6' +
+      `${circlePath(-5.6, -17.7, 1.7)}M-5.6-17.7l1-1.1` +
+      'M-19.4 0.4v3.4',
   ],
-  hatch: ['M10-12H17V12H10Z', 'M-17 12H17V14H-17Z'],
-  circles: [
-    [-11, -17, 2.2],
-    [-5, -17, 1.5],
-    [-26, 4, 1.6],
-    [27, -1, 1.4],
-  ],
+  hatch: ['M12.2-15.4H17V9H12.2ZM-11 9H17V12H-11Z'],
+  // rivets down the side panel, two lamps on the control panel
+  dots: ['M-14-17h.01M-14-6h.01M-14 4.6h.01M-0.6-17.7h.01M2.2-17.7h.01'],
+  circles: [],
   parts: {
-    // the drum turns in the attack (a sock and a button make the turning visible); the door swings on its hinge
+    // the glass, and behind it the sock plastered to the drum: cuff and foot in solid ink, toward the side she faces. It is the pupil.
     drum: {
-      hatchCircles: [[0, -2, 6]],
-      // a striped sock plastered to the drum, heel and toe, and a button
-      detail: ['M-4.6-5.8L-1-6.8L-0.2-1.8Q0.6 0.9 3.8 1.5L3.4 4.4Q-2 4.6-3.6 0.8Z', 'M-4.2-4.2L-0.7-5M-3.9-2.2L-0.3-3', 'M4.6-3.4h.01'],
+      in: 'torso',
+      paper: [circlePath(2, -0.5, 8.3)],
+      ink: ['M4.6-5.4L8-5.9L8.2-4.5L4.8-4ZM4.9-3L8.2-3.5L8.3-0.6Q8.9 1 10.3 1.7L9.5 4.1Q5.6 4 5.1 0.6Z'],
+      dots: ['M-2.6 3.2h.01'],
     },
-    // porthole, glare on the glass, the hinge and the latch
-    door: { circles: [[0, -2, 8.5]], detail: [circlePath(0, -2, 6.8), 'M-3.5-4.5Q-1-6.5 2-5.5', 'M-9.4-5h1.6v2h-1.6ZM-9.4 1h1.6v2h-1.6Z', 'M8.2-3.2h1.6v2.4h-1.6Z'] },
+    // the porthole ring, open at the upper left; a shade line inside its lower right, the glare, the hinge and the latch
+    door: {
+      in: 'torso',
+      body: ['M-3.46-7.01A8.5 8.5 0 1 1-5.21-5'],
+      detail: ['M7.9 2.2A6.5 6.5 0 0 1-2.2 4.5M-2.6-4Q-0.8-6.2 1.8-6.4M-8.2-2.4h1.7v3.8h-1.7ZM10.5-1.6h1.7v2.2h-1.7'],
+    },
+    // the near arm and the application: a sheet with a turned corner, three typed lines and the box for the stamp
+    arm: {
+      paper: ['M23-17L31.6-18.3L33.8-16.4L35-4.4L24.6-2.9Z'],
+      body: ['M17-3.6Q21.4-2.2 24.2-6.4M25.6-17.4L31.6-18.3L33.8-16.4L35-4.4L24.6-2.9L23.2-15'],
+      detail: ['M31.6-18.3L31.9-16.1L33.8-16.4M26-13.4L31.8-14.2M26.3-10.8L32.1-11.6M26.6-8.2L29.6-8.6M30.6-7.6l2.5-.4.3 2.5-2.5.4Z'],
+      dots: ['M24.4-6.4h.01'],
+    },
   },
+  // stout legs without knees, each one line with its boot: the far one stands 3 units inward and 1.5 up
   legs: [
-    ['M-8 14L-9 17.5L-12 18.5', 'M8 14L9 17L12 17'],
-    ['M-8 14L-6 17L-9 18.5', 'M8 14L11 17.5L14 18.5'],
+    ['M-6.2 10.6V13.6L-6.9 16.5H2.6Q2.6 13.6-2.2 13.4V10.6', 'M6.2 11.4V15L5.4 18H16Q16 14.9 10.8 14.7V11.4'],
+    ['M-6.2 10.6V13.6L-6.9 16.5H2.6Q2.6 13.6-2.2 13.4V10.6', 'M6.2 11.4V15L5.4 18H16Q16 14.9 10.8 14.7V11.4'],
   ],
+  rig: {
+    feet: 18,
+    span: [-6.5, 15.5],
+    hips: [
+      [-4, 11],
+      [8.6, 12],
+    ],
+    shoulder: [17, -3.6],
+    gait: 'waddle',
+    stance: 3,
+    tick: [19, -25],
+  },
 };
-
-/** Where each part turns, in figure units. */
-const PIVOT = { drum: [0, -2], door: [-8.5, -2] } as const;
 
 export function pose(t: number): HeroPose {
   const pose = neutralPose();
-  // 320 ms: the body surges 16 and holds, the drum turns one full revolution, the door swings open to a sliver and back
+  // 320 ms: she sits back for 60 (squashed), surges 16 and holds, the drum turns one full revolution, the door swings open to a
+  // sliver and back; then the follow-through and a settling lean back past upright
   const p = clamp01(t / 320);
-  pose.lurch = LURCH * keyframes(p, [[0, 0], [0.28, 1], [0.55, 1], [1, 0]]);
+  pose.lurch = LURCH * keyframes(p, [[0, 0], [0.15, -0.22], [0.3, 1], [0.55, 1], [1, 0]]);
   pose.drum = 360 * smooth(p);
   pose.door = 1 - 0.95 * keyframes(p, [[0, 0], [0.3, 1], [0.65, 1], [1, 0]]);
+  const w = attackWeight(t, 320, WHIP_AT_MS);
+  pose.lean = w.lean;
+  pose.squashX = w.squashX;
+  pose.squashY = w.squashY;
   // the whip: laid down as the body surges, fully drawn for 180 ms, then rubbed out from its root
   pose.draw = clamp01((t - WHIP_AT_MS) / WHIP_DRAW_MS);
   pose.erase = clamp01((t - WHIP_AT_MS - WHIP_DRAW_MS - WHIP_HOLD_MS) / WHIP_ERASE_MS);
   return pose;
 }
 
+const drumTf = (deg: number): string => (deg === 0 ? '' : `rotate(${n2(deg)} ${PIVOT.drum[0]} ${PIVOT.drum[1]})`);
+const doorTf = (open: number): string => (open === 1 ? '' : `translate(${PIVOT.door[0]} ${PIVOT.door[1]}) scale(${n2(open)} 1) translate(${-PIVOT.door[0]} ${-PIVOT.door[1]})`);
+
 function drive({ p, pose, side }: DriveCtx): void {
-  setPart(p, 'drum', p.named.drum, `rotate(${n2(pose.drum * side)} ${PIVOT.drum[0]} ${PIVOT.drum[1]})`);
-  setPart(p, 'door', p.named.door, `translate(${PIVOT.door[0]} ${PIVOT.door[1]}) scale(${n2(pose.door)} 1) translate(${-PIVOT.door[0]} ${-PIVOT.door[1]})`);
+  setPart(p, 'drum', p.named.drum, drumTf(pose.drum * side));
+  setPart(p, 'door', p.named.door, doorTf(pose.door));
+}
+
+/** The fidget: the drum makes a quarter turn (the eye rolls down), the cabinet shudders, the eye comes back. */
+const FIDGET: readonly (readonly [number, number])[] = [
+  [30, 0.7],
+  [60, -0.7],
+  [90, 0.5],
+  [90, -0.3],
+  [90, 0],
+  [45, 0],
+];
+function fidgetPose(p: Parts, k: number): number {
+  const f = FIDGET[k];
+  setPart(p, 'drum', p.named.drum, drumTf(f ? f[0] : 0));
+  return f ? f[1] : 0;
+}
+
+/** A blow knocks the door ajar for the one held pose of the recoil. */
+function flinch(p: Parts, on: boolean): void {
+  setPart(p, 'door', p.named.door, doorTf(on ? 0.62 : 1));
 }
 
 export const figure: HeroFigure = {
   def: figureDef,
-  wash: { cx: 0, cy: -4, r: 21, seed: 0x4801 },
+  // inside the cabinet, 4 units down-right of its middle: it leaves the contour on the right side only (ART-direction 2.4)
+  wash: { cx: 4, cy: -2, r: 14, seed: 0x4801 },
   hue: 'indigo',
   attackMs: 320,
   foam: true,
   stroke: 'whip',
   pose,
   drive,
+  fidget: { poses: FIDGET.length, pose: fidgetPose },
+  flinch,
 };

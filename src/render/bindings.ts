@@ -4,6 +4,8 @@ import { t } from '../i18n';
 import { PAGE_H, PAGE_INSET, PAGE_W } from '../world/pages';
 import { bindAttackFx } from './attackFx';
 import { bindDamageNumbers } from './damageNumbers';
+import { collapseEnemy } from './enemyFigures';
+import { recoilHero } from './heroFigures';
 import { blot, marginNote, restrike, stamp, stampSize, STAMP_TILT_DEG, strike, type Box } from './ink';
 import { viewZoom } from './camera';
 import { avoidBoxes } from './keepOut';
@@ -104,6 +106,7 @@ export function bindFx(
   view: () => Rect | null = () => null,
   damageNumbers: () => boolean = () => false,
   blocks: () => readonly Rect[] = () => [],
+  player: () => { id: number } | null = () => null,
 ): void {
   const hitBlot = (x: number, y: number, crit: boolean): void => {
     blot(x + jitter.range(-6, 6), y + jitter.range(-6, 6), crit ? jitter.range(9, 12) : jitter.range(3.5, 6), crit);
@@ -114,24 +117,55 @@ export function bindFx(
     return v ? (v.x0 + v.x1) / 2 : null;
   });
   bus.on('enemy:hit', (e) => hitBlot(e.x, e.y, e.crit));
-  bus.on('player:hit', (e) => hitBlot(e.x, e.y, e.crit));
+  // the hero recoils away from whoever struck last (the attack's origin: a lunge or the shooter); none known: against its facing
+  let foe: { x: number; y: number } | null = null;
+  bus.on('attack:started', (e) => {
+    if (e.attacker === 'enemy') foe = { x: e.x, y: e.y };
+  });
+  bus.on('player:hit', (e) => {
+    hitBlot(e.x, e.y, e.crit);
+    const p = player();
+    const g = p ? views.get(p.id) : undefined;
+    if (!g) return;
+    const [ux, uy] = recoilDir(e.x, e.y, foe);
+    recoilHero(g, ux, uy, e.crit);
+  });
   // where the last few struck figures stood: an oddzwaniajacy comes back on its death spot, over its strike drawn again
   const struckAt = new Map<string, Box>();
+  /** Spots whose figure is still collapsing (its strike not drawn yet); true once it has returned in the meantime. */
+  const collapsing = new Map<string, boolean>();
   const spot = (x: number, y: number): string => `${Math.round(x)},${Math.round(y)}`;
   bus.on('enemy:died', (e) => {
     const g = views.detach(e.id);
     if (!g) return;
     // the struck do not speak: a detached figure is no longer patched, so its bubbles (claim, Spór comment) would linger over the stamp
     for (const b of g.querySelectorAll('.bubble')) b.classList.add('bubble-off');
-    const box = strike(g);
-    struckAt.delete(spot(e.x, e.y));
-    struckAt.set(spot(e.x, e.y), box);
-    if (struckAt.size > STRUCK_KEEP) struckAt.delete(struckAt.keys().next().value ?? '');
+    // the figure collapses first (two held poses, 120 ms on the render clock), then the pen crosses out what lies there
+    const key = spot(e.x, e.y);
+    collapsing.set(key, false);
+    collapseEnemy(g, () => {
+      const box = strike(g);
+      // it came back while it was still falling (a fast clock): its strike is drawn again at once
+      if (collapsing.get(key) === true) {
+        collapsing.delete(key);
+        restrike(box);
+        return;
+      }
+      collapsing.delete(key);
+      struckAt.delete(key);
+      struckAt.set(key, box);
+      if (struckAt.size > STRUCK_KEEP) struckAt.delete(struckAt.keys().next().value ?? '');
+    });
   });
   bus.on('enemy:returned', (e) => {
-    const box = struckAt.get(spot(e.x, e.y));
+    const key = spot(e.x, e.y);
+    if (collapsing.has(key)) {
+      collapsing.set(key, true);
+      return;
+    }
+    const box = struckAt.get(key);
     if (!box) return;
-    struckAt.delete(spot(e.x, e.y));
+    struckAt.delete(key);
     restrike(box);
   });
   bus.on('page:edge', (e) => {
@@ -159,3 +193,15 @@ export function bindFx(
   });
   bus.on('margin:note', (e) => marginNote(e.text, e.x, e.y, jitter.range(-5, 3), e.ttl));
 }
+
+/** Pure: the unit direction from `foe` to the struck figure at (x, y); (0, 0) when no foe is known, it stands on the figure or too far to be the striker. */
+export function recoilDir(x: number, y: number, foe: { x: number; y: number } | null): [number, number] {
+  if (!foe) return [0, 0];
+  const dx = x - foe.x;
+  const dy = y - foe.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 1 || d > RECOIL_FOE_RANGE) return [0, 0];
+  return [dx / d, dy / d];
+}
+/** Beyond this the last attack's origin is not taken for the blow's (a shot from across the page reads as no direction). */
+const RECOIL_FOE_RANGE = 600;

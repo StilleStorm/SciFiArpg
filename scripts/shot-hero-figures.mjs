@@ -116,6 +116,94 @@ try {
     await ctx.close();
   }
 
+  // ---- motion (ART-1), 3x: the held poses of the rig, each frozen on the game clock ----
+  // idle (two breath poses a second apart), the four walk poses, the anticipation and the strike of the auto-attack, the recoil;
+  // then the silhouette (every stroke and fill forced to ink) at play size
+  {
+    const { ctx, page } = await open({ width: 390, height: 844 }, 3);
+    /** Run `ms` of game time in steps of at most 33 ms with a rendered frame after each, and stay paused. */
+    const advance = (ms, walk) =>
+      page.evaluate(
+        async ({ ms, walk }) => {
+          const g = window.__game;
+          const s = g.state();
+          const raf = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+          for (let left = ms; left > 0; left -= 33) {
+            s.status = 'running';
+            if (walk) s.player.target = { x: s.player.x + 400, y: s.player.y };
+            g.advance(Math.min(33, left) / 1000);
+            s.status = 'paused';
+            await raf();
+          }
+          await raf();
+          await raf();
+        },
+        { ms, walk },
+      );
+    const snap = async (id, name) => page.screenshot({ path: `${SHOTS}/pose-${id}-${name}.png`, clip: await clipAround(page, PLAYER, 150, 130) });
+    for (const id of ONLY) {
+      // the enemy waits out of the picture until the attack
+      await setup(page, id, 'urzadzenia', 500);
+      await page.evaluate(() => (window.__game.state().status = 'paused'));
+      await advance(40, false);
+      await snap(id, '1-idle-a');
+      await advance(1000, false);
+      await snap(id, '1-idle-b');
+      // the first pose of a walk is the start lean; then the four poses, 100 ms each
+      await advance(34, true);
+      await snap(id, '2-start');
+      for (let i = 0; i < 4; i++) {
+        await advance(100, true);
+        await snap(id, `3-walk-${i}`);
+      }
+      // stand again beside the enemy, strike it: 40 ms in is the anticipation, 100 ms the strike, 250 the follow-through
+      await page.evaluate(() => {
+        const g = window.__game;
+        const s = g.state();
+        s.player.target = null;
+        g.placePlayer(600, 800);
+        s.player.facing = 1;
+      });
+      await advance(400, false);
+      await page.evaluate(() => {
+        const g = window.__game;
+        const s = g.state();
+        for (const e of s.enemies) {
+          e.x = 600 + 84;
+          e.y = 796;
+          e.home = { x: e.x, y: e.y };
+        }
+        s.status = 'running';
+        g.attack('player');
+        s.status = 'paused';
+      });
+      await advance(40, false);
+      await snap(id, '4-anticipation');
+      await advance(60, false);
+      await snap(id, '5-strike');
+      await advance(150, false);
+      await snap(id, '6-follow');
+      await advance(400, false);
+      // a blow: Racja drops by a tenth, the next frame recoils
+      await page.evaluate(() => {
+        const s = window.__game.state();
+        s.player.hp -= s.player.hpMax * 0.1;
+      });
+      await advance(34, false);
+      await snap(id, '7-recoil');
+      await advance(400, false);
+      await page.evaluate(() => {
+        for (const e of window.__game.state().enemies) e.x += 400;
+      });
+      await advance(34, false);
+      await page.addStyleTag({ content: '#world g.hero *, #world g[data-kind="enemy"] * { stroke: #1b1711 !important; fill: #1b1711 !important; }' }).then((h) => h.evaluate((n) => n.setAttribute('data-silhouette', '1')));
+      await page.waitForTimeout(80);
+      await page.screenshot({ path: `${SHOTS}/pose-${id}-8-silhouette.png`, clip: await clipAround(page, PLAYER, 150, 130) });
+      await page.evaluate(() => document.querySelector('style[data-silhouette]')?.remove());
+    }
+    await ctx.close();
+  }
+
   // ---- beside an enemy, 2x, portrait and landscape ----
   for (const [tag, viewport] of [
     ['port', { width: 390, height: 844 }],

@@ -80,13 +80,22 @@ export interface BodyPart {
   dotted?: number;
   /** Chance that a head sits on this body. */
   headChance: number;
+  /** How a body with its own legs walks (ART 2.8); `stalk` when absent. */
+  gait?: Gait;
   boss?: BossId;
   /** One of the Anomalia's five faces (enemies/anomalia/faces/figures.ts): never picked by the random assembly. */
   figure?: true;
 }
 
+/** The walk of a set of legs (ART-direction 2.7, 2.8): which pose table the rig plays. */
+export type Gait = 'stalk' | 'roll' | 'crawl' | 'pogo';
+
 export interface LegPart {
   id: string;
+  /** How these legs walk; `stalk` when absent. */
+  gait?: Gait;
+  /** Pivot x of each element `draw` returns, when it is not simply `hips[i]` (a tread loop, a single spring). */
+  pivots?: (hips: readonly number[]) => number[];
   lenMin: number;
   lenMax: number;
   /** One path per leg for the phase; the count must not depend on the phase. */
@@ -140,6 +149,24 @@ export function box(x0: number, y0: number, x1: number, y1: number, o = 1.1): st
     `M${r1(x1 + o)} ${r1(y1)}L${r1(x0 - o * 0.4)} ${r1(y1 + 0.3)}` +
     `M${r1(x0)} ${r1(y1 + o)}L${r1(x0 - 0.3)} ${r1(y0 - o * 0.4)}`
   );
+}
+
+/**
+ * The same rectangle as a contour with the pen lifted once: a gap of about 2.5 units at the upper-left (lit) corner
+ * (ART-direction 2.2). Four strokes; the two right-hand corners overshoot.
+ */
+export function boxLit(x0: number, y0: number, x1: number, y1: number, o = 1.1): string {
+  return (
+    `M${r1(x0 + 2.2)} ${r1(y0)}L${r1(x1 + o * 0.4)} ${r1(y0 - 0.3)}` +
+    `M${r1(x1)} ${r1(y0 - o)}L${r1(x1 + 0.3)} ${r1(y1 + o * 0.4)}` +
+    `M${r1(x1 + o)} ${r1(y1)}L${r1(x0 - o * 0.4)} ${r1(y1 + 0.3)}` +
+    `M${r1(x0)} ${r1(y1)}L${r1(x0 - 0.3)} ${r1(y0 + 1.4)}`
+  );
+}
+
+/** A dot of the pen: a zero-length stroke that the round cap turns into a point (rivets, pupils, buttons; ART 2.2). */
+export function dot(x: number, y: number): string {
+  return `M${r1(x)} ${r1(y)}h.01`;
 }
 
 /** A closed axis-aligned rectangle as one subpath (for hatch fills). */

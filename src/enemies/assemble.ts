@@ -21,6 +21,7 @@ import {
   type ArmSlot,
   type Art,
   type BodyPart,
+  type Gait,
   type PartText,
   type RangedSpec,
 } from './parts';
@@ -118,6 +119,14 @@ export function assemble(seed: number, family: FamilyId, tier = 1): Assembly {
     free.splice(free.indexOf(anchor), 1);
     decos.push({ id: d.id, anchor });
   }
+  // ART 1.2: one decoration per figure. The rolls above are spent as before, so nothing seeded moves; the figure keeps the
+  // first pick. A notification wears its count badge on odd variants only and shakes on the even ones.
+  if (family === 'powiadomienia') {
+    const want = variant % 2 === 1 ? 'badge' : 'vibes';
+    const part = decoById(want);
+    const anchor = part?.anchors[0];
+    decos = part && anchor ? [{ id: part.id, anchor }] : decos.slice(0, 1);
+  } else decos = decos.slice(0, 1);
 
   const topRise = (): number => {
     let m = body.rise;
@@ -174,7 +183,8 @@ export function assemble(seed: number, family: FamilyId, tier = 1): Assembly {
 /** One or two arms (sometimes none) from a hash of the seed: which tool, which shoulder, which pose. Pure, no rng. */
 export function armsOf(seed: number): { id: string; slot: ArmSlot; pose: number }[] {
   const h = partHash(seed, 0xa53);
-  const n = [1, 2, 1, 2, 0, 1, 2, 1][h % 8] ?? 1;
+  // ART 1.2: one prop per figure, so at most one arm (the fore one, the same tool and pose the seed gave it before)
+  const n = Math.min(1, [1, 2, 1, 2, 0, 1, 2, 1][h % 8] ?? 1);
   const out: { id: string; slot: ArmSlot; pose: number }[] = [];
   for (let i = 0; i < n; i++) {
     const k = partHash(seed, 0xa60 + i);
@@ -318,6 +328,10 @@ export interface Layout {
   /** Leg paths for the given phase. */
   legs(phase: 0 | 1): string[];
   legCount: number;
+  /** x of each leg element's pivot (its hip), in the leg group's frame at y = 0; one per element of `legs()`. */
+  hips: number[];
+  /** How the legs walk (ART 2.8). */
+  gait: Gait;
   /** Where an anchor of the body is, in the figure's ground frame (unscaled). */
   anchorAt(id: AnchorId): { x: number; y: number };
   /** Body box in the ground frame (unscaled): half width and top. */
@@ -358,5 +372,9 @@ export function layoutAssembly(a: Assembly): Layout {
     return [];
   };
   const anchorAt = (id: AnchorId): { x: number; y: number } => ({ x: body.anchors[id].x, y: hipY + body.anchors[id].y });
-  return { layers, legTf: bodyTf, legs: legsFn, legCount: legsFn(0).length, anchorAt, bodyHw: body.w / 2, bodyTop: hipY - body.h };
+  const legCount = legsFn(0).length;
+  const pivots = !body.ownLegs && legPart?.pivots ? legPart.pivots(drawn.hips) : drawn.hips;
+  const hips = Array.from({ length: legCount }, (_, i) => pivots[i] ?? 0);
+  const gait: Gait = (body.ownLegs ? body.gait : legPart?.gait) ?? 'stalk';
+  return { layers, legTf: bodyTf, legs: legsFn, legCount, hips, gait, anchorAt, bodyHw: body.w / 2, bodyTop: hipY - body.h };
 }

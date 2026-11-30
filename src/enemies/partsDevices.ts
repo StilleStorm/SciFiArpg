@@ -1,9 +1,9 @@
 /** Urzadzenia: smart devices drawn as Mroz contraptions. Bodies, legs, arms, heads, decorations. */
 import {
-  box,
+  boxLit,
   circ,
+  dot,
   ell,
-  hatchRect,
   mergeArt,
   pl,
   poly,
@@ -21,17 +21,17 @@ const r1 = (n: number): number => Math.round(n * 10) / 10;
 
 // ---------- small assembled details (rivets, pipes, dials, vents, patches) ----------
 
-/** A row of rivets: ink dots of r 0.55 every 3 units from x0 to x1 at y. */
-export function rivets(x0: number, x1: number, y: number): Art {
-  let ink = '';
-  for (let x = x0; x <= x1 + 0.01; x += 3) ink += circ(r1(x), y, 0.55);
-  return { ink };
+/** A row of rivets: dots of the detail pen every `step` units from x0 to x1 at y (a rivet is a dot, never a ring: ART 2.2). */
+export function rivets(x0: number, x1: number, y: number, step = 3): Art {
+  let thin = '';
+  for (let x = x0; x <= x1 + 0.01; x += step) thin += dot(r1(x), y);
+  return { thin };
 }
 /** A column of rivets at x from y0 to y1. */
-export function rivetsV(x: number, y0: number, y1: number): Art {
-  let ink = '';
-  for (let y = y0; y <= y1 + 0.01; y += 3) ink += circ(x, r1(y), 0.55);
-  return { ink };
+export function rivetsV(x: number, y0: number, y1: number, step = 3): Art {
+  let thin = '';
+  for (let y = y0; y <= y1 + 0.01; y += step) thin += dot(x, r1(y));
+  return { thin };
 }
 /** A pipe elbow leaving the body's edge at (x, y) toward `dir` (+1 right, -1 left), turning up, with a flange at each joint. */
 export function pipe(x: number, y: number, dir: 1 | -1): Art {
@@ -42,32 +42,29 @@ export function pipe(x: number, y: number, dir: 1 | -1): Art {
     thin: pl(x + dir * 2.5, y - 1.2, x + dir * 2.5, y + 3.4) + pl(b - dir * 1.2, y - 9, b + dir * 3.4, y - 9) + pl(b - dir * 1.2, y - 10.4, b + dir * 3.4, y - 10.4),
   };
 }
-/** A round dial with three ticks and a needle. */
+/** A round dial: the ring and its needle (the ticks were under a pixel on the phone). */
 export function dial(cx: number, cy: number, r = 3.2): Art {
-  return {
-    line: circ(cx, cy, r),
-    thin: pl(cx - r + 0.8, cy, cx - r + 1.8, cy) + pl(cx, cy - r + 0.8, cx, cy - r + 1.8) + pl(cx + r - 0.8, cy, cx + r - 1.8, cy) + pl(cx, cy, cx + r * 0.55, cy - r * 0.6),
-    ink: circ(cx, cy, 0.7),
-  };
+  return { thin: circ(cx, cy, r) + pl(cx, cy, cx + r * 0.55, cy - r * 0.6) };
 }
 /** A vent of `n` short horizontal slits stacked down from (x0, y0). */
 export function vent(x0: number, y0: number, w: number, n: number): Art {
   let thin = '';
-  for (let i = 0; i < n; i++) thin += pl(x0, r1(y0 + i * 1.8), x0 + w, r1(y0 + i * 1.8 - 0.2));
+  for (let i = 0; i < n; i++) thin += pl(x0, r1(y0 + i * 2.4), x0 + w, r1(y0 + i * 2.4 - 0.2));
   return { thin };
 }
-/** A patch plate riveted at its four corners. */
+/** A patch plate riveted at two opposite corners. */
 export function patch(x0: number, y0: number, x1: number, y1: number): Art {
-  return { thin: box(x0, y0, x1, y1, 0.4), ink: circ(x0 + 1.1, y0 + 1.1, 0.5) + circ(x1 - 1.1, y0 + 1.1, 0.5) + circ(x0 + 1.1, y1 - 1.1, 0.5) + circ(x1 - 1.1, y1 - 1.1, 0.5) };
+  return { thin: poly(x0, y0, x1, y0 - 0.2, x1 + 0.2, y1, x0, y1 + 0.2) + dot(x0 + 1.4, y0 + 1.4) + dot(x1 - 1.4, y1 - 1.4) };
 }
-/** The shaded side cross-hatched: the second direction of hatching over a strip. */
-const cross = (x0: number, y0: number, x1: number, y1: number): Art => ({ thin: hatchRect(x0, y0, x1, y1, 2.6, true) });
 
 /** Three seeded variants of a body's small parts. */
 const variantOf = (v: number, options: readonly Art[][]): Art => mergeArt(...(options[v % options.length] ?? []));
 
 // ---------- bodies ----------
+// Six trunks, six outlines. Each: a paper silhouette, one hatched strip on the lower right (light from the upper left),
+// a contour with the pen lifted once on the lit corner, and one instrument for a face, set toward +x (where it looks).
 
+/** Tall and narrow: two doors, two handles, a small display. */
 const fridge: BodyPart = {
   id: 'fridge',
   family: FAM,
@@ -82,22 +79,19 @@ const fridge: BodyPart = {
   draw: (v) => ({
     art: mergeArt(
       {
-        line: box(-15, -40, 15, 0) + pl(-15, -27, 15, -27) + pl(10.5, -37, 10.5, -31) + pl(10.5, -24, 10.5, -12),
-        thin: box(-10, -37, 5, -32, 0.5) + pl(-13, -5, 13, -5) + pl(-10, -9, 5, -9) + hatchRect(7.5, -25, 14.5, -6.5, 2.6),
-        hatch: rectPath(-9, -36, 4, -33),
-        ink: circ(7.5, -34.5, 0.9),
+        paper: rectPath(-15, -40, 15, 0),
+        hatch: rectPath(9, -26, 14.6, -0.8),
+        line: boxLit(-15, -40, 15, 0) + pl(-15, -27, 15, -27.3) + pl(10.5, -37, 10.5, -31) + pl(6.5, -23.5, 6.5, -13),
+        thin: 'M-10-31L-10-36.5L2-36.7L2-31Z' + dot(-1, -33.6) + pl(-12, -4, 6, -4.2),
       },
-      cross(7.5, -25, 14.5, -6.5),
-      variantOf(v, [
-        [rivets(-12, 12, -38.4), dial(-8, -19), pipe(-15, -12, -1)],
-        [vent(-12, -24.5, 9, 4), patch(-11, -16.5, -1, -11), rivetsV(-13.3, -25, -2)],
-        [patch(-4, -25, 5, -18), rivets(-12, 6, -29.6), pipe(-15, -33, -1)],
-      ]),
+      variantOf(v, [[rivets(-11, 1, -22.6, 6)], [vent(-11, -22, 8, 3)], [dial(-7, -17, 3.4)]]),
     ),
     hips: [-9, 9],
   }),
 };
 
+/** A low disc: a dome with a carrying handle, a bumper line, one lens. */
+const VAC = 'L16-26Q22-26 22-20L22-4Q22 0 19 0L-19 0Q-22 0-22-4L-22-20';
 const vacuum: BodyPart = {
   id: 'vacuum',
   family: FAM,
@@ -112,26 +106,18 @@ const vacuum: BodyPart = {
   draw: (v) => ({
     art: mergeArt(
       {
-        line:
-          'M-19 0Q-22 0-22-4L-22-20Q-22-26-16-26L16-26Q22-26 22-20L22-4Q22 0 19 0Z' +
-          'M-12-26Q-12-30 0-30Q12-30 12-26' +
-          pl(-3, -30, -3, -33) +
-          'M-3-33Q0-35 3-33' +
-          pl(3, -33, 3, -30),
-        thin: 'M-22-11Q0-7 22-11' + circ(5, -18, 4) + circ(5, -18, 1.5) + pl(-17, -3, -6, -3) + pl(12, -3, 19, -3) + hatchRect(8, -10, 20.5, -1.4, 2.7),
-        ink: circ(-11, -17, 0.9),
+        paper: `M-16-26${VAC}Q-22-26-16-26Z`,
+        hatch: 'M2-8.6L22-11L22-4L19.6-0.4L2 0Z',
+        line: `M-18-25.7${VAC}Q-22-23.4-20.8-24.6` + 'M-12-26Q0-34 12-26' + circ(9, -18, 4.6) + dot(10.8, -18),
+        thin: 'M-22-11Q0-7 22-11',
       },
-      cross(8, -10, 20.5, -1.4),
-      variantOf(v, [
-        [rivets(-19, 19, -23.6), dial(15, -18.5, 3)],
-        [vent(-19, -22.5, 6, 4), pipe(-22, -8, -1), rivets(-4, 2, -13.5)],
-        [patch(-20, -23, -13, -15), rivets(-10, 19, -23.6), dial(15, -18.5, 3)],
-      ]),
+      variantOf(v, [[rivets(-18, -6, -22, 6)], [vent(-18, -21.5, 8, 3)], [dial(-11, -18, 3.2)]]),
     ),
     hips: [-14, 14],
   }),
 };
 
+/** A cylinder: the top ellipse, one cone, a tweeter. */
 const speaker: BodyPart = {
   id: 'speaker',
   family: FAM,
@@ -144,28 +130,20 @@ const speaker: BodyPart = {
   rise: 0,
   headChance: 0.7,
   ranged: { range: 190, cooldown: 2.6, speed: 130, damageMul: 0.7, type: 'egzystencjalny' },
-  draw: (v) => {
-    let dots = '';
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) dots += circ(-10 + c * 3.3 + (r % 2) * 1.6, -27 + r * 4.8, 0.5);
-    return {
-      art: mergeArt(
-        {
-          line: pl(-13, -33, -13, -3) + pl(13, -33, 13, -3) + 'M-13-3Q0 4 13-3' + ell(0, -33, 13, 4),
-          thin: ell(0, -33, 8.5, 2.4) + hatchRect(4, -29, 12.5, -3, 2.6, true),
-          hatch: 'M3-30.6L13-30L13-3Q8-0.6 3-1.4Z',
-          ink: dots + circ(10, -33, 0.9),
-        },
-        variantOf(v, [
-          [pipe(-13, -14, -1), rivets(-11, 2, -30.2)],
-          [rivetsV(3.2, -27, -4), dial(-6, -33.2, 2.2), vent(-11, -6.5, 8, 2)],
-          [patch(-12, -8, -4, -3.5), pipe(-13, -24, -1), rivetsV(3.2, -27, -4)],
-        ]),
-      ),
-      hips: [-8, 8],
-    };
-  },
+  draw: (v) => ({
+    art: mergeArt(
+      {
+        paper: 'M-13-33A13 4 0 0 1 13-33L13-3Q0 4-13-3Z',
+        hatch: 'M6.5-29.4L13-30.6L13-3Q10-1.2 6.5-0.4Z',
+        line: 'M-13-30.4L-13-3Q0 4 13-3L13-33' + ell(0, -33, 13, 4) + circ(-2, -13, 6.4) + dot(-2, -13) + dot(-2, -24.5),
+      },
+      variantOf(v, [[rivetsV(-10.4, -25, -5, 10)], [vent(-9, -5.4, 8, 2)], [{ thin: ell(0, -33, 7, 1.8) }]]),
+    ),
+    hips: [-8, 8],
+  }),
 };
 
+/** Flat, with three aerials of three lengths and a row of lamps. */
 const router: BodyPart = {
   id: 'router',
   family: FAM,
@@ -181,31 +159,18 @@ const router: BodyPart = {
   draw: (v) => ({
     art: mergeArt(
       {
-        line: box(-19, -22, 19, 0) + pl(-15, -22, -18, -38) + pl(15, -22, 18, -37) + circ(-18.4, -39.6, 1.7) + circ(18.4, -38.6, 1.7),
-        thin:
-          circ(-11, -13, 1.3) +
-          circ(-6.5, -13, 1.3) +
-          circ(-2, -13, 1.3) +
-          box(8, -15, 11, -10, 0.4) +
-          box(13, -15, 16, -10, 0.4) +
-          pl(-16, -18, -5, -18) +
-          pl(-16, -20, -5, -20) +
-          hatchRect(-18, -7, 18, -1.2, 2.7) +
-          pl(-16.4, -30, -14.4, -30.3) +
-          pl(16.6, -30, 18.6, -30.3),
-        ink: circ(-11, -13, 0.8) + circ(-6.5, -13, 0.8),
+        paper: rectPath(-19, -22, 19, 0),
+        hatch: rectPath(3, -7, 18.6, -0.8),
+        line: boxLit(-19, -22, 19, 0) + pl(-15, -22, -19, -39) + pl(15, -22, 18.5, -36) + pl(-5, -22, -5.5, -31) + dot(4, -14) + dot(9, -14) + dot(14, -14),
+        thin: pl(-16, -8, 18, -8.2),
       },
-      cross(6, -7, 18, -1.2),
-      variantOf(v, [
-        [rivets(1, 17, -19.6)],
-        [pipe(-19, -12, -1), vent(1, -20, 5, 3)],
-        [patch(1, -21, 7, -16.5), rivetsV(-17.4, -16, -9), dial(4, -12.5, 2.2)],
-      ]),
+      variantOf(v, [[rivets(-15, -3, -17.5, 6)], [vent(-15, -18, 8, 3)], [dial(-10, -14.5, 3)]]),
     ),
     hips: [-12, 12],
   }),
 };
 
+/** Wide, with a sheet standing in the feeder and a paper tongue hanging out of the front. */
 const printer: BodyPart = {
   id: 'printer',
   family: FAM,
@@ -218,60 +183,35 @@ const printer: BodyPart = {
   rise: 14,
   headChance: 0.9,
   ranged: { range: 210, cooldown: 2.2, speed: 150, damageMul: 0.8, type: 'mechaniczny' },
-  draw: (v) => ({
-    art: mergeArt(
-      {
-        line: box(-20, -22, 20, 0) + box(-18, -28, 18, -22, 0.7) + 'M5-28L9-42L21-39L17-28' + 'M20-9Q29-8 27 0',
-        thin:
-          box(-16, -19.5, -4, -13, 0.5) +
-          circ(0, -16, 1.4) +
-          circ(4, -16, 1.4) +
-          pl(-20, -8, 20, -8) +
-          pl(10.5, -37, 19, -35) +
-          pl(10, -34, 18, -32.5) +
-          pl(9.5, -31, 15, -30) +
-          hatchRect(-18, -6.5, 18, -1.2, 2.7),
-        hatch: rectPath(-15, -18.5, -5, -14),
+  // no loose small parts here: the variant sets how far the tongue hangs out
+  draw: (v) => {
+    const t = [29, 33, 26][v % 3] ?? 29;
+    return {
+      art: {
+        paper: poly(-20, -28, 5, -28, 9, -42, 21, -39, 17, -28, 20, -28, 20, 0, -20, 0),
+        hatch: rectPath(4, -6.6, 19.4, -0.8),
+        line: boxLit(-20, -22, 20, 0) + 'M-18-22L-17.6-28L18-28.3L18.4-22' + 'M5-28L9-42L21-39L17-28' + `M20-11L${t + 2}-9Q${t + 4}-4 ${t}-1L20-3`,
+        thin: pl(11, -36, 18.5, -34.2) + dot(-12, -15) + dot(-7, -15),
       },
-      cross(6, -6.5, 18, -1.2),
-      variantOf(v, [
-        [rivets(-18, 18, -10.4), dial(12.5, -15.5, 3)],
-        [vent(9, -20, 9, 4), pipe(-20, -15, -1)],
-        [patch(8.5, -20.5, 18, -11.5), rivets(-15, -6, -25)],
-      ]),
-    ),
-    hips: [-13, 13],
-  }),
+      hips: [-13, 13],
+    };
+  },
 };
 
+/** A column of six lockers under a screen: one is shaded, one door stands ajar past the edge. Which ones, by the variant. */
 function paczkomatArt(v: number): Art {
-  let thin = box(-10, -39, 10, -31, 0.6);
-  let hatch = rectPath(-8.5, -37.5, 8.5, -32.5);
-  let ink = '';
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
-      const x0 = -11.5 + c * 7.7;
-      const y0 = -27.5 + r * 8.2;
-      if (r === 1 && c === 2) {
-        // an open locker: the door stands ajar
-        thin += box(x0, y0, x0 + 7, y0 + 7, 0.3) + poly(x0 + 7, y0, x0 + 11.5, y0 - 1.6, x0 + 11.5, y0 + 5.4, x0 + 7, y0 + 7);
-        continue;
-      }
-      thin += box(x0, y0, x0 + 7, y0 + 7, 0.3);
-      if ((r === 2 && c === 0) || (r === 0 && c === 1)) {
-        hatch += rectPath(x0 + 0.8, y0 + 0.8, x0 + 6.2, y0 + 6.2);
-        thin += hatchRect(x0 + 0.8, y0 + 0.8, x0 + 6.2, y0 + 6.2, 2.4, true);
-      } else ink += circ(x0 + 5.3, y0 + 3.5, 0.5);
-    }
-  }
-  return mergeArt(
-    { line: box(-14, -42, 14, 0), thin, hatch, ink },
-    variantOf(v, [
-      [rivetsV(-12.8, -40, -2), rivets(-8, 8, -40.6)],
-      [pipe(-14, -20, -1), rivets(-8, 8, -29.4)],
-      [patch(-11.9, -11.6, -4.1, -4), rivetsV(12.8, -40, -2)],
-    ]),
-  );
+  const openRow = v % 3;
+  const shadedRow = (v + 1) % 3;
+  const yo = -30 + openRow * 10;
+  const ys = -30 + shadedRow * 10;
+  let knobs = '';
+  for (let r = 0; r < 3; r++) if (r !== shadedRow) knobs += dot(-2.6, -25 + r * 10);
+  return {
+    paper: rectPath(-14, -42, 14, 0),
+    hatch: rectPath(shadedRow === openRow ? 0 : 0.8, ys + 0.8, 13.2, ys + (shadedRow === 2 ? 9.2 : 9.4)),
+    line: boxLit(-14, -42, 14, 0) + `M14 ${yo}L20 ${r1(yo - 1.8)}L20 ${r1(yo + 7.6)}L14 ${yo + 10}`,
+    thin: 'M-9-33L-9-39L9-39.2L9-33Z' + pl(-14, -30, 14, -30.2) + pl(-14, -20, 14, -20.2) + pl(-14, -10, 14, -10.2) + pl(0, -30, 0, 0) + knobs,
+  };
 }
 
 const paczkomat: BodyPart = {
@@ -293,9 +233,10 @@ export const DEVICE_BODIES: readonly BodyPart[] = [fridge, vacuum, speaker, rout
 
 // ---------- legs ----------
 
-/** Long jointed stilts: hip, a knee with a pin, an ankle, a foot of two claw strokes. */
+/** Long jointed stilts: hip, a knee with a pin, an ankle, a foot of two claw strokes. One element per leg. */
 const stilts: LegPart = {
   id: 'stilts',
+  gait: 'stalk',
   lenMin: 26,
   lenMax: 44,
   draw(hips, len, phase) {
@@ -305,83 +246,70 @@ const stilts: LegPart = {
       const ky = r1(len * 0.45);
       const ax = r1(hx + k * 0.2);
       const ay = r1(len - 3.2);
-      const out = hx < 0 ? -1 : 1;
-      return (
-        `M${hx} 0L${kx} ${ky}L${ax} ${ay}` +
-        circ(kx, ky, 1.4) +
-        circ(ax, ay, 0.9) +
-        `M${ax} ${ay}L${r1(ax + out * 3.4)} ${r1(len)}M${ax} ${ay}L${r1(ax - out * 1.6)} ${r1(len)}` +
-        `M${r1(hx + k * 0.5 - 1.6)} ${r1(len * 0.22)}L${r1(hx + k * 0.5 + 1.6)} ${r1(len * 0.22)}`
-      );
+      return `M${hx} 0L${kx} ${ky}L${ax} ${ay}L${r1(ax + 3.6)} ${r1(len)}M${ax} ${ay}L${r1(ax - 1.8)} ${r1(len)}` + circ(kx, ky, 1.5);
     });
   },
 };
 
-/** A wheel on a fork: a strut down from the hip, a crown, two prongs to the axle. */
+/** A wheel on a strut: the strut runs down to the axle, the wheel carries two spokes. */
 const wheels: LegPart = {
   id: 'wheels',
+  gait: 'roll',
   lenMin: 22,
   lenMax: 30,
   draw(hips, len, phase) {
     const rw = 6.5;
     const cy = len - rw;
-    const crown = cy - rw - 4;
     const d = phase === 0 ? rw : rw * 0.71;
     return hips.map((hx) => {
       const spokes = phase === 0 ? pl(hx - d, cy, hx + d, cy) + pl(hx, cy - d, hx, cy + d) : pl(hx - d, cy - d, hx + d, cy + d) + pl(hx - d, cy + d, hx + d, cy - d);
-      return (
-        pl(hx, 0, hx, crown) +
-        pl(hx - 2.6, crown, hx + 2.6, crown) +
-        pl(hx - 2.6, crown, hx - 1.6, cy) +
-        pl(hx + 2.6, crown, hx + 1.6, cy) +
-        circ(hx, r1(crown * 0.45), 1.1) +
-        circ(hx, cy, rw) +
-        circ(hx, cy, 1.2) +
-        spokes
-      );
+      return pl(hx, 0, hx, cy - rw) + circ(hx, cy, rw) + spokes;
     });
   },
 };
 
-/** A tread loop raised on two braced struts. */
+/** A tread loop raised on two braced struts of at least 18 units. Two elements: the loop, the struts. */
 const treads: LegPart = {
   id: 'treads',
-  lenMin: 20,
-  lenMax: 28,
+  gait: 'crawl',
+  lenMin: 27,
+  lenMax: 36,
+  pivots: (hips) => {
+    const mid = (Math.min(...hips) + Math.max(...hips)) / 2;
+    return [mid, mid];
+  },
   draw(hips, len, phase) {
     const x0 = Math.min(...hips) - 9;
     const x1 = Math.max(...hips) + 9;
     const y0 = len - 9;
     const loop = `M${x0 + 4.5} ${y0}L${x1 - 4.5} ${y0}A4.5 4.5 0 0 1 ${x1 - 4.5} ${len}L${x0 + 4.5} ${len}A4.5 4.5 0 0 1 ${x0 + 4.5} ${y0}Z`;
     let teeth = '';
-    for (let x = x0 + 6 + phase * 2; x < x1 - 4; x += 4) teeth += pl(x, len, x, len + 1.6) + pl(x, y0, x, y0 - 1.6);
-    let wheelsD = '';
-    const n = 3;
-    for (let i = 0; i < n; i++) wheelsD += circ(x0 + 6 + ((x1 - x0 - 12) * i) / (n - 1), len - 4.5, 2.2);
-    return [
-      loop + teeth + wheelsD,
-      ...hips.map((hx) => {
-        const out = hx < 0 ? -1 : 1;
-        const mid = r1(y0 * 0.5);
-        return pl(hx, 0, hx, y0) + pl(hx, mid, hx + out * 5, y0) + circ(hx, mid, 1.1) + pl(hx - 2, y0, hx + 2, y0);
-      }),
-    ];
+    for (let x = x0 + 7 + phase * 5; x < x1 - 5; x += 10) teeth += pl(x, y0, x, y0 - 2);
+    const wheelsD = dot(x0 + 5.5, len - 4.5) + dot((x0 + x1) / 2, len - 4.5) + dot(x1 - 5.5, len - 4.5);
+    let struts = '';
+    for (const hx of hips) {
+      const out = hx < 0 ? -1 : 1;
+      struts += pl(hx, 0, hx, y0) + pl(hx, r1(y0 * 0.45), hx + out * 6, y0);
+    }
+    return [loop + teeth + wheelsD, struts];
   },
 };
 
 /** A coil spring on a post, a plate at each end. */
 const spring: LegPart = {
   id: 'spring',
+  gait: 'pogo',
   lenMin: 18,
   lenMax: 30,
+  pivots: () => [0],
   draw(_hips, len, phase) {
     const top = 4;
     const coilLen = (len - top - 3) * (phase === 0 ? 1 : 0.78);
-    const amp = 4.6;
-    const n = 12;
-    let d = `M0 0L0 ${top}` + pl(-4, top, 4, top) + `M0 ${top}`;
+    const amp = 4.8;
+    const n = 8;
+    let d = `M0 0L0 ${top}` + pl(-4.5, top, 4.5, top) + `M0 ${top}`;
     for (let i = 1; i <= n; i++) d += `L${i % 2 === 1 ? amp : -amp} ${r1(top + (i / n) * coilLen)}`;
-    d += `L0 ${r1(top + coilLen)}L0 ${len}` + pl(-5, len, 5, len) + pl(-3, r1(len - 2), 3, r1(len - 2));
+    d += `L0 ${r1(top + coilLen)}L0 ${len}` + pl(-5.5, len, 5.5, len);
     return [d];
   },
 };
@@ -390,58 +318,35 @@ export const DEVICE_LEGS: readonly LegPart[] = [stilts, wheels, treads, spring];
 
 // ---------- arms ----------
 
-/** The two segments of an arm from the shoulder at (0, 0): a pipe with a pin at the shoulder and the elbow. Returns the wrist. */
+/** The two segments of an arm from the shoulder at (0, 0), with a pin across the elbow. Returns the wrist. One contour path. */
 function armSegments(pose: number): { art: Art; wx: number; wy: number } {
   const ex = 9;
   const ey = [2, -3, 5][pose % 3] ?? 2;
   const wx = [15, 18, 13][pose % 3] ?? 15;
   const wy = [12, 6, 15][pose % 3] ?? 12;
-  return {
-    art: {
-      line: circ(0, 0, 1.8) + `M0 0L${ex} ${ey}L${wx} ${wy}` + circ(ex, ey, 1.4),
-      thin: `M0.4 1.7L${ex + 0.2} ${ey + 1.7}M${ex + 1.4} ${ey + 0.6}L${wx + 1.3} ${wy - 0.2}`,
-      ink: circ(wx, wy, 0.8),
-    },
-    wx,
-    wy,
-  };
+  return { art: { line: `M0 0L${ex} ${ey}L${wx} ${wy}` + `M${ex - 1.8} ${ey + 1.6}l3.4 -3.4` }, wx, wy };
 }
 
-const tool = (id: string, at: (x: number, y: number) => Art): ArmPart => ({
+const tool = (id: string, at: (x: number, y: number) => string): ArmPart => ({
   id,
   draw(pose) {
     const s = armSegments(pose);
-    return mergeArt(s.art, at(s.wx, s.wy));
+    return { line: (s.art.line ?? '') + at(s.wx, s.wy) };
   },
 });
 
+/** Tools keep their silhouette and lose their inner strokes (LA perf 6): each is the wrist's one prop. */
 export const DEVICE_ARMS: readonly ArmPart[] = [
-  tool('pincer', (x, y) => ({
-    line: `M${x} ${y}Q${x + 4.5} ${y + 2.5} ${x + 3.4} ${y + 8}M${x} ${y}Q${x - 2.4} ${y + 4} ${x + 0.4} ${y + 8.6}`,
-    thin: pl(x + 3.4, y + 8, x + 1.8, y + 7.2) + pl(x + 0.4, y + 8.6, x + 1.6, y + 7.4),
-  })),
-  tool('plug', (x, y) => ({
-    line: box(x - 2.6, y + 1, x + 2.6, y + 5.4, 0.4),
-    thin: pl(x - 1.3, y + 5.4, x - 1.3, y + 8.4) + pl(x + 1.3, y + 5.4, x + 1.3, y + 8.4),
-    hatch: rectPath(x - 2, y + 1.6, x + 2, y + 4.8),
-  })),
-  tool('funnel', (x, y) => ({
-    line: poly(x - 1.2, y + 0.6, x + 1.2, y + 0.6, x + 5, y + 7.5, x - 5, y + 7.5),
-    thin: ell(x, y + 7.5, 5, 1.2) + pl(x, y + 7.5, x, y + 10.5),
-    hatch: poly(x + 0.4, y + 1, x + 1.2, y + 1, x + 5, y + 7.2, x + 1.8, y + 7.2),
-  })),
-  tool('crank', (x, y) => ({
-    line: pl(x, y, x, y + 5.5, x + 5.5, y + 5.5, x + 5.5, y + 8.5),
-    thin: pl(x - 1.6, y + 2.6, x + 1.6, y + 2.6),
-    ink: circ(x + 5.5, y + 9.6, 1.4),
-  })),
-  tool('stamp', (x, y) => ({
-    line: circ(x, y + 2, 1.9) + pl(x, y + 3.9, x, y + 6.2) + box(x - 4.6, y + 6.2, x + 4.6, y + 9.6, 0.4),
-    ink: rectPath(x - 4.2, y + 9.8, x + 4.2, y + 11),
-  })),
+  tool('pincer', (x, y) => `M${x} ${y}Q${x + 5.5} ${y + 2.5} ${x + 3.6} ${y + 9}M${x} ${y}Q${x - 3.4} ${y + 4} ${x + 0.2} ${y + 9.4}`),
+  tool('plug', (x, y) => `M${x - 3} ${y + 1}h6v5h-6Z` + `M${x - 1.4} ${y + 6}v3.6M${x + 1.4} ${y + 6}v3.6`),
+  tool('funnel', (x, y) => poly(x - 1.2, y + 0.6, x + 1.2, y + 0.6, x + 5.6, y + 8, x - 5.6, y + 8) + pl(x, y + 8, x, y + 11)),
+  tool('crank', (x, y) => pl(x, y, x, y + 5.5, x + 6, y + 5.5, x + 6, y + 9.6) + pl(x + 3.8, y + 9.6, x + 8.2, y + 9.6)),
+  tool('stamp', (x, y) => pl(x, y, x, y + 5.4) + `M${x - 5} ${y + 5.4}h10v4.6h-10Z`),
 ];
 
 // ---------- heads ----------
+// The face of a device is one instrument (ART 2.5): a lens, a periscope, a small screen with a bracket mouth, a dish.
+// Each carries its paper so it covers the trunk behind it, and no hatch: the head stays the lightest shape of the figure.
 
 export const DEVICE_HEADS: readonly HeadPart[] = [
   {
@@ -449,9 +354,8 @@ export const DEVICE_HEADS: readonly HeadPart[] = [
     h: 15,
     hw: 16,
     art: {
-      line: pl(-4, 0, -4, -3) + pl(4, 0, 4, -3) + box(-6, -14, 7, -3) + 'M7-13L14-14.5L14-2.5L7-4' + ell(14, -8.5, 2.2, 6.2),
-      thin: ell(14, -8.5, 1, 3) + pl(10.5, -13.7, 10.5, -3.3) + hatchRect(-5, -8, 6, -3.6, 2.6),
-      ink: circ(14, -8.5, 0.9) + circ(-3, -11.5, 0.9),
+      paper: poly(-6, -14, 14, -15.5, 14, -1.5, -6, -3),
+      line: pl(0, 0, 0, -3) + 'M-3.6-14.2L14-15.5L14-1.5L-6-3L-6-11.8' + ell(14, -8.5, 2.4, 6.6) + dot(15, -8.5),
     },
   },
   {
@@ -459,9 +363,8 @@ export const DEVICE_HEADS: readonly HeadPart[] = [
     h: 20,
     hw: 12,
     art: {
-      line: pl(-3, 0, -3, -17, 10, -17) + pl(3, 0, 3, -13, 10, -13) + pl(10, -18.5, 10, -11.5),
-      thin: pl(-4.5, -5, 4.5, -5) + pl(-4.5, -8, 4.5, -8) + ell(10, -15, 1.2, 2.5),
-      ink: circ(10.6, -15, 0.8),
+      paper: poly(-3, 0, -3, -17, 10, -17, 10, -13, 3, -13, 3, 0),
+      line: 'M-3 0L-3-14.6M-0.8-17L10-17' + 'M3 0L3-13L10-13' + pl(10.4, -19, 10.4, -11) + dot(7.2, -15),
     },
   },
   {
@@ -469,10 +372,9 @@ export const DEVICE_HEADS: readonly HeadPart[] = [
     h: 17,
     hw: 10,
     art: {
-      line: pl(-2, 0, -2, -3) + pl(2, 0, 2, -3) + box(-9, -16, 9, -3),
-      thin: box(-7, -14, 7, -5, 0.4) + 'M-3-6.3Q0-8 3-6.3',
-      hatch: rectPath(-7, -9.5, 7, -5),
-      ink: circ(-2.9, -12.3, 1.2) + circ(2.9, -12.3, 1.2),
+      paper: rectPath(-9, -16, 9, -3),
+      line: pl(0, 0, 0, -3) + 'M-6.6-16L9.5-16.3L9-3L-9.5-2.7L-9-14.2' + dot(-1.6, -11.6) + dot(4.8, -11.6),
+      thin: 'M-1.6-6.4Q2-8.2 5.4-6.6',
     },
   },
   {
@@ -480,14 +382,14 @@ export const DEVICE_HEADS: readonly HeadPart[] = [
     h: 19,
     hw: 12,
     art: {
-      line: pl(0, 0, 0, -6) + 'M-8-6Q-3-17 9-14' + 'M-8-6Q4-4 9-14' + pl(1, -10, 9, -18.5) + circ(9.6, -19.6, 1.5),
-      thin: 'M-5-7.5Q-1-11 4-11.5',
-      hatch: 'M-7.4-6.4Q-3-15.5 8-13.6Q4-5.6-7.4-6.4Z',
+      paper: 'M-8-6Q-3-17 9-14Q4-4-8-6Z',
+      line: pl(0, 0, 0, -5.4) + 'M-6.6-8.4Q-2-16.6 9-14Q4-4-8-6' + pl(1, -10, 9, -18.5) + circ(9.8, -19.8, 1.5),
     },
   },
 ];
 
 // ---------- decorations ----------
+// One per figure (ART 1.2). Contour pen only, no hatch; the label carries its paper.
 
 export const DEVICE_DECOS: readonly DecoPart[] = [
   {
@@ -496,7 +398,7 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     slot: 'top',
     anchors: ['topL', 'topR'],
     rise: 18,
-    draw: () => ({ art: { line: 'M0 0L-1-9L2-15', thin: pl(-1, -9, -5, -13), ink: circ(2.6, -16.6, 1.6) } }),
+    draw: () => ({ art: { line: 'M0 0L-1-9L2-15' + pl(-1, -9, -5, -13) + circ(2.6, -16.6, 1.6) } }),
   },
   {
     id: 'wifi',
@@ -504,7 +406,7 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     slot: 'top',
     anchors: ['topR', 'topL'],
     rise: 12,
-    draw: () => ({ art: { line: 'M-3-5Q0-8 3-5M-6-8Q0-14 6-8', ink: circ(0, -2.2, 1.1) } }),
+    draw: () => ({ art: { line: 'M-3-5Q0-8 3-5M-6-8Q0-14 6-8' + dot(0, -2.2) } }),
   },
   {
     id: 'cable',
@@ -512,12 +414,7 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     slot: 'side',
     anchors: ['back'],
     rise: 0,
-    draw: () => ({
-      art: {
-        line: 'M0 0C-8 2-11 9-7 15C-4 20-9 24-5 28' + poly(-8, 28, -3, 29.5, -4.2, 33.7, -9.2, 32.2),
-        thin: pl(-5.5, 33.5, -5, 36),
-      },
-    }),
+    draw: () => ({ art: { line: 'M0 0C-8 2-11 9-7 15C-4 20-9 24-5 28' + poly(-8, 28, -3, 29.5, -4.2, 33.7, -9.2, 32.2) + pl(-6.6, 33, -6, 36.4) } }),
   },
   {
     id: 'smart',
@@ -526,7 +423,7 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     anchors: ['front', 'side'],
     rise: 0,
     draw: () => ({
-      art: { line: box(-8, -3.8, 8, 3.8, 0.5), thin: 'M8-3.8Q6.5-1.5 8 0.6' },
+      art: { paper: rectPath(-8, -3.8, 8, 3.8), line: 'M-6-3.8L8.4-4L8 3.8L-8.4 4L-8-2.2' },
       texts: [{ key: 'enemies.deco.smart', x: 0, y: 1.9, size: 6, font: 'mono', rot: -3 }],
     }),
   },
@@ -538,10 +435,8 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     rise: 0,
     draw: () => ({
       art: {
-        line: box(-6, -6, 6, 6, 0.5),
-        thin: box(-4.6, -4.6, -1.6, -1.6, 0.2) + box(1.6, -4.6, 4.6, -1.6, 0.2) + box(-4.6, 1.6, -1.6, 4.6, 0.2),
-        hatch: rectPath(2, 2, 4.4, 4.4),
-        ink: circ(0, 0, 0.8) + circ(-0.2, 3.6, 0.7),
+        line: 'M-4-6L6.4-6.2L6 6L-6.4 6.2L-6-4.4',
+        thin: 'M-3.8-1.8v-2h2M1.8-3.8h2v2M-3.8 1.8v2h2' + dot(2.8, 2.8),
       },
     }),
   },
@@ -551,13 +446,7 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     slot: 'side',
     anchors: ['side', 'front', 'back'],
     rise: 0,
-    draw: () => ({
-      art: {
-        line: circ(0, 0, 6.6),
-        thin: 'M0 0Q3.6-3.6 0-6M0 0Q5 3.6 6 0M0 0Q-3.6 3.6 0 6M0 0Q-5-3.6-6 0',
-        ink: circ(0, 0, 1.3),
-      },
-    }),
+    draw: () => ({ art: { line: circ(0, 0, 6.6), thin: 'M-5.4-1Q0-4 5.4 1M1-5.4Q4 0-1 5.4' } }),
   },
   {
     id: 'tape',
@@ -565,11 +454,6 @@ export const DEVICE_DECOS: readonly DecoPart[] = [
     slot: 'side',
     anchors: ['front', 'back', 'side'],
     rise: 0,
-    draw: () => ({
-      art: {
-        line: poly(-7, -3, 5, 3, 7, 0.4, -5, -5.6) + poly(-7, 3, 5, -3, 7, -0.4, -5, 5.6),
-        hatch: poly(-7, -3, 5, 3, 7, 0.4, -5, -5.6),
-      },
-    }),
+    draw: () => ({ art: { line: poly(-7, -3, 5, 3, 7, 0.4, -5, -5.6) + 'M-1.6 0.4L-7 3L-5 5.6L1.4 2.4M2.6-1.8L5-3L7-0.4' } }),
   },
 ];

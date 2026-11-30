@@ -4,7 +4,7 @@
  * offset from the figure by a few units, so the line and the stain live separate lives.
  * Pure geometry (`washShape`) is separate from the DOM (`washGroup`) so it can be tested. Built once in `create`,
  * never touched per frame. The colours are CSS variables (`--wash-<hue>`), the night edition dims them through
- * `--wash-alpha` (see `.wash` in style.css).
+ * `--wash-alpha` (see `.wash > path` in style.css).
  */
 import type { Rng } from '../core/rng';
 import type { FamilyId } from '../enemies/ids';
@@ -145,12 +145,15 @@ export interface WashGroupOpts extends WashOpts {
   faint?: boolean;
 }
 
-/** A `<g class="wash">` with the two blobs. Fills only, never a stroke; opacity comes from the attributes and `.wash`. */
+/**
+ * A `<g class="wash">` with the two blobs. Fills only, never a stroke. Each blob carries its strength as `--o`; `.wash > path` in
+ * style.css multiplies it by `--wash-alpha` (night) into the path's own `fill-opacity`, so no group opacity (no offscreen layer).
+ */
 export function washGroup(rng: Rng, hue: WashHue, r: number, opts: WashGroupOpts = {}): SVGGElement {
   const shape = washShape(rng, hue, r, opts);
   const g = el('g', { class: opts.faint ? 'wash wash-faint' : 'wash' });
   for (const b of shape.blobs) {
-    g.append(el('path', { d: b.d, fill: washVar(hue), 'fill-opacity': n2(b.opacity), stroke: 'none' }));
+    g.append(el('path', { d: b.d, fill: washVar(hue), 'fill-opacity': n2(b.opacity), stroke: 'none', style: `--o: ${n2(b.opacity)}` }));
   }
   return g;
 }

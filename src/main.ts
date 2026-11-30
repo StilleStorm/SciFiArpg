@@ -626,6 +626,7 @@ bindFx(
   () => freeViewRect(camera, 'stamp'),
   () => meta.settings.damageNumbers === true,
   () => keepOutBlocks(camera),
+  () => game.state?.player ?? null,
 );
 bindPageTurn(bus, { stage, camera, views: game.views, getState: () => game.state, bounds });
 bindRunEvents(bus, () => game.state);

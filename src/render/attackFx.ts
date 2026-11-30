@@ -44,6 +44,75 @@ export function enemyOffset(t: number, ranged: boolean): number {
   return LUNGE * (1 - smooth((t - 170) / 50));
 }
 
+/** The arm of a melee enemy comes home later than its body: the whole attack record lives this long, ms. */
+export const ENEMY_ATTACK_MS = 320;
+
+/**
+ * The held pose of an attacking enemy `t` ms in (ART 2.8), drawn on twos: 0 none, 1 anticipation (0 to 120), 2 strike
+ * (120 to 170), 3 follow-through (to 220, the body is home), 4 the arm's overshoot (to 320). A ranged enemy only recoils.
+ */
+export function enemyAttackPose(t: number, ranged: boolean): 0 | 1 | 2 | 3 | 4 {
+  if (ranged || t < 0 || t >= ENEMY_ATTACK_MS) return 0;
+  return t < 120 ? 1 : t < 170 ? 2 : t < ENEMY_MELEE_MS ? 3 : 4;
+}
+/** Per attack pose: the torso's squash (x, y) and the tool arm's turn in degrees (negative raises it). */
+export const ENEMY_POSE: readonly { sx: number; sy: number; arm: number }[] = [
+  { sx: 1, sy: 1, arm: 0 },
+  { sx: 1.05, sy: 0.93, arm: -40 },
+  { sx: 0.96, sy: 1.06, arm: 70 },
+  { sx: 1, sy: 1, arm: 30 },
+  { sx: 1, sy: 1, arm: -8 },
+];
+
+// ---------- hit recoil (pure timing, and the record on a figure) ----------
+
+/** A struck enemy holds its recoil 80 ms and is home 120 ms later, in two held steps. */
+export const RECOIL_HOLD_MS = 80;
+export const RECOIL_BACK_MS = 120;
+export const RECOIL_MS = RECOIL_HOLD_MS + RECOIL_BACK_MS;
+/** A Wygenerowane is real for one pose before it recoils (DESIGN 6): the record of such a figure lives this much longer. */
+export const REAL_POSE_MS = 140;
+/** The recoil's step `t` ms after the hit: 3 full (held), 2 and 1 on the way home, 0 none. */
+export function recoilLevel(t: number): 0 | 1 | 2 | 3 {
+  if (t < 0 || t >= RECOIL_MS) return 0;
+  return t < RECOIL_HOLD_MS ? 3 : t < RECOIL_HOLD_MS + RECOIL_BACK_MS / 2 ? 2 : 1;
+}
+/** Share of the full recoil at each level. */
+export const RECOIL_SHARE: readonly number[] = [0, 0.25, 0.55, 1];
+/** Full recoil: units away, degrees of the body, degrees of the head; a crit throws further. */
+export const RECOIL_POSE = { hit: { back: 3, rot: 6, head: 10 }, crit: { back: 5, rot: 10, head: 16 } } as const;
+
+interface RecoilRec {
+  t0: number | null;
+  crit: boolean;
+}
+const recoils = new WeakMap<SVGGElement, RecoilRec>();
+const recoilOut = { t: -1, crit: false };
+
+/** A hit landed on the figure `g`: its patch reads the recoil with `recoilAt`. A second hit restarts it. */
+export function beginRecoil(g: SVGGElement, crit: boolean): void {
+  recoils.set(g, { t0: null, crit });
+}
+
+/** Ms since the hit on `g` (first drawn frame = 0) and whether it was a crit; `t` is -1 when there is none. The result object is reused. */
+export function recoilAt(g: SVGGElement, now: number): { t: number; crit: boolean } {
+  const r = recoils.get(g);
+  if (!r) {
+    recoilOut.t = -1;
+    return recoilOut;
+  }
+  if (r.t0 === null || now < r.t0) r.t0 = now;
+  const t = now - r.t0;
+  if (t >= RECOIL_MS + REAL_POSE_MS) {
+    recoils.delete(g);
+    recoilOut.t = -1;
+    return recoilOut;
+  }
+  recoilOut.t = t;
+  recoilOut.crit = r.crit;
+  return recoilOut;
+}
+
 export type { HeroPose };
 export { FLIP_MS, HOP, KICK, keyframes, LASH_BACK_MS, LASH_OUT_MS, LURCH, neutralPose, pulse, SLAP_AT_MS, SLAP_DRAW_MS, SLAP_ERASE_MS, SLAP_HOLD_MS, THROW_DEG, WHIP_AT_MS, WHIP_DRAW_MS, WHIP_ERASE_MS, WHIP_HOLD_MS } from '../heroes/poseKit';
 
@@ -546,7 +615,12 @@ export function bindAttackFx(bus: Bus, views: Views): () => void {
       if (g) beginAttack(g, ev.x, ev.y, ev.tx, ev.ty, ev.ranged, ev.laser ? { ...ev.laser, tx: ev.tx, ty: ev.ty } : null);
     }),
     // the Petlowiec's remark lands: the scribble becomes a struck-out word on the enemy
-    bus.on('enemy:hit', (ev) => void landRemark(ev.x, ev.y)),
+    bus.on('enemy:hit', (ev) => {
+      landRemark(ev.x, ev.y);
+      // the struck figure recoils (render/enemyFigures.ts reads the record in its patch)
+      const g = views.get(ev.id);
+      if (g) beginRecoil(g, ev.crit);
+    }),
   ];
   return () => {
     for (const off of offs) off();

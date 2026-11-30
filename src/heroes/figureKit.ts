@@ -8,7 +8,7 @@ import type { AttackAnim } from '../render/attackFx';
 import { n2 } from '../render/svg';
 import type { WashHue } from '../render/wash';
 import type { HeroId } from './registry';
-import type { HeroPose } from './poseKit';
+import type { HeroGait, HeroPose } from './poseKit';
 
 export interface FigureDef {
   scale: number;
@@ -32,10 +32,50 @@ export interface FigureDef {
   echo?: readonly (readonly [number, number, number])[];
   /** Sub-groups that move in an attack (data-part); what they hold is left out of the lists above. */
   parts?: Partial<Record<PartName, PartDef>>;
+  /** Rig (ART-1): the torso's silhouette as closed paths, filled with paper under the wash and the ink, so the body covers what stands behind it. */
+  paper?: readonly string[];
+  /** Solid ink shapes (a pupil, a blot), closed paths. */
+  ink?: readonly string[];
+  /** Ink dots (rivets, buttons: `M x y h.01`), drawn with the contour pen so they read as dots. */
+  dots?: readonly string[];
+  /**
+   * Rig (ART-1): the pivots of the standard sub-groups. With it the figure is built as `under > fig > legs + torso + head + arm
+   * > over`, the root lists above become the torso, `legs[0]` is the rest pose of the two legs [far, near] (each one path that
+   * turns about its hip; `legs[1]` is not read) and the figure breathes, walks in four held poses, squashes into an attack and
+   * recoils. Without it the figure is drawn and moved as before ART-1 (two leg frames, no torso group).
+   */
+  rig?: RigDef;
 }
 
-export type PartName = 'arm' | 'ticket' | 'drum' | 'door' | 'instrument' | 'head' | 'cable' | 'disc' | 'pores' | 'pebble';
+export interface RigDef {
+  /** y of the ground under the feet, figure units: breath and squash are about it, the ground tick lies on it. */
+  feet: number;
+  /** The foot span [x0, x1] the ground tick is scaled to. */
+  span: readonly [number, number];
+  /** The hip of the far and of the near leg: the leg turns about it; a waddle rocks about the point of the ground under it. */
+  hips: readonly [Pt, Pt];
+  /** The shoulder the `arm` part turns about, and the neck the `head` part nods about. */
+  shoulder?: Pt;
+  neck?: Pt;
+  /** Default 'stalk'. */
+  gait?: HeroGait;
+  /** Length of one walk pose, ms (default poseKit WALK_POSE_MS). */
+  poseMs?: number;
+  /** The stance: the whole figure tilted this many degrees toward where it faces, about the feet. */
+  stance?: number;
+  /** Where the red tick of a recoil is drawn, beside the head (default: above the near shoulder). */
+  tick?: Pt;
+}
+
+export type PartName = 'arm' | 'ticket' | 'drum' | 'door' | 'instrument' | 'head' | 'cable' | 'disc' | 'pores' | 'pebble' | 'torso' | 'legL' | 'legR';
 export interface PartDef {
+  /** Rig: 'torso' makes the part a child of the torso group (it breathes and squashes with it); default: a child of `fig`. */
+  in?: 'torso';
+  /** The part's silhouette, filled with paper under its ink. */
+  paper?: readonly string[];
+  /** Solid ink shapes and contour-pen dots, as in FigureDef. */
+  ink?: readonly string[];
+  dots?: readonly string[];
   body?: readonly string[];
   /** Inner detail of the part, at the detail weight. */
   detail?: readonly string[];
@@ -47,8 +87,46 @@ export interface PartDef {
 }
 
 
+/** The motion state of one figure (render/heroFigures.ts writes it; a figure's hooks read `p.motion` at most). */
+export interface Motion {
+  /** The pose last written (-1: write it again), and the phase offset of this figure's clock, ms (from the entity id; -1 until known). */
+  key: number;
+  seed: number;
+  /** `moving` as last seen and when it changed (the start and stop lean). */
+  moving: boolean;
+  turnMs: number;
+  /** Rotation of `fig`, degrees about (px, py) in figure units: stance and walk, the attack's lean, the recoil. */
+  rot: number;
+  arot: number;
+  rrot: number;
+  px: number;
+  py: number;
+  /** What `fig` was last written with (rotation, offset, pivot), so it is written only on a change. */
+  srot: number;
+  sx: number;
+  sy: number;
+  spx: number;
+  /** The recoil's offset of `fig`, in the figure's own frame, world units. */
+  ox: number;
+  oy: number;
+  recoil: { t0: number | null; ux: number; uy: number; crit: boolean } | null;
+  /** The red tick of the recoil (made at the first hit), and what was last written to it. */
+  tick: SVGPathElement | null;
+  tickSig: number;
+  flinching: boolean;
+  fidgeting: boolean;
+}
+
+export function restMotion(): Motion {
+  return { key: -1, seed: -1, moving: false, turnMs: -1e9, rot: 0, arot: 0, rrot: 0, px: 0, py: 0, srot: NaN, sx: NaN, sy: NaN, spx: NaN, ox: 0, oy: 0, recoil: null, tick: null, tickSig: -1, flinching: false, fidgeting: false };
+}
+
 export interface Parts {
   inner: SVGGElement;
+  /** Rig: the torso group (null on a figure without `def.rig`), the group for marks above the figure, and the motion state. */
+  torso: SVGGElement | null;
+  over: SVGGElement | null;
+  motion: Motion;
   /** The sub-groups that move in an attack, found once at creation. */
   named: Partial<Record<PartName, SVGGElement>>;
   /** Konsultant: the loose end of the cable (hidden while the lash is out). */
@@ -60,7 +138,7 @@ export interface Parts {
   bob: number;
   lx: number;
   ly: number;
-  sig: Partial<Record<PartName | 'inner' | 'speech' | 'rim', string>>;
+  sig: Partial<Record<PartName | 'inner' | 'speech' | 'rim' | 'legdL' | 'legdR', string>>;
   /** Parts are away from their rest pose; the next frame without an attack puts them back. */
   posed: boolean;
   legs: SVGPathElement[];
@@ -132,16 +210,19 @@ export const hide = (node: SVGElement, off: boolean): void => {
   node.style.display = off ? 'none' : '';
 };
 
-/** `inner` carries the leg bob and the attack lurch in front of its scale. */
+/** `inner` (the rig's `fig`) carries the leg bob, the attack lurch and the recoil in front of its scale, and behind it the lean about the feet. */
 export function syncInner(p: Parts): void {
-  const tf = `translate(${n2(p.lx)} ${n2(p.ly + p.bob)}) scale(${p.scale})`;
+  const m = p.motion;
+  const rot = m.rot + m.arot + m.rrot;
+  let tf = `translate(${n2(p.lx + m.ox)} ${n2(p.ly + p.bob + m.oy)}) scale(${p.scale})`;
+  if (rot !== 0) tf += ` rotate(${n2(rot)} ${m.px} ${m.py})`;
   if (p.sig.inner === tf) return;
   p.sig.inner = tf;
   p.inner.setAttribute('transform', tf);
 }
 
 /** Write a transform on a moving part only when it changed. An empty string puts the part back. */
-export function setPart(p: Parts, name: PartName | 'speech', node: SVGElement | null | undefined, tf: string): void {
+export function setPart(p: Parts, name: PartName | 'speech' | 'legdL' | 'legdR', node: SVGElement | null | undefined, tf: string): void {
   if (!node || p.sig[name] === tf) return;
   p.sig[name] = tf;
   if (tf) node.setAttribute('transform', tf);
@@ -196,6 +277,13 @@ export interface HeroFigure {
   build?(inner: SVGGElement, named: Partial<Record<PartName, SVGGElement>>): BuildExtras;
   /** Move this hero's parts for one frame of a live attack. */
   drive?(c: DriveCtx): void;
+  /**
+   * Rig (ART-1): the signature gesture, played every 4 to 7 s while the figure stands, in `poses` held poses of 100 ms. `pose`
+   * moves the figure's own parts for pose `k` (-1: put them back) and returns the torso's sideways shudder, figure units.
+   */
+  fidget?: { poses: number; pose(p: Parts, k: number): number };
+  /** Rig (ART-1): what this figure adds while a recoil is held (`on`), and takes back when it lets go. */
+  flinch?(p: Parts, on: boolean): void;
   /** Called every frame, attacking or not (the pancake rolls). */
   patch?(e: Walker, p: Parts, timeMs: number): void;
   /**

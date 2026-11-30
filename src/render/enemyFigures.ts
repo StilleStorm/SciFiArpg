@@ -13,10 +13,11 @@ import { CONFIRM_R, GRID_CELL, SURVEY_CELLS, SURVEY_NEED_S, surveyCellCenter, GR
 import { bossBodyOf } from '../enemies/bossBody';
 import { ANKIETA_STAR_YS, ankietaStar, ankietaStarsLost } from '../enemies/partsBosses';
 import { ELITE_SCALE, eliteWord } from '../enemies/families';
+import type { Gait } from '../enemies/partsBase';
 import { box, circ, hatchRect, partHash, pl, poly, type Art, type PartText } from '../enemies/partsBase';
 import { rtOf } from '../enemies/runtime';
 import { t } from '../i18n';
-import { ENEMY_MELEE_MS, LEAN_DEG, LUNGE, attackAt, enemyOffset } from './attackFx';
+import { ENEMY_ATTACK_MS, ENEMY_POSE, LEAN_DEG, LUNGE, REAL_POSE_MS, RECOIL_POSE, RECOIL_SHARE, attackAt, enemyAttackPose, enemyOffset, recoilAt, recoilLevel } from './attackFx';
 import { bubbleBlocks, bubblePlaced, bubbleRect, bubbleShown, bubbleSoftBlocks } from './bubbleFocus';
 import { avoidBoxesTiered, inflate, type Box } from './keepOut';
 import { currentViewSize, readableUnits, viewZoom } from './camera';
@@ -24,12 +25,12 @@ import { drawIn, eraseOut, marginNote, stamp } from './ink';
 import { syncStatusMarkers } from './statusMarkers';
 import { el, n2, wobblyCircle } from './svg';
 import { easeOut, tween } from './tween';
-import type { Builder } from './view';
+import { setDepth, type Builder } from './view';
 import { FAMILY_HUE, washGroup } from './wash';
 
-const LEG_PERIOD_MS = 150;
 const SPIN_S = 0.55;
 const INK_FILL = 'fill: var(--ink); stroke: none';
+const PAPER_FILL = 'fill: var(--paper); fill-opacity: 1; stroke: none';
 
 /**
  * Line weights on the page, in world units after the figure's scale (DESIGN 3.2: 1.25-2.5). A boss's contour is the
@@ -68,6 +69,26 @@ function hatchUrl(sc: number): string {
   return `url(#${id})`;
 }
 
+/** Where each leg turns: `Layout.hips` when the layout gives one per leg, else the point its path starts from (every leg is drawn from the hip). */
+function hipPivots(layout: Layout, legs: readonly string[]): { x: number; y: number }[] {
+  const hips = (layout as Layout & { hips?: readonly number[] }).hips;
+  return legs.map((d, i) => {
+    if (hips && hips.length === legs.length) return { x: hips[i] ?? 0, y: 0 };
+    const m = /^M\s*(-?[\d.]+)[\s,]*(-?[\d.]+)/.exec(d);
+    return m ? { x: Number(m[1]), y: Number(m[2]) } : { x: 0, y: 0 };
+  });
+}
+
+/** The held pose of a walk lasts this long, ms (ART 2.8): notices run, devices stalk, the generated drift, a boss treads. */
+const POSE_MS = { powiadomienia: 80, urzadzenia: 120, wygenerowane: 140 } as const;
+const BOSS_POSE_MS = 160;
+/** Idle breath of an elite or a boss: eight held poses over 2 s. */
+const BREATH = [1, 1.01, 1.02, 1.03, 1.03, 1.02, 1.01, 1];
+/** Idle of a common figure: its head (or top part) ticks over four poses in 1.6 s. */
+const TICK_DEG = [0, 4, 0, -4];
+/** The collapse before the strike: two held poses. */
+const COLLAPSE_MS = 120;
+
 interface FigState {
   asm: Assembly;
   layout: Layout;
@@ -83,7 +104,57 @@ interface FigState {
   bubble: SVGGElement;
   markers: SVGGElement;
   legPaths: SVGPathElement[];
-  claimSig: string;
+  /** The rig (ART 2.7): the torso group (body, parts, head and arm ride in it), the head and the tool arm with their own placing transforms. */
+  torso: SVGGElement;
+  headG: SVGGElement | null;
+  headTf: string;
+  armG: SVGGElement | null;
+  armTf: string;
+  /** Hip line in the figure's own units, the leg length, each leg's pivot, both drawn leg frames and the frame showing. */
+  hipY: number;
+  pivots: { x: number; y: number }[];
+  legD: [string[], string[]];
+  legFrame: 0 | 1;
+  legTf: string[];
+  gait: Gait;
+  /** Ms per walk tick (half a pose for the drifting walk of the Wygenerowane), ms per idle pose, and the id's phase on both. */
+  tickMs: number;
+  drift: boolean;
+  idleMs: number;
+  breath: boolean;
+  bounce: boolean;
+  phaseMs: number;
+  /** The pose indices last drawn: attributes are written only when one of them changes. */
+  gaitTick: number;
+  idleTick: number;
+  atkPose: number;
+  recLevel: number;
+  /** What the walk, the idle and the recoil ask of the sub-groups (figure units unless said). */
+  gBob: number;
+  gLean: number;
+  gX: number;
+  gY: number;
+  gArm: number;
+  gHeadY: number;
+  iBob: number;
+  iSy: number;
+  iHead: number;
+  iHeadY: number;
+  recX: number;
+  recRot: number;
+  recHead: number;
+  torsoTf: string;
+  headCur: string;
+  armCur: string;
+  /** The existence last drawn (-1: solid), and the depth rank last told to the layer. */
+  exist: number;
+  rank: number;
+  tier: number;
+  claimKey: string;
+  claimStruck: boolean;
+  bubbleK: number;
+  lastSx: number;
+  lastSy: number;
   /** The bubble is on the paper (class bubble-off hides it with opacity 0). */
   bubbleOn: boolean;
   /** The zoom transform the bubble carries (see bubbleTransform). */
@@ -103,8 +174,6 @@ interface FigState {
   atkX: number;
   atkY: number;
   atkRot: number;
-  dashSig: string;
-  opacitySig: string;
   progressSig: string;
   hiddenLeg: boolean;
   /** Planeta Nieistniejaca (finale phase 2): one arc per sector of the body, solid where measured; the mask last written. */
@@ -140,8 +209,21 @@ function assemblyOf(e: Enemy): Assembly {
  * One part's drawing. Stroke widths are in the part's own units (`pen` / scale). Strokes that the existence dashes may
  * break go into `dash`; the body's contour (`solid`) never does, so a partly existing figure still has a whole silhouette.
  */
-function addArt(parent: SVGGElement, art: Art, pen: Pen, sc: number, dash: SVGPathElement[], solid: boolean): SVGPathElement | null {
-  if (art.paper) parent.append(el('path', { d: art.paper, style: 'fill: var(--paper); stroke: none' }));
+function addArt(
+  parent: SVGGElement,
+  art: Art,
+  pen: Pen,
+  sc: number,
+  dash: SVGPathElement[],
+  solid: boolean,
+  washes: readonly SVGGElement[] | null = null,
+  closePaper = false,
+): SVGPathElement | null {
+  // ART 2.4: paper, wash, hatch, contour, detail, ink dots. The paper keeps its full cover while the strokes fade (existence).
+  // A body whose part gives no paper silhouette is covered by its own contour, filled.
+  const paper = art.paper ?? (closePaper ? art.line : undefined);
+  if (paper) parent.append(el('path', { d: paper, style: PAPER_FILL }));
+  if (washes) parent.append(...washes);
   if (art.hatch) parent.append(el('path', { d: art.hatch, fill: hatchUrl(sc), stroke: 'none' }));
   let contour: SVGPathElement | null = null;
   if (art.line) {
@@ -325,22 +407,6 @@ function strikeBubble(bubble: SVGGElement, animate: boolean): void {
   tween(160, (p) => (line.style.strokeDashoffset = String(len * (1 - p))), { ease: easeOut });
 }
 
-/**
- * Keep the speaking figures above the silent ones in the layer: a bubble is crossed only by the strokes of
- * another figure that speaks too (a few at a time, see bubbleFocus). Nodes move only when a bubble turns on
- * or off; the view sync never reorders.
- */
-function restack(g: SVGGElement, speaking: boolean): void {
-  const layer = g.parentElement;
-  if (!layer) return;
-  if (speaking) {
-    if (layer.lastElementChild !== g) layer.append(g);
-    return;
-  }
-  const firstSpeaking = layer.querySelector(':scope > [data-kind="enemy"] > [data-part="over"] > .bubble:not(.bubble-off)')?.closest('[data-kind="enemy"]');
-  if (firstSpeaking && firstSpeaking !== g) layer.insertBefore(g, firstSpeaking);
-}
-
 // ---------- paint ----------
 
 /**
@@ -359,6 +425,22 @@ function addWash(under: SVGGElement, e: Enemy, hw: number, H: number, feet: numb
   const list = [washGroup(rng, hue, r, { cy, bonus })];
   if (e.elite !== undefined || e.boss === true) list.push(washGroup(rng, hue, r * 0.5, { cy, bonus, offset: [r * 0.3, r * 0.5] }));
   under.prepend(...list);
+}
+
+/**
+ * ART 2.4: the stain of a common or elite figure lies in its torso, over the paper and under the ink: at most 0.9 of the body's
+ * half extent, pushed 3 to 4 units down and to the right, so it leaves the contour on one side only. Body units; seeded as before.
+ */
+function bodyWash(e: Enemy, bodyHw: number, bodyH: number, sc: number): SVGGElement[] {
+  const rng = createRng(e.seed).fork('wash');
+  const hue = FAMILY_HUE[e.family];
+  const r = 0.72 * ((bodyHw + bodyH / 2) / 2);
+  const off = 2.5 / sc;
+  const cx = off;
+  const cy = -bodyH / 2 + off;
+  const list = [washGroup(rng, hue, r, { cx, cy, offset: [0, 1 / sc] })];
+  if (e.elite !== undefined) list.push(washGroup(rng, hue, r * 0.5, { cx, cy, offset: [r * 0.3, r * 0.5] }));
+  return list;
 }
 
 // ---------- the figure ----------
@@ -591,20 +673,54 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   // data-part "fig" is the body: the attack tell and strike move it, the stain and the bubble stay
   const fig = el('g', { 'data-part': 'fig', transform: `translate(0 ${feet}) scale(${n2(sc)})`, 'stroke-width': n2(pen.line / sc) });
   const over = el('g', { 'data-part': 'over' });
-  const legsG = el('g', { transform: layout.legTf });
-  const legPaths: SVGPathElement[] = layout.legs(0).map((d, i) => el('path', { 'data-leg': i, d }));
+  const legD: [string[], string[]] = [layout.legs(0), layout.legs(1)];
+  const legsG = el('g', { 'data-rig': 'legs', transform: layout.legTf });
+  const legPaths: SVGPathElement[] = legD[0].map((d, i) => el('path', { 'data-leg': i, d }));
   legsG.append(...legPaths);
   dashPaths.push(...legPaths);
-  fig.append(legsG);
+  // the torso group carries the body, its parts, the head and the arm: a lean or a squash takes them along
+  const torso = el('g', { 'data-rig': 'torso' });
+  fig.append(legsG, torso);
+  const hipY = -asm.legLen;
+  const bodyH = hipY - layout.bodyTop;
+  // only the legs of a common figure are broken by the existence dashes (a boss keeps its dashed detail)
+  const detailDash: SVGPathElement[] = e.boss ? dashPaths : [];
   let contour: SVGPathElement | null = null;
+  let headG: SVGGElement | null = null;
+  let headTf = '';
+  let armG: SVGGElement | null = null;
+  let armTf = '';
+  let topDeco: { g: SVGGElement; tf: string } | null = null;
+  let decoIx = 0;
   for (const L of layout.layers) {
     const lg = el('g', { transform: L.tf });
-    const c = addArt(lg, L.art, pen, sc, dashPaths, L.role === 'body');
-    if (L.role === 'body') contour = c;
+    const isBody = L.role === 'body';
+    const c = addArt(lg, L.art, pen, sc, detailDash, isBody, isBody && !e.boss ? bodyWash(e, layout.bodyHw, bodyH, sc) : null, isBody && !e.boss);
+    if (isBody) contour = c;
     for (const tx of L.texts) addText(lg, tx);
-    fig.append(lg);
+    const rear = L.role === 'arm' && L.tf.includes('scale(-1 1)');
+    // the far arm hangs behind the body, whose paper covers its shoulder
+    if (rear) torso.prepend(lg);
+    else torso.append(lg);
+    if (L.role === 'head' && !headG) {
+      headG = lg;
+      headTf = L.tf;
+    } else if (L.role === 'arm' && !rear && !armG) {
+      armG = lg;
+      armTf = L.tf;
+      lg.dataset['rig'] = 'arm';
+    } else if (L.role === 'deco') {
+      const anchor = asm.decos[decoIx++]?.anchor;
+      if (!topDeco && (anchor === 'topL' || anchor === 'topR')) topDeco = { g: lg, tf: L.tf };
+    }
   }
-  if (e.elite && !e.boss) fig.append(eliteInsignia(e, layout, pen, sc, dashPaths));
+  // a figure without a head ticks its top part instead
+  if (!headG && topDeco) {
+    headG = topDeco.g;
+    headTf = topDeco.tf;
+  }
+  if (headG) headG.dataset['rig'] = 'head';
+  if (e.elite && !e.boss) torso.append(eliteInsignia(e, layout, pen, sc, detailDash));
 
   const boss = e.boss ? bossBodyOf(e, e.family) : null;
   let lostStars: SVGGElement | null = null;
@@ -616,10 +732,10 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
       star.style.display = 'none';
       lostStars.append(star);
     }
-    fig.append(lostStars);
+    torso.append(lostStars);
   }
   // the Planeta's measuring arcs are its tell: no stain under them, the outline and the arcs stay sharp on clean paper
-  if (!facePartsOf(e)) addWash(under, e, hw, H, feet);
+  if (e.boss && !facePartsOf(e)) addWash(under, e, hw, H, feet);
   if (boss && !facePartsOf(e)) under.append(groundLine(e, layout.bodyHw * sc, feet));
   if (boss === 'weryfikacja') buildGrid(under, e);
   if (boss === 'hipoteza' && !wearsOwnBody(e)) buildRing(under, e);
@@ -668,7 +784,11 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   }
   g.append(under, fig, over);
   const partArcs = facePartsOf(e) ? measuredArcs(g, e, hw) : [];
-  g.dataset['tier'] = String(e.tier);
+  const breath = e.boss === true || e.elite !== undefined;
+  const bounce = !breath && e.family === 'powiadomienia';
+  const drift = e.family === 'wygenerowane' && !e.boss;
+  const poseMs = e.boss ? BOSS_POSE_MS : POSE_MS[e.family];
+  setDepth(g, feet, 0);
   const st: FigState = {
     asm,
     layout,
@@ -683,7 +803,51 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     bubble,
     markers,
     legPaths,
-    claimSig: claimSig(e),
+    torso,
+    headG,
+    headTf,
+    armG,
+    armTf,
+    hipY,
+    pivots: hipPivots(layout, legD[0]),
+    legD,
+    legFrame: 0,
+    legTf: legPaths.map(() => ''),
+    gait: layout.gait, // ART 2.7: resolved by the leg part (enemies/assemble.ts)
+    tickMs: drift ? poseMs / 2 : poseMs,
+    drift,
+    idleMs: breath ? 250 : bounce ? 160 : 400,
+    breath,
+    bounce,
+    phaseMs: (e.id * 137) % 2000,
+    gaitTick: -1,
+    idleTick: -1,
+    atkPose: 0,
+    recLevel: 0,
+    gBob: 0,
+    gLean: 0,
+    gX: 0,
+    gY: 0,
+    gArm: 0,
+    gHeadY: 0,
+    iBob: 0,
+    iSy: 1,
+    iHead: 0,
+    iHeadY: 0,
+    recX: 0,
+    recRot: 0,
+    recHead: 0,
+    torsoTf: '',
+    headCur: headTf,
+    armCur: armTf,
+    exist: -1,
+    rank: 0,
+    tier: e.tier,
+    claimKey: e.claim?.textKey ?? '',
+    claimStruck: e.claim?.struck === true,
+    bubbleK: 0,
+    lastSx: 0,
+    lastSy: 0,
     bubbleOn: true,
     bubbleTf: bubbleTransform(bubbleTop),
     bubbleSx: 0,
@@ -698,8 +862,6 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     atkX: 0,
     atkY: 0,
     atkRot: 0,
-    dashSig: '',
-    opacitySig: '',
     progressSig: '',
     hiddenLeg: false,
     partArcs,
@@ -783,8 +945,6 @@ function syncComment(e: Enemy, st: FigState): void {
     else eraseOut(node, ERASE_MS, c.closed === 'answered' ? ANSWERED_HOLD_MS : 0, finish);
   }
 }
-
-const claimSig = (e: Enemy): string => `${e.claim?.textKey ?? ''}|${e.claim?.struck ? 1 : 0}`;
 
 // ---------- boss floor drawings ----------
 
@@ -1014,6 +1174,161 @@ function syncBossProgress(e: Enemy, st: FigState): void {
   host.style.strokeDashoffset = String(len * (1 - p));
 }
 
+// ---------- the rig: held poses (ART 2.8) ----------
+
+function setLeg(st: FigState, i: number, tf: string): void {
+  if (st.legTf[i] === tf) return;
+  st.legTf[i] = tf;
+  st.legPaths[i]?.setAttribute('transform', tf);
+}
+
+/** Show one of the two drawn leg frames (wheel spokes, tread teeth); only the paths that differ are written. */
+function legFrame(st: FigState, frame: 0 | 1): void {
+  if (st.legFrame === frame) return;
+  const from = st.legD[st.legFrame];
+  const to = st.legD[frame];
+  st.legFrame = frame;
+  for (let i = 0; i < to.length; i++) {
+    const d = to[i];
+    if (d !== undefined && d !== from[i]) st.legPaths[i]?.setAttribute('d', d);
+  }
+}
+
+/**
+ * One tick of the walk (`tick` < 0: standing). Legs turn about their hips or change frame; what the body, the arm and the
+ * head do is left in the state for `writePose`.
+ */
+function applyGait(st: FigState, tick: number): void {
+  const k = 1 / st.sc;
+  st.gBob = 0;
+  st.gLean = 0;
+  st.gX = 0;
+  st.gY = 0;
+  st.gArm = 0;
+  st.gHeadY = 0;
+  if (tick < 0) {
+    for (let i = 0; i < st.legPaths.length; i++) setLeg(st, i, '');
+    legFrame(st, 0);
+    return;
+  }
+  switch (st.gait) {
+    case 'roll':
+      // the spokes turn 45 degrees per pose (the two drawn frames), the trunk rocks, no bob
+      legFrame(st, (tick & 1) as 0 | 1);
+      st.gLean = tick & 1 ? 2 : -2;
+      return;
+    case 'crawl':
+      legFrame(st, (tick & 1) as 0 | 1);
+      st.gX = (tick & 1 ? 0.6 : -0.6) * k;
+      return;
+    case 'pogo': {
+      const contact = (tick & 1) === 0;
+      const len = st.asm.legLen;
+      // contact: the spring is pressed to 0.8 against the ground and the trunk sinks with it; pass: stretched, the figure in the air
+      const tf = contact ? `translate(0 ${n2(len)}) scale(1 0.8) translate(0 ${n2(-len)})` : 'scale(1 1.12)';
+      for (let i = 0; i < st.legPaths.length; i++) setLeg(st, i, tf);
+      st.gY = contact ? 0.2 * len : 0;
+      st.gBob = contact ? 0 : -5;
+      st.gLean = contact ? 0 : 3;
+      return;
+    }
+    default: {
+      // stalk: contact A, pass A, contact B, pass B. The Wygenerowane drift: every other leg is half a pose late.
+      for (let i = 0; i < st.legPaths.length; i++) {
+        const p = (st.drift ? (tick - (i & 1)) >> 1 : tick) & 3;
+        const s = i % 2 === 0 ? 1 : -1;
+        const pv = st.pivots[i];
+        let tf = '';
+        if (pv && (p === 0 || p === 2)) tf = `rotate(${(p === 0 ? 22 : -22) * s} ${pv.x} ${pv.y})`;
+        else if ((p === 1) === s < 0) tf = `translate(0 ${n2(-2 * k)})`; // the leg that passes is lifted
+        setLeg(st, i, tf);
+      }
+      const p = (st.drift ? tick >> 1 : tick) & 3;
+      const contact = (p & 1) === 0;
+      st.gBob = contact ? 1.5 : -1;
+      st.gLean = 4;
+      st.gArm = p === 0 ? -14 : p === 2 ? 14 : 0;
+      // the head repeats the bob one pose late
+      st.gHeadY = (contact ? -2.5 : 2.5) * k;
+    }
+  }
+}
+
+/** One idle pose (`idle` < 0: walking). Elites and bosses breathe; a notice bounces in place; a common figure ticks its head. */
+function applyIdle(st: FigState, idle: number): void {
+  st.iBob = 0;
+  st.iSy = 1;
+  st.iHead = 0;
+  st.iHeadY = 0;
+  if (idle < 0) return;
+  if (st.breath) {
+    st.iSy = BREATH[idle & 7] ?? 1;
+    st.iHeadY = ((-0.8 * ((BREATH[(idle + 7) & 7] ?? 1) - 1)) / 0.03) / st.sc;
+  } else if (st.bounce) {
+    st.iBob = idle & 1 ? -2 : 0;
+    st.iHead = idle & 1 ? 3 : 0;
+  } else st.iHead = TICK_DEG[idle & 3] ?? 0;
+}
+
+/** Write the torso, the head and the arm from the poses in the state; each attribute only when its text changed. */
+function writePose(st: FigState): void {
+  const a = ENEMY_POSE[st.atkPose] ?? { sx: 1, sy: 1, arm: 0 };
+  const sy = a.sy * st.iSy;
+  let tf = '';
+  if (st.gX !== 0 || st.gY !== 0) tf += `translate(${n2(st.gX)} ${n2(st.gY)})`;
+  if (st.gLean !== 0) tf += `rotate(${st.gLean} 0 ${n2(st.hipY)})`;
+  if (a.sx !== 1 || sy !== 1) tf += `translate(0 ${n2(st.hipY)}) scale(${n2(a.sx)} ${n2(sy)}) translate(0 ${n2(-st.hipY)})`;
+  if (tf !== st.torsoTf) {
+    st.torsoTf = tf;
+    st.torso.setAttribute('transform', tf);
+  }
+  if (st.headG) {
+    const rot = st.iHead - st.recHead;
+    const y = st.gHeadY + st.iHeadY;
+    const h = st.headTf + (y !== 0 ? ` translate(0 ${n2(y)})` : '') + (rot !== 0 ? ` rotate(${n2(rot)})` : '');
+    if (h !== st.headCur) {
+      st.headCur = h;
+      st.headG.setAttribute('transform', h);
+    }
+  }
+  if (st.armG) {
+    const rot = st.gArm + a.arm;
+    const h = rot !== 0 ? `${st.armTf} rotate(${rot})` : st.armTf;
+    if (h !== st.armCur) {
+      st.armCur = h;
+      st.armG.setAttribute('transform', h);
+    }
+  }
+}
+
+/**
+ * A dead figure falls before the pen crosses it out (ART 2.8): two held poses over 120 ms on the render clock, then `done`
+ * (the strike, drawn over the collapsed pose). The figure is out of the view map by now, so nothing else writes to it.
+ */
+export function collapseEnemy(g: SVGGElement, done: () => void): void {
+  const st = states.get(g);
+  if (!st) {
+    done();
+    return;
+  }
+  const side = Number(g.dataset['id'] ?? '0') % 2 === 0 ? 1 : -1;
+  const pose = (k: number): void => {
+    st.fig.setAttribute('transform', `translate(0 ${n2(st.feet + 4 * k)}) rotate(${n2(12 * k * side)}) scale(${n2(st.sc)})`);
+    st.torso.setAttribute('transform', `rotate(${n2(6 * k * side)} 0 ${n2(st.hipY)})`);
+    if (st.gait === 'stalk') {
+      st.legPaths.forEach((p, i) => {
+        const pv = st.pivots[i];
+        if (pv) p.setAttribute('transform', `rotate(${n2((i % 2 === 0 ? 35 : -35) * k)} ${pv.x} ${pv.y})`);
+      });
+    }
+    st.headG?.setAttribute('transform', `${st.headTf} rotate(${n2(-20 * k * side)})`);
+    st.armG?.setAttribute('transform', `${st.armTf} rotate(${n2(50 * k)})`);
+  };
+  pose(0.5);
+  tween(1, () => pose(1), { delay: COLLAPSE_MS / 2 });
+  tween(1, () => undefined, { delay: COLLAPSE_MS, done });
+}
+
 // ---------- per frame ----------
 
 /** The unreal part of a Wygenerowane: a thin copy of the body's contour, 2.5 units up and to the right, broken in short dashes. */
@@ -1021,18 +1336,16 @@ function ghostOf(st: FigState): SVGPathElement | null {
   const c = st.contour;
   const host = c?.parentElement;
   if (!c || !host) return null;
-  const ghost = el('path', { d: c.getAttribute('d') ?? '', 'data-part': 'ghost', transform: `translate(${n2(2.2 / st.sc)} ${n2(-2.6 / st.sc)})`, 'stroke-width': n2(1 / st.sc) });
+  const ghost = el('path', { d: c.getAttribute('d') ?? '', 'data-part': 'ghost', transform: `translate(${n2(2.2 / st.sc)} ${n2(-2.6 / st.sc)})`, 'stroke-width': n2(1.25 / st.sc) });
   host.insertBefore(ghost, c);
   return ghost;
 }
-
-const legPhase = (timeMs: number, moving: boolean): 0 | 1 => (moving ? ((Math.floor(timeMs / LEG_PERIOD_MS) % 2) as 0 | 1) : 0);
 
 function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
   let st = states.get(g);
   if (!st) return;
   const rt = rtOf(e);
-  if (g.dataset['tier'] !== String(e.tier)) {
+  if (st.tier !== e.tier) {
     // escalation: the whole contraption is drawn again, bigger
     st = buildFigure(e, g);
     drawIn(g, 320);
@@ -1053,11 +1366,21 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     });
   }
 
-  // legs
-  const phase = legPhase(timeMs, e.moving);
-  if (phase !== st.phase) {
-    st.phase = phase;
-    st.layout.legs(phase).forEach((d, i) => st.legPaths[i]?.setAttribute('d', d));
+  // held poses: a few integers per frame, attributes only when one of them changes
+  let posed = false;
+  const clock = timeMs + st.phaseMs;
+  const moving = e.moving && rt.spin <= 0;
+  const tick = moving ? Math.floor(clock / st.tickMs) : -1;
+  if (tick !== st.gaitTick) {
+    st.gaitTick = tick;
+    applyGait(st, tick);
+    posed = true;
+  }
+  const idle = moving ? -1 : Math.floor(clock / st.idleMs) & 7;
+  if (idle !== st.idleTick) {
+    st.idleTick = idle;
+    applyIdle(st, idle);
+    posed = true;
   }
   const missing = rt.limped || (e.boss === true && bossBodyOf(e, e.family) === 'prototyp' && rt.phase >= 2);
   if (missing !== st.hiddenLeg) {
@@ -1070,13 +1393,38 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
   let ax = 0;
   let ay = 0;
   let arot = 0;
-  const live = attackAt(g, timeMs, ENEMY_MELEE_MS);
+  let atkPose = 0;
+  const live = attackAt(g, timeMs, ENEMY_ATTACK_MS);
   if (live) {
     const off = enemyOffset(live.t, live.a.ranged);
     ax = live.a.ux * st.flip * off;
     ay = live.a.uy * off;
     arot = (off > 0 ? off / LUNGE : off / (LUNGE * 2)) * LEAN_DEG * live.a.ux * st.flip;
+    atkPose = enemyAttackPose(live.t, live.a.ranged);
   }
+  if (atkPose !== st.atkPose) {
+    st.atkPose = atkPose;
+    posed = true;
+  }
+
+  // a hit: the figure is thrown back from where it faces (it faces the hero) and comes home in two steps;
+  // a Wygenerowane is first real for one pose (dashes off, full ink), then recoils
+  const hit = recoilAt(g, timeMs);
+  const real = e.existence !== undefined && hit.t >= 0 && hit.t < REAL_POSE_MS;
+  const level = hit.t < 0 ? 0 : recoilLevel(e.existence !== undefined ? hit.t - REAL_POSE_MS : hit.t);
+  if (level !== st.recLevel) {
+    st.recLevel = level;
+    const share = RECOIL_SHARE[level] ?? 0;
+    const full = hit.crit ? RECOIL_POSE.crit : RECOIL_POSE.hit;
+    st.recX = -full.back * share;
+    st.recRot = -full.rot * share;
+    st.recHead = full.head * share;
+    posed = true;
+  }
+  if (posed) writePose(st);
+  ax += st.recX;
+  ay += st.gBob + st.iBob;
+  arot += st.recRot;
 
   // spin (defect)
   if (rt.spin > 0) {
@@ -1092,34 +1440,41 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     st.fig.setAttribute('transform', `translate(${n2(ax)} ${n2(st.feet + ay)})${arot ? ` rotate(${n2(arot)})` : ''} scale(${n2(st.sc)})`);
   }
 
-  // existence (E4, R1): the body's contour stays whole, so a pack reads as bodies; the legs, the detail and the parts are drawn
-  // in broken strokes (not drawn in yet), and an offset thin copy of the contour shows where the figure could also be
+  // existence (E4, R1, ART 2.4): the body keeps its paper and its whole contour, so a pack reads as bodies; the legs are drawn
+  // in broken strokes (not drawn in yet) and the ink is paler. No opacity on the group: the strokes and fills inherit theirs.
   if (e.existence !== undefined) {
-    const x = e.existence;
-    const op = ((e.boss ? 0.75 : 0.55) + (e.boss ? 0.25 : 0.45) * x).toFixed(2);
-    if (op !== st.opacitySig) {
-      st.opacitySig = op;
-      st.fig.style.opacity = op;
-    }
-    const dotted = st.asm.dotted;
-    // world units (the dashes are written in the figure's own units, so divided by its scale)
-    const on = Math.max(6, 13 * (0.4 + 0.6 * x) * (1 - 0.35 * dotted));
-    const off = Math.min(4.5, 1.2 + (1 - x) * 3.6 + dotted * 1.2);
-    const sig = `${n2(on / st.sc)} ${n2(off / st.sc)}`;
-    if (sig !== st.dashSig) {
-      st.dashSig = sig;
-      for (const p of st.dashPaths) p.setAttribute('stroke-dasharray', sig);
-      if (!st.ghost && st.contour) st.ghost = ghostOf(st);
-      if (st.ghost) {
-        st.ghost.setAttribute('stroke-dasharray', `${n2(2.5 / st.sc)} ${n2((2 + 4 * (1 - x)) / st.sc)}`);
-        st.ghost.setAttribute('stroke-opacity', n2(0.35 + 0.45 * (1 - x)));
+    const x = real ? 2 : e.existence;
+    if (x !== st.exist) {
+      st.exist = x;
+      if (real) {
+        st.fig.removeAttribute('stroke-opacity');
+        st.fig.removeAttribute('fill-opacity');
+        for (const p of st.dashPaths) p.removeAttribute('stroke-dasharray');
+        if (st.ghost) st.ghost.style.display = 'none';
+      } else {
+        const op = n2(Math.max(0.6, (e.boss ? 0.75 : 0.55) + (e.boss ? 0.25 : 0.45) * x));
+        st.fig.setAttribute('stroke-opacity', op);
+        st.fig.setAttribute('fill-opacity', op);
+        const dotted = st.asm.dotted;
+        // world units (the dashes are written in the figure's own units, so divided by its scale)
+        const on = Math.max(6, 13 * (0.4 + 0.6 * x) * (1 - 0.35 * dotted));
+        const off = Math.min(4.5, 1.2 + (1 - x) * 3.6 + dotted * 1.2);
+        const sig = `${n2(on / st.sc)} ${n2(off / st.sc)}`;
+        for (const p of st.dashPaths) p.setAttribute('stroke-dasharray', sig);
+        // where the figure could also be: only an elite or a boss draws it (one on the screen; in a pack it is noise)
+        if (!st.ghost && st.contour && (e.boss === true || e.elite !== undefined)) st.ghost = ghostOf(st);
+        if (st.ghost) {
+          st.ghost.style.display = '';
+          st.ghost.setAttribute('stroke-dasharray', `${n2(2.5 / st.sc)} ${n2((2 + 4 * (1 - x)) / st.sc)}`);
+          st.ghost.setAttribute('stroke-opacity', n2(0.35 + 0.45 * (1 - x)));
+        }
       }
     }
-  } else if (st.opacitySig !== '') {
+  } else if (st.exist !== -1) {
     // a body that only borrowed an existence (elite niepotwierdzony) is solid again
-    st.opacitySig = '';
-    st.dashSig = '';
-    st.fig.style.opacity = '';
+    st.exist = -1;
+    st.fig.removeAttribute('stroke-opacity');
+    st.fig.removeAttribute('fill-opacity');
     for (const p of st.dashPaths) p.removeAttribute('stroke-dasharray');
     st.ghost?.remove();
     st.ghost = null;
@@ -1127,19 +1482,21 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
   if (st.plateTodo) sizePlates(g, st);
 
   // claim bubble
-  const cs = claimSig(e);
-  if (cs !== st.claimSig) {
-    const keyChanged = cs.split('|')[0] !== st.claimSig.split('|')[0];
-    st.claimSig = cs;
+  const claimKey = e.claim?.textKey ?? '';
+  const claimStruck = e.claim?.struck === true;
+  if (claimKey !== st.claimKey || claimStruck !== st.claimStruck) {
+    const keyChanged = claimKey !== st.claimKey;
+    st.claimKey = claimKey;
+    st.claimStruck = claimStruck;
     if (keyChanged) {
       const nb = buildBubble(e, st.bubbleTop);
       st.bubble.replaceWith(nb);
       st.bubble = nb;
       nb.classList.toggle('bubble-off', !st.bubbleOn);
-      st.bubbleTf = '\u0000'; // the new bubble carries the bare zoom transform: write the shifted one below
+      st.bubbleK = 0; // the new bubble carries the bare zoom transform: write the shifted one below
       drawIn(nb, 220);
-      if (e.claim?.struck) strikeBubble(nb, false);
-    } else if (e.claim?.struck) {
+      if (claimStruck) strikeBubble(nb, false);
+    } else if (claimStruck) {
       strikeBubble(st.bubble, true);
     }
     const mark = st.over.querySelector('[data-part="step"]');
@@ -1148,8 +1505,12 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
 
   const on = bubbleShown(e);
   if (on) [st.bubbleSx, st.bubbleSy] = bubbleShift(e, st);
-  const tf = bubbleTransform(st.bubbleTop, st.bubbleSx, st.bubbleSy);
-  if (tf !== st.bubbleTf) {
+  const k = bubbleScale();
+  if (k !== st.bubbleK || st.bubbleSx !== st.lastSx || st.bubbleSy !== st.lastSy) {
+    st.bubbleK = k;
+    st.lastSx = st.bubbleSx;
+    st.lastSy = st.bubbleSy;
+    const tf = bubbleTransform(st.bubbleTop, st.bubbleSx, st.bubbleSy);
     st.bubbleTf = tf;
     if (tf) st.bubble.setAttribute('transform', tf);
     else st.bubble.removeAttribute('transform');
@@ -1163,15 +1524,20 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
   if (on !== st.bubbleOn) {
     st.bubbleOn = on;
     st.bubble.classList.toggle('bubble-off', !on);
-    restack(g, on);
+  }
+  // a figure that speaks stands above the silent ones in the layer, so no body is drawn over its words (render/view.ts keeps the order)
+  const rank = on && claimKey !== '' ? 1 : 0;
+  if (rank !== st.rank) {
+    st.rank = rank;
+    setDepth(g, st.feet, rank);
   }
 
   syncStatusMarkers(st.markers, e.statuses, { hw: st.hw, top: st.top, feet: st.feet });
   if (e.boss && !wearsOwnBody(e)) syncBossProgress(e, st);
-  if (e.boss && rtOf(e).survey) syncSurvey(e, st);
+  if (e.boss && rt.survey) syncSurvey(e, st);
   if (st.lostStars) syncLostStars(e, st);
   if ((rt.queueNo ?? 0) !== st.queueNo) syncQueueNo(rt.queueNo ?? 0, st);
-  if (e.boss && rtOf(e).obs) syncPosts(e, st);
+  if (e.boss && rt.obs) syncPosts(e, st);
   if (st.partArcs.length > 0) syncMeasured(e, st);
 }
 
