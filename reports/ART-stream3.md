@@ -28,3 +28,9 @@
 - Devices: head heights and some top anchors moved, so `Assembly.height` and `legLen` (drawing values) shift a few units for some seeds; no rng, radius or stat change. Fridge and paczkomat are still the closest pair in silhouette; only one see-and-fix iteration.
 - Notices, for the look reviewer: mouth lips in the contour pen and the single hatch is the mouth cavity (against the letter of ART-direction 2.3); badge moved to the back top corner; tier 1 lost its megaphone variant. Landscape and night were not re-opened after the last fix.
 - Frame time with 40 enemies unmeasured (gate after ART-3 is the outer session's).
+
+## Round 3
+- ART-3 C: Wygenerowane redrawn (`partsGenerated.ts`; worst case dragon 129 of 130 commands, hand-counted). `npm run check` exit 0 (2114 tests), `scripts/shot-enemies.mjs` exit 0 (shots-art3/). Gate by the lead. Builder report: reports/ART3-builder-c.md.
+- Thinly verified: the builder opened one portrait frame and made no fix pass; the hand variant has not been seen rendered; night, landscape, tiers and elites were not reviewed. The lead opened only boss-wygenerowane.png. Needs a look review.
+- SEAM (`src/enemies/partsBosses.ts`, ART-4 A): Hipoteza is built from `bearArt(2)`, `dragonWings(1)`, `dragonTail()`; the bear's back is now a taller hump and the wing root sits about 15 units inside it (visible in boss-wygenerowane.png). Lift the wing root.
+- Still open: the four ART-2 look fixes (budget), ART-7, ART-6, frame time with 40 enemies.

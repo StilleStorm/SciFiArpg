@@ -1,62 +1,104 @@
 /**
- * Wygenerowane: the probable beasts. A dragon, a thing that is mostly legs, an "ewentualny" bear and a hand
- * with seven fingers. The family is drawn with a dotted pen (the dash pattern comes from the existence
- * coefficient, see render/enemyFigures.ts); the strokes here are plain.
+ * Wygenerowane: the probable beasts, plausible from afar and wrong up close (ART-direction 3). Four bodies with four
+ * outlines: a dragon (thick neck, open jaw, one raised wing, a spade on the tail), a thing that is mostly legs (one great
+ * eye carried on five to seven arched stilts), the "ewentualny" bear (a hump with the head carried low under it, one to
+ * three ears) and a hand walking on its seven fingers (palm, shirt cuff, the eye in the palm).
+ * Every body is paper under a solid contour whose pen lifts once at the upper-left; only the legs take the family's dashes
+ * (render/enemyFigures.ts reads `dotted`). The eye is the lashed almond, one per body; the `eye` decoration adds two, so
+ * a figure has one or three and never two. One hatched region each, on the under or right side.
  */
 import { circ, dot, ell, pl, poly, type Art, type BodyPart, type DecoPart } from './partsBase';
 
 const FAM = 'wygenerowane' as const;
 const r1 = (n: number): number => Math.round(n * 10) / 10;
 
+// ---------- the eye ----------
+
+/** The family's eye: an almond around (x, y), half-width `hw`; `hh` is the lids' control height (they peak at hh / 2). */
+const almond = (x: number, y: number, hw: number, hh: number): string =>
+  `M${r1(x - hw)} ${y}Q${x} ${r1(y - hh)} ${r1(x + hw)} ${y}Q${x} ${r1(y + hh)} ${r1(x - hw)} ${y}Z`;
+
+/** Three lashes standing on the upper lid of that almond, fanned (thin pen). */
+function lashes(x: number, y: number, hw: number, hh: number, len: number): string {
+  const side = r1(y - hh * 0.375 - 0.3);
+  return (
+    `M${r1(x - hw * 0.5)} ${side}l${r1(-len * 0.5)} ${r1(-len * 0.85)}` +
+    `M${x} ${r1(y - hh * 0.5 - 0.3)}l0 ${r1(-len)}` +
+    `M${r1(x + hw * 0.5)} ${side}l${r1(len * 0.5)} ${r1(-len * 0.85)}`
+  );
+}
+
 // ---------- dragon ----------
 
 const DRAGON_HIPS = [-17, -9, 9, 17];
 
+/** The loose wing of the first drawing, in its frame: kept for callers outside the family. */
 export function dragonWings(_v: number): Art {
   const line = 'M3-24L-6-47M3-24L10-49M3-24L22-36' + 'M-6-47Q-1-38 10-49Q13-40 22-36' + 'M22-36Q14-32 8-26';
   return { line };
 }
 
+/** The loose tail of the first drawing, in its frame: kept for callers outside the family. */
 export function dragonTail(): Art {
   return { line: 'M-19-8C-30-6-36-16-44-12' + poly(-45, -11.5, -52, -8, -47, -4.5) };
 }
 
 /**
- * The dragon: a paper belly, a long neck to a small horned head, one wing raised behind, a tail with an arrow tip, two
- * puffs before the snout. One eye (the family's eyes come in a wrong number: one or three, never two).
+ * The one wing, raised behind the neck: leading bone from the shoulder, three scallops of membrane back down to the
+ * spine, two ribs in the thin pen. Even variants hold it high, odd ones half folded.
+ */
+function wing(v: number): Art {
+  const up = v % 2 === 0;
+  const ax = up ? -9 : -14;
+  const ay = up ? -52 : -50;
+  const bx = up ? -23 : -26;
+  const by = up ? -44 : -40;
+  const cx = up ? -28 : -29.5;
+  const cy = up ? -31 : -28;
+  const pull = (p: number, q: number, root: number): number => r1(((p + q) / 2) * 0.82 + root * 0.18);
+  const edge =
+    `M-3-24.6L${ax} ${ay}Q${pull(ax, bx, -3)} ${pull(ay, by, -24.6)} ${bx} ${by}` +
+    `Q${pull(bx, cx, -3)} ${pull(by, cy, -24.6)} ${cx} ${cy}Q${r1((cx - 11.6) / 2 + 1.5)} ${r1((cy - 22.6) / 2 - 3)}-11.6-22.6`;
+  return { paper: edge + 'Z', line: edge, thin: `M${bx} ${by}L-3-24.6L${cx} ${cy}` };
+}
+
+/**
+ * The dragon, one silhouette from the tail's tip round the belly, the throat, the open jaws and the skull back to the
+ * shoulder. The pen lifts on the spine behind the wing. Solid ink only where it bites and where it stings: the mouth and
+ * the spade of the tail.
  */
 function dragonArt(v: number): Art {
-  const spikes = 3 + (v % 2);
-  const topY = (x: number): number => -(26 - (((x + 2) / 14) ** 2) * 7);
-  let line = '';
-  for (let i = 0; i < spikes; i++) {
-    const x = -15 + (i * 15) / (spikes - 1);
-    const y = topY(x);
-    line += pl(x - 2, r1(y), x, r1(y - 5.5), x + 2, r1(y + 0.4));
-  }
+  const w = wing(v);
   return {
-    paper: 'M-20-8C-21-22-2-27 10-22C18-19 19-8 14-3C10 0-12 0-16-1Z' + poly(8, -23, 19, -41, 22, -46, 32, -45, 39, -41, 37, -38, 25, -35, 15, -9),
-    hatch: 'M-12-3.6C-2-2.4 8-3 14-5C17-8 18-12 17-15C13-7 0-5-12-3.6Z',
+    paper:
+      'M-46-12.4C-40-3-30-3.4-18.4-3.4Q-16 0-10 0Q12 2 16-6C22-16 5-29 22-33.4L36.6-35.4L40.6-42L40-45.4L26-50.4L14-51L9-44' +
+      'Q7-32-3-24.6Q-15-23.6-21-15.4C-28-15-36-6-44.6-15.4Z' +
+      (w.paper ?? ''),
+    hatch: 'M-15-2.6Q3-3 16.6-9.4L16-6Q12 2-10 0Z',
     line:
-      'M-19.4-11C-19-22-2-27 10-22M15-9C19-8 18-5 14-3C10 0-12 0-16-1C-19-2-20-5-20-8' +
-      'M8-23C14-27 17-33 19-41' +
-      'M15-9C22-14 24-28 25-35' +
-      'M19-41L22-46L32-45L39-41L37-38L29-37.5L25-35' +
-      'M22-46L19-53L26-47' +
-      line +
-      'M4-24L-5-47Q0-39 9-49Q12-41 21-37Q14-32 9-25M4-24L9-49' +
-      (dragonTail().line ?? '') +
-      dot(43, -39.4) +
-      dot(47, -36.6),
-    thin: pl(27, -38.8, 36.4, -39.4) + 'M-8-13q2-2 4 0q2-2 4 0',
-    ink: circ(27.6, -42, 1.5),
+      // under the tail, the belly, the throat, lower jaw, mouth corner, upper jaw, brow, skull, the back of the neck
+      'M-46-12.4C-40-3-30-3.4-18.4-3.4Q-16 0-10 0Q12 2 16-6C22-16 5-29 22-33.4L36.6-35.4L26-39.6L40.6-42L40-45.4L26-50.4L14-51L9-44Q7-32-3-24.6' +
+      // the spine from behind the wing, on into the top of the tail
+      'M-14.4-21.3Q-18.3-19.1-21-15.4C-28-15-36-6-44.6-15.4' +
+      // one horn swept back, two spikes down the neck
+      'M10.4-46L4.6-53L14-51' +
+      'M7.1-37.2L1.4-37.4L5-33.2M3-30.3L-1.8-30.6L-.2-26.9' +
+      (w.line ?? '') +
+      almond(19.6, -43.6, 4.2, 4.4) +
+      dot(21, -43.6),
+    thin: (w.thin ?? '') + lashes(19.6, -43.6, 4.2, 4.4, 2.4),
+    ink: poly(27.6, -39.6, 38.8, -41.4, 35.4, -36) + poly(-41.6, -17.3, -50.7, -19.8, -49, -10.5),
   };
 }
 
+/** Haunch, shin, a foot pointing where it walks. The two inner legs are the far pair and stand a little behind. */
 function dragonLegs(_v: number, phase: 0 | 1): string[] {
   return DRAGON_HIPS.map((hx, i) => {
-    const k = (i + phase) % 2 === 0 ? 3.2 : -3.2;
-    return `M${hx} 0L${r1(hx + k)} 10L${r1(hx + k * 0.3)} 20l2.8 0`;
+    const far = i === 1 || i === 2;
+    const bend = (hx < 0 ? 3.4 : -2.4) * (phase === 1 ? 1.4 : 1);
+    const top = hx > 12 ? -6 : hx < -12 ? -2 : -1;
+    const len = far ? 17.6 : 20;
+    return `M${hx} ${top}L${r1(hx + bend)} ${r1(len * 0.5)}L${r1(hx - bend * 0.3)} ${len}l3.6 0`;
   });
 }
 
@@ -67,7 +109,7 @@ const dragon: BodyPart = {
   w: 60,
   h: 53,
   neck: null,
-  anchors: { topL: { x: -14, y: -21 }, topR: { x: 6, y: -26 }, back: { x: -20, y: -8 }, front: { x: -2, y: -12 }, side: { x: 14, y: -12 } },
+  anchors: { topL: { x: -15, y: -20 }, topR: { x: 6, y: -27 }, back: { x: -20, y: -9 }, front: { x: -9, y: -13 }, side: { x: 7, y: -13 } },
   variants: 6,
   rise: 0,
   headChance: 0,
@@ -86,11 +128,19 @@ const nogaczHips = (v: number): number[] => {
   return Array.from({ length: n }, (_, i) => r1(-8 + (16 * i) / (n - 1)));
 };
 
+/**
+ * Harvestman legs: out of the lower lid, up to a knee beside the eye, down a long shin to a foot far outside the body.
+ * Every other leg is a far one: a lower knee, a shorter reach.
+ */
 function nogaczLegs(v: number, phase: 0 | 1): string[] {
   return nogaczHips(v).map((hx, i) => {
-    const k = (i + phase) % 2 === 0 ? 2.4 : -2.4;
-    const kx = hx * 1.9 + k;
-    return `M${hx} 0L${r1(kx)} 14L${r1(hx * 2.4 + k * 0.4)} 27L${r1(hx * 2.5 + k * 0.4 + (hx < 0 ? -2.4 : 2.4))} 36`;
+    const far = i % 2 === 1;
+    const k = (i + phase) % 2 === 0 ? 1.6 : -1.6;
+    const t = (hx + 15) / 30;
+    const y0 = -13 + 52 * t * (1 - t) - 0.4;
+    const kneeY = 5 - Math.abs(hx) * (far ? 1.3 : 1.7);
+    const len = far ? 33.4 : 36;
+    return `M${hx} ${r1(y0)}L${r1(hx * 2.2 + k)} ${r1(kneeY)}L${r1(hx * 2.8 + k * 0.4)} 19L${r1(hx * 2.7)} ${len}l2.6 .3`;
   });
 }
 
@@ -101,26 +151,25 @@ const nogacz: BodyPart = {
   w: 40,
   h: 31,
   neck: null,
-  anchors: { topL: { x: -6, y: -25 }, topR: { x: 6, y: -25 }, back: { x: -11, y: -14 }, front: { x: -3, y: -8 }, side: { x: 11, y: -14 } },
+  anchors: { topL: { x: -7, y: -23 }, topR: { x: 7, y: -23 }, back: { x: -15, y: -13 }, front: { x: -12, y: -23.6 }, side: { x: 19, y: -26 } },
   variants: 5,
   rise: 0,
   headChance: 0,
   dotted: 0.5,
   ownLegLen: 36,
   ownLegs: nogaczLegs,
-  // a sac that is one lashed eye, looking where it walks; everything else is legs
+  // the body is the eye: two lids (the pen lifts at the back corner), an iris and a pupil pushed toward where it walks,
+  // five lashes that break the outline, the shade under the lower lid; everything else is legs
   draw: (v) => ({
     art: {
-      paper: 'M0-27C-10-27-12-10-9-3C-7 0 7 0 9-3C12-10 10-27 0-27Z',
-      hatch: 'M5-24C9-18 9-8 6-3L2.4-1.4C5.4-8 5.4-18 3-24Z',
+      paper: 'M-15-13Q0-39 15-13Q0 13-15-13Z',
+      hatch: 'M-9-7.4Q2 6.6 15-13Q4-3.4-9-7.4Z',
       line:
-        'M-2.6-26.6C-10-25-12-10-9-3C-7 0 7 0 9-3C12-10 10-27 0-27' +
-        'M-4.6-16.6Q2-24.6 8.4-16.6Q2-9.6-4.6-16.6Z' +
-        pl(-2, -20.4, -4.6, -24) +
-        pl(2, -21.6, 2, -26) +
-        pl(6, -20.4, 8.6, -24),
-      thin: 'M-4-6.4Q1-4 6-6.4',
-      ink: circ(3.8, -16.8, 2.3),
+        'M-13.5-15.5Q.8-37.7 15-13Q0 13-15-13' +
+        circ(4, -13, 6) +
+        'M-9-21.6l-3-4M-4.5-25.1l-1.5-4.8M0-26.3l0-5M4.5-25.1l1.5-4.8M9-21.6l3-4',
+      thin: 'M-11-15.6Q1.2-33 13.4-14.2M-12.4-13q3.6-1.6 6.4.6',
+      ink: circ(5.6, -13, 2.8),
     },
     hips: nogaczHips(v),
   }),
@@ -129,40 +178,55 @@ const nogacz: BodyPart = {
 // ---------- ewentualny bear ----------
 
 const BEAR_HIPS = [-15, -8, 10, 17];
+const EAR_AT: readonly (readonly [number, number])[] = [
+  [19.4, -32.6],
+  [30.2, -30.6],
+  [24.6, -33],
+];
 
-/** The "ewentualny" bear: a heavy back, a head carried low and forward, a muzzle, one eye, and one to three ears. */
+/**
+ * The "ewentualny" bear: a boulder of a back with the hump over the shoulders, the head carried low and forward under
+ * it, a muzzle with an inked nose, one lashed eye, and one to three ears by the variant.
+ */
 export function bearArt(v: number): Art {
   const ears = [1, 2, 3][v % 3] ?? 2;
-  const earAt: [number, number][] = [
-    [18.6, -43.6],
-    [27.4, -45.6],
-    [23, -47.4],
-  ];
-  let line =
-    'M-22-17C-23-27-14-33-2-33C8-33 14-30 17-26' +
-    'M20-20C21-17 19-12 17-8C13-2-4-2-14-3C-20-4-22-9-22-13.6' +
-    'M17-26C14-33 18-42 26-43C33-43 36-38 35-33C35-29 32-26 28-25' +
-    ell(33, -32, 5, 3.6);
+  let ear = '';
   for (let i = 0; i < ears; i++) {
-    const c = earAt[i];
-    if (c) line += `M${c[0] - 2.8} ${c[1] + 1.6}a3.2 3.2 0 1 1 5.6 -1.2`;
+    const c = EAR_AT[i];
+    if (c) ear += `M${r1(c[0] - 2.8)} ${r1(c[1] + 1.4)}a3.2 3.2 0 1 1 5.6-1`;
   }
   return {
-    paper: 'M-22-14C-24-26-14-33-2-33C8-33 16-30 20-20C21-12 14-2-4-2C-16-2-22-6-22-14Z' + ell(26.5, -34, 9.4, 9.6),
-    hatch: 'M-15-7C-5-3.6 7-4 16-8.6C13-2-4-2-14-3Z',
-    line,
-    thin: pl(-12, -31, -13.6, -34) + pl(-3, -33, -4.6, -36) + pl(6, -32.4, 4.4, -35.4) + 'M30-29Q33-27.5 37-30',
-    ink: circ(26.6, -37.4, 1.7) + circ(37.2, -33.2, 1.5),
+    paper:
+      'M-24-11C-25-24-16-33-6-36C0-42 12-42 16-31L21-10C21-4 17-2 12-2L-16-2C-21-2-24-6-24-11Z' +
+      'M16-31C19-33.6 29-33 33-27L39-24C41-20 41-16 39-13C34-9 24-9 19-11Z',
+    hatch: 'M-18-7C-6-3.4 8-4.4 19.6-8.6C19-4 16-2 12-2L-16-2Z',
+    line:
+      // chest, belly, rump, up the back to where the pen lifts
+      'M21-10C21-4 17-2 12-2L-16-2C-21-2-24-6-24-11C-24.5-16.9-22.9-21.9-20.1-25.9' +
+      // the back, the hump, the skull, the bridge of the muzzle, the jaw
+      'M-18.1-28.5C-14.8-32.1-10.5-34.7-6-36C0-42 12-42 16-31C19-33.6 29-33 33-27L39-24C41-20 41-16 39-13C34-9 24-9 19.6-10.6' +
+      // a stub of a tail
+      'M-24-19.6q-5.4 1.4-.6 6' +
+      ear +
+      almond(24.4, -23.6, 3.8, 4.2),
+    thin:
+      // fur standing on the back, the fold of the neck, the mouth
+      'M-10.4-34.6l-2.2-2.6M-.6-39.3l-1.6-3M7-39.6l-.2-3.4' +
+      'M17.4-28Q14.6-20 19-11.6' +
+      'M31-15.4Q35-13 40-16' +
+      lashes(24.4, -23.6, 3.8, 4.2, 2.4),
+    ink: ell(39.4, -21.4, 2.2, 1.7) + circ(25.6, -23.6, 1.5),
   };
 }
 
+/** Columns for legs, each ending in a wedge of a paw. The two inner ones are the far pair. */
 export function bearLegs(_v: number, phase: 0 | 1): string[] {
   return BEAR_HIPS.map((hx, i) => {
-    const k = (i + phase) % 2 === 0 ? 2.4 : -2.4;
-    return (
-      `M${hx - 2.4} 0L${r1(hx - 2.4 + k)} 9L${r1(hx - 2.6)} 16.5l6.4 0.5` +
-      `M${hx + 2.4} -1L${r1(hx + 2.4 + k)} 9L${r1(hx + 3.8)} 17`
-    );
+    const far = i === 1 || i === 2;
+    const k = (i + phase) % 2 === 0 ? 1.6 : -1.6;
+    const len = far ? 14.6 : 17;
+    const mid = r1(len * 0.5);
+    return `M${r1(hx - 2.8)} -4L${r1(hx - 2.8 + k)} ${mid}L${hx - 3} ${len}l7.8 0L${r1(hx + 2.8 + k)} ${mid}L${r1(hx + 2.8)} -4`;
   });
 }
 
@@ -173,7 +237,7 @@ const bear: BodyPart = {
   w: 56,
   h: 50,
   neck: null,
-  anchors: { topL: { x: -12, y: -32 }, topR: { x: 6, y: -33 }, back: { x: -22, y: -16 }, front: { x: -4, y: -17 }, side: { x: 14, y: -16 } },
+  anchors: { topL: { x: -10, y: -34.5 }, topR: { x: 6, y: -40 }, back: { x: -24, y: -16 }, front: { x: -8, y: -19 }, side: { x: 7, y: -13 } },
   variants: 3,
   rise: 0,
   headChance: 0,
@@ -188,21 +252,21 @@ const bear: BodyPart = {
 const HAND_HIPS = [-18, -12, -6, 0, 6, 12, 18];
 const FINGER_LEN = [30, 33, 35, 36, 35, 33, 30];
 
+/**
+ * Seven fingers to walk on: each a tapered outline with one knuckle and a round tip, fanned a little outward. Every other
+ * finger is a far one and comes down short.
+ */
 function handLegs(_v: number, phase: 0 | 1): string[] {
   return HAND_HIPS.map((hx, i) => {
-    const k = (i + phase) % 2 === 0 ? 3.4 : -3.4;
-    const len = FINGER_LEN[i] ?? 32;
-    const s1 = k * 0.35;
-    const s2 = k * 0.8;
-    const s3 = k * 1.2;
-    const y1 = len * 0.33;
-    const y2 = len * 0.66;
-    const l = hx - 1.8;
-    const r = hx + 1.8;
+    const k = (i + phase) % 2 === 0 ? 1.5 : -1.5;
+    const len = (FINGER_LEN[i] ?? 32) - (i % 2 === 1 ? 2 : 0);
+    const a = hx * 0.14 + k;
+    const b = hx * 0.2 + k * 0.3;
+    const y1 = r1(len * 0.45);
+    const y2 = r1(len - 1.5);
     return (
-      `M${l} 0L${r1(l + s1)} ${r1(y1)}L${r1(l + s2)} ${r1(y2)}L${r1(l + 0.2 + s3)} ${len}` +
-      `Q${r1(hx + s3)} ${r1(len + 2.8)} ${r1(r + s3)} ${len}` +
-      `L${r1(r + s2)} ${r1(y2)}L${r1(r + s1)} ${r1(y1)}L${r} 0`
+      `M${r1(hx - 1.9)} 0L${r1(hx - 1.9 + a)} ${y1}L${r1(hx - 1.3 + b)} ${y2}` +
+      `Q${r1(hx + b)} ${r1(len + 1.5)} ${r1(hx + 1.3 + b)} ${y2}L${r1(hx + 1.9 + a)} ${y1}L${r1(hx + 1.9)} 0`
     );
   });
 }
@@ -214,27 +278,27 @@ const hand: BodyPart = {
   w: 44,
   h: 38,
   neck: null,
-  anchors: { topL: { x: -8, y: -30 }, topR: { x: 8, y: -30 }, back: { x: -21, y: -14 }, front: { x: 0, y: -14 }, side: { x: 21, y: -14 } },
+  anchors: { topL: { x: -16, y: -25 }, topR: { x: 15, y: -26 }, back: { x: -21, y: -14 }, front: { x: -12.6, y: -8 }, side: { x: 6, y: -6.4 } },
   variants: 1,
   rise: 0,
   headChance: 0,
   dotted: 0.4,
   ownLegLen: 36,
   ownLegs: handLegs,
-  // a palm walking on its seven fingers: a cuff where the wrist ends, one lashed eye in the palm, a crease under it
+  // a palm walking on its seven fingers: a shirt cuff with its button where the wrist ends, a row of knuckles over the
+  // fingers, one lashed eye in the palm and the life line beside it
   draw: () => ({
     art: {
-      paper: 'M-21 0C-23-12-21-24-12-28L-10-39L10-39L14-28C22-24 23-12 21 0Z',
-      hatch: 'M14-28C22-24 23-12 21 0L16 0C18-12 17-21 10-27Z',
+      paper: 'M-21 0C-23-12-21-23-11-28L-12-37.4L9.6-38L12-28C21-24 23-12 21 0Z',
+      hatch: 'M12.6-27.6C21-24 23-12 21 0L15 0C17-11 15.6-20 12.6-27.6Z',
       line:
-        'M-21 0C-23-12-21-24-14-27.2M-9.6-29C-5-31 7-31 14-28C22-24 23-12 21 0' +
-        'M-8-29.6L-10-39L10-39.4L8-29.6' +
-        'M-6-17Q1-24 8-17Q1-10.6-6-17Z' +
-        pl(-3, -20.6, -5.4, -24) +
-        pl(1, -21.8, 1, -25.6) +
-        pl(5, -20.6, 7.4, -24),
-      thin: 'M-10-7Q0-3.6 10-7' + pl(-9.6, -35.6, 9.6, -36),
-      ink: circ(2.6, -17, 2.2),
+        'M-21 .5C-23-12-21-22.4-13.6-26.6' +
+        'M-11-28.4L-12.2-37.4L9.8-38.2L12-28C21-24 23-12 21 .5' +
+        'M-21 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0q3-3.6 6 0' +
+        almond(3, -16, 7.6, 7.8) +
+        dot(6.4, -33.4),
+      thin: 'M-11-28.6L12-28.2M-17-19Q-8-17-6-9' + lashes(3, -16, 7.6, 7.8, 3.6),
+      ink: circ(5.2, -16, 2.3),
     },
     hips: HAND_HIPS,
   }),
@@ -244,18 +308,20 @@ export const GENERATED_BODIES: readonly BodyPart[] = [dragon, nogacz, bear, hand
 
 // ---------- decorations ----------
 
-/** One almond eye at (x, y) with its pupil toward +x. */
-const almond = (x: number, y: number): string => `M${x - 4.6} ${y}Q${x} ${y - 4.4} ${x + 4.6} ${y}Q${x} ${y + 4.4} ${x - 4.6} ${y}Z` + dot(x + 1.2, y);
-
 export const GENERATED_DECOS: readonly DecoPart[] = [
   {
-    // two more eyes: with the body's own one that makes three (ART 2.5: one or three, never two)
+    // two more eyes on one patch of paper: with the body's own one that makes three (ART 2.5: one or three, never two)
     id: 'eye',
     family: FAM,
     slot: 'side',
     anchors: ['front', 'side'],
     rise: 0,
-    draw: () => ({ art: { paper: 'M-6-2Q-1-7 3-2Q6-1 9 4Q4 9-1 4Q-5 3-6-2Z', line: almond(-1.4, -2) + almond(4, 4) } }),
+    draw: () => ({
+      art: {
+        paper: 'M-6.8-2.2Q4.8-8.6 9.4 4.2Q-2.2 10.6-6.8-2.2Z',
+        line: almond(-1.4, -2, 4.6, 4.4) + dot(-0.2, -2) + almond(4, 4, 4.6, 4.4) + dot(5.2, 4) + 'M-1.6-4.5l-.6-2.6',
+      },
+    }),
   },
   {
     id: 'signature',
@@ -271,6 +337,6 @@ export const GENERATED_DECOS: readonly DecoPart[] = [
     slot: 'top',
     anchors: ['topL', 'back'],
     rise: 12,
-    draw: () => ({ art: { line: 'M0 0C-3-4-1-8-4-12l-2.4-1.6M-4-12l1.6-2.2M0 0C3-5 6-7 8-11l2.8-0.4M8-11l1.6-2.8' } }),
+    draw: () => ({ art: { line: 'M0 0C-3-4-1-8-4-12l-2.4-1.6M-4-12l1.6-2.2M0 0C3-5 6-7 8-11l2.8-.4M8-11l1.6-2.8' } }),
   },
 ];
