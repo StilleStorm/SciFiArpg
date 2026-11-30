@@ -37,7 +37,7 @@ slip), `summon` (copy, decoy, ghost, `moon`), `zone` (`teren`, `hourglass`, `wni
 
 ## Loop and systems
 `core/loop.ts`: fixed 60 Hz `update`, rAF `render`, `loop.after()` timers (never `setTimeout`), `pause()/resume()`, `freeze(ms)` (hit-stop).
-`systems/step.ts` order (run phase): `contentPre`, law pre, statuses, `movePlayer`, enemy AI, `playerAttacks` + `enemiesAttack` (skipped in bot
+`systems/step.ts` order (run phase): `contentPre`, law pre, statuses, `movePlayer`, `tickDormancy` then enemy AI inside `withAwake`, `playerAttacks` + `enemiesAttack` (skipped in bot
 hours), `heroStep`, `collectPickups`, `updateLoot` (with `tickRecovery`), `tickContent`, `trickleSpawn`, law post, `tickLaw`, `tickPageTurn`,
 `tickTunnel`. Base phase: `movePlayer`, `heroBaseStep`, `tickBase`, `tickTunnel`. `systems/combat.ts applyDamage(s, bus, defender, amount, crit,
 type?, credit = true)` is the only place racja changes (claims, existence, zgloszony, Spór via `enemies/hooks.ts modifyDamage`); pass `type` always;
@@ -258,11 +258,31 @@ One narrator per ticket (seed + number; `base:entered` for a new ticket starts i
 firstTicket}) -> {tick(dt), said}`; steps `ONRAMP_STEPS` `walk`, `attack` (first player `attack:started`), `rebut`, `update` (`update:ready`), `potw`
 (`recovery:taken`); each once, never wrong; text `narration.onramp.*`.
 
+## Pages as levels (DESIGN 4 "Pages as levels"; `balance/level.ts`)
+Every run page but the last is `Page.gen === LEVEL_GEN` (2): `LEVEL_PAGE_W x LEVEL_PAGE_H` (2400 x 3000), `Page.zones: Zone[]` (`{id, x, y, w, h,
+kind: 'route'|'side', order}`; the 3x4 grid cells; route ids 0..n-1 entrance -> exit zone, side zones carry the order of their route zone). The boss
+page, finale, base and tunnel are gen 1 (1200 x 1600, one route zone covering the sheet). Run code reads size only from `page.w/h` (`PAGE_W/H` are the
+gen-1 defaults). Generation: `world/zones.ts` (`planZones`, `flood` on FLOOD_CELL cells for a FLOOD_BODY body, `zoneReach`, `inSight`),
+`world/levelPage.ts generateLevelPage` (walls from the location's props with DOOR_W doors, landmarks, clutter; exit out of sight, everything
+reachable). Encounters: `world/levelSpawn.ts planEncounters` (pure) + `populateLevel` (quiet entrance, packs of PACK_SIZE per later route zone, side
+zones hold the points of interest; every pack's enemies get `Enemy.pack` 1..n). `enemies/spawn.ts spawnSpot(s, minDist)`: the trickle and a
+point-less `spawnElite` take a walkable cell reached from the entry within DORMANT_RADIUS of the player (gen 1: anywhere, same draws).
+`systems/dormancy.ts`: beyond DORMANT_RADIUS an enemy skips its AI (`isDormant`, `withAwake`), woken by distance or a hit, with its pack; bosses and the
+gate elite never sleep. Render: `views.sync(..., {cull})` hides enemy/pickup views outside view + `CULL_MARGIN` (never a boss);
+`render/staticCull.ts` buckets the page ink once per page and toggles `display` on change; `render/pagePlan.ts` is the HUD "plan strony" (zones
+visited, hero dot, exit corner once within EXIT_SEEN_R; a keep-out block). `world/pages.ts resolveMove` uses a per-page collider grid (rebuilt when
+`page.obstacles` changes identity or length; mutate colliders only by replacing the list). `world/base.ts reachableCells(page, from, step, r)` is the
+rasterised flood the tests and the gate/stop placement use. Economy: `levelXpMul(gen, tier)`, `levelDropMul(gen, tier)` (commons: xp, item and star
+chance). Stops stand near the centre of an inner route zone. A bookmark stores `gen`; one without it resumes at the entrance of the same page index.
+Camera: landscape may slide `OVERSCAN_TOP_LANDSCAPE` above the page top so a top-corner exit leaves the HUD box. Music roll: at most `ROLL_PER_STEP`
+pins a step, `ROLL_MAX` a loop.
+
 ## Balance (`src/balance/`, no imports from the game)
 One numbers file per domain, re-exported under the same names by their readers: `recovery.ts` (`POTWIERDZENIE_DROP`, `HELD_CAP`, `HEAL_SHARE`,
 `AUTO_FLOOR`, `VACUUM_RADIUS`, `REGEN_*`), `meter.ts` (`METER_*`), `loot.ts` (`DROPS`, `DROP_TIER_WEIGHTS`, `PRIORITY_TIER_SHIFT`,
 `PRIORITY_STAR_MUL`, `BOSS_UNIQUE_CHANCE`, `TIER_BASE_MUL/BUDGET/PRICE_MUL`, `QUEST_STARS`), `campaign.ts` (`PRIORITY_ROWS` [hp, dmg, tierShift,
-eliteMul, xp, stars, lootTier, ilvl], `PLANET_HP_GROWTH`, `PLANET_DMG_GROWTH`). Change a number here, never at the reader; `balance.test.ts` checks
+eliteMul, xp, stars, lootTier, ilvl], `PLANET_HP_GROWTH`, `PLANET_DMG_GROWTH`), `level.ts` (page size, zones, doors, packs, `LEVEL_DENSITY`,
+`LEVEL_XP_MUL`, `LEVEL_DROP_MUL`, `DORMANT_RADIUS`). Change a number here, never at the reader; `balance.test.ts` checks
 the orderings, and `world/campaign.test.ts` keeps planet 1 Normalny neutral.
 
 ## Render, controls, layout (DESIGN 2)
@@ -277,7 +297,7 @@ headerKeepOut}`. Camera (`render/camera.ts`): at least 390 wide, 700 tall in por
 2` (bosses, elites, nearest), none while `stampsOnPage() > 0`; shown ones are moved by `avoidBoxes` inside `freeViewRect(camera)`, off
 `keepOutBlocks(camera)`, `heroBox(p)` (`HERO_BOX`) and `bubblePlaced`; a boss's Spór comment and claim bubble are clamped into the view as one box
 (`bubbleShift`). Keep-out (`render/keepOut.ts`, measured by `ui/keepOut.ts watchLayout(ui)`): `screenLayout()` = `{w, h, top, bottom, blocks, row}` in
-css px from the DOM (blocks: pads, `.upd`, notes, the Spór `.spor-reply` boxes). Never fixed pixels outside camera.ts's fallback insets.
+css px from the DOM (blocks: pads, `.upd`, notes, the Spór `.spor-reply` boxes, the `.page-plan` thumbnail). Never fixed pixels outside camera.ts's fallback insets.
 `render/attackFx.ts` turns `attack:started` into transform-only poses; `render/damageNumbers.ts`. Sheets share `ui/sheet.ts` (`createSheet`, `c.d.
 poniżej` cue `runsOn/cutEdge`, `.set-more`; `guardGhostClicks`, `isGhostOf`). Every `#ui` button >= 44 x 44 css px.
 **Controls**: `ui/layout.ts` sets `data-orient` and `data-steer` on `<html>`; landscape and joystick rules live in `ui/landscape.css`. `input.ts`:
@@ -310,7 +330,7 @@ requestUpdate, openUpdate, pickUpdate, die, givePermission}`, `enemies.{spawnFam
 `content.{list, put(kind, {seal, dist, dy}), tap, open, seal, buffs}`, `quests.{offers, active, accept(idOrKind), drop, finish, report, happen,
 done}`, `audio.{renderProfile, renderSfx, music, contextState}`. DOM hooks: `[data-pause=...]`, `[data-desk=...]`,
 `[data-roster=new|open|karta|remove|back]`, `.rs-case[data-case] [data-hero]`, `[data-profile=name|karta]`, `.card-skip`, `.spor-reply[data-reply]`.
-`npm run check` = typecheck, vitest, `lint:rules`, build. `npm run shot`: 390x844 @2x and 844x390 into `shots/` (`SHOT_PORT`, `SHOT_OUT`, `SHOT_DIR`).
+`npm run check` = typecheck, vitest, `lint:rules`, build. `npm run shot`: 390x844 @2x and 844x390 into `shots/` (`SHOT_PORT`, `SHOT_OUT`, `SHOT_DIR`). `scripts/shot-level.mjs`: a page of zones at the entrance, middle and exit, both orientations, night and left-handed, with the cull counts (`SHOT_DIR=shots-level`).
 Per-domain `scripts/shot-<name>.mjs` (same env; port from its usage line): base 4189, tunnel 4188, pause 4187, attacks 4186, enemies 4181, heroes
 4183, items 4182, aim 4195, skills 4197, loadout 4198, s2 4182, s3 4183, s4 4184, s5 4185, recovery 4176, s6 4186, s7 4187, s8 4182, elite-packs 4188,
 s10-content 4183, s10-quests 4188, s12 4192, s13 4193, s14 4194, s15 4194, s15-faces 4195, spor 4199, sets 4196, reklamacja 4197, the five heroes
