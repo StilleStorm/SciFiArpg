@@ -84,6 +84,70 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
   const tierRank = { zwykly: 0, nietypowy: 1, rzadki: 2, unikatowy: 4, zestaw: 3 };
   const score = (it) => (it.level ?? 1) + (tierRank[it.tier] ?? 0) * 4;
   const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+  // LEVEL (2026-11-30): pages of zones have walls with doors; a straight walk at a pack or the exit stalls against them. A grid
+  // breadth-first search over the page's colliders (the scripts/pathwalk.mjs idea), rebuilt per page, gives the next waypoint.
+  let nav = null;
+  const navGrid = (s) => {
+    const pg = s.page;
+    let n = 0;
+    for (const o of pg.obstacles) n += o.colliders.length;
+    if (nav && nav.pg === pg && nav.n === n) return nav;
+    const G = 20;
+    const R = 22;
+    const W = Math.ceil(pg.w / G);
+    const H = Math.ceil(pg.h / G);
+    const blocked = new Uint8Array(W * H);
+    const lo = pg.inset + R;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x * G < lo || x * G > pg.w - lo || y * G < lo || y * G > pg.h - lo) blocked[y * W + x] = 1;
+    for (const o of pg.obstacles)
+      for (const c of o.colliders) {
+        const rr = c.r + R;
+        for (let y = Math.max(0, Math.floor((c.y - rr) / G)); y <= Math.min(H - 1, Math.ceil((c.y + rr) / G)); y++)
+          for (let x = Math.max(0, Math.floor((c.x - rr) / G)); x <= Math.min(W - 1, Math.ceil((c.x + rr) / G)); x++) if (Math.hypot(x * G - c.x, y * G - c.y) < rr) blocked[y * W + x] = 1;
+      }
+    nav = { pg, n, G, W, H, blocked, prev: new Int32Array(W * H) };
+    return nav;
+  };
+  /** The next waypoint on a walkable path from the player to `goal` (the goal itself when there is none or it is in plain reach). */
+  const waypoint = (s, goal) => {
+    const N = navGrid(s);
+    const { G, W, H, blocked, prev } = N;
+    const p = s.player;
+    const cell = (x, y) => Math.max(0, Math.min(H - 1, Math.round(y / G))) * W + Math.max(0, Math.min(W - 1, Math.round(x / G)));
+    const start = cell(p.x, p.y);
+    const gx = goal.x / G;
+    const gy = goal.y / G;
+    if (Math.hypot(goal.x - p.x, goal.y - p.y) < 60) return goal;
+    prev.fill(-2);
+    prev[start] = -1;
+    const q = [start];
+    let found = -1;
+    for (let qi = 0; qi < q.length; qi++) {
+      const cur = q[qi];
+      const cx = cur % W;
+      const cy = (cur - cx) / W;
+      if (Math.hypot(cx - gx, cy - gy) <= 2.5) {
+        found = cur;
+        break;
+      }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const ni = ny * W + nx;
+        if (prev[ni] !== -2 || blocked[ni]) continue;
+        if (dx && dy && (blocked[cy * W + nx] || blocked[ny * W + cx])) continue;
+        prev[ni] = cur;
+        q.push(ni);
+      }
+    }
+    if (found < 0) return goal;
+    const cells = [];
+    for (let c = found; c >= 0; c = prev[c]) cells.push(c);
+    const k = cells[Math.max(0, cells.length - 1 - 4)];
+    return k === undefined ? goal : { x: (k % W) * G, y: Math.floor(k / W) * G };
+  };
+  const giveUp = () => 70 * Math.max(1, (g.state().page.w * g.state().page.h) / (1200 * 1600)); // seconds of hunting before the exit; scales with the page area
   const click = (sel) => {
     const el = document.querySelector(sel);
     if (el) el.click();
@@ -200,6 +264,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
     }
     row.deaths = Math.max(row.deaths, s.hero.deaths);
     row.pages = Math.max(row.pages, s.pageIndex + 1);
+    row.pageCount = s.pageCount;
     row.minHpFrac = Math.min(row.minHpFrac, p.hp / Math.max(1, p.hpMax));
     if (s.pageIndex !== pageIdx) {
       pageIdx = s.pageIndex;
@@ -298,7 +363,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
       goal = { x: pick.x, y: pick.y };
       chase.set(pick.id, (chase.get(pick.id) ?? 0) + DT);
     }
-    else if (enemy && (pageTimeNow < 70 || !s.page.exit)) {
+    else if (enemy && (pageTimeNow < giveUp() || !s.page.exit)) {
       // S29: the last page has no exit to give up for, so the hunt goes on; before, the bot stood still after 70 s with a boss at 8-135 racja left (4 of 100 runs at planet 4)
       const stand = Math.max(30, (p.attackRange ?? 120) * 0.7);
       const d = dist(enemy, p);
@@ -313,7 +378,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
     if (!goal && !enemy) {
       const ex = s.page.exit;
       if (ex) goal = { x: ex.x + (ex.corner[1] === 'l' ? 40 : -40), y: ex.y + (ex.corner[0] === 't' ? 40 : -40) };
-    } else if (!goal && pageTime > 70 && s.page.exit) {
+    } else if (!goal && pageTime > giveUp() && s.page.exit) {
       const ex = s.page.exit; // hunted long enough: go on
       goal = { x: ex.x + (ex.corner[1] === 'l' ? 40 : -40), y: ex.y + (ex.corner[0] === 't' ? 40 : -40) };
     }
@@ -335,6 +400,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
       }
       if (escape && s.time > escape.until) escape = null;
       if (escape) goal = escape.goal;
+      else goal = waypoint(s, goal);
       p.target = goal;
     }
     if (trace && step % traceEvery === 0) (row.trace ??= []).push([Math.round(s.time), Math.round(p.x), Math.round(p.y), goal ? [Math.round(goal.x), Math.round(goal.y)] : null, s.enemies.length, Math.round(p.hp), escape ? 1 : 0, p.target ? 1 : 0, ...(trace >= '2' ? [s.enemies.map((e) => [e.family, e.tier, Math.round(e.x), Math.round(e.y), Math.round(e.hp), e.rt?.asleep ? 'zzz' : '', Math.round(e.rt?.leash ?? 0), Math.round(e.speed ?? 0), (e.statuses ?? []).map((x) => x.kind ?? x.id ?? '?').join('+')])] : [])]);
@@ -382,7 +448,7 @@ await browser.close();
 
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const f = (n, d = 1) => (Number.isFinite(n) ? n.toFixed(d) : '-');
-const cols = ['hero', 'n', 'win%', 'dead%', 'stall%', 'tBossPg', 'tBoss', 'fight', 'tEnd', 'deaths', 'lvl', 'minHp', 'potwDrop', 'held', 'used', 'ults', ...(process.env.BAL_MODE === 'finale' ? ['p1s', 'p2s', 'p3s'] : []), 'drops', 'z/n/r/u', 'stars', 'elites', 'teczki', 'side', 'updates'];
+const cols = ['hero', 'n', 'win%', 'dead%', 'stall%', 'tBossPg', 'sPage', 'tBoss', 'fight', 'tEnd', 'deaths', 'lvl', 'minHp', 'potwDrop', 'held', 'used', 'ults', ...(process.env.BAL_MODE === 'finale' ? ['p1s', 'p2s', 'p3s'] : []), 'drops', 'z/n/r/u', 'stars', 'elites', 'teczki', 'side', 'updates'];
 console.log(`Balance report: planet ${PLANET + 1}, ${PRIORITY}, ${RUNS} runs per hero, ${((Date.now() - t0) / 1000).toFixed(0)} s wall`);
 console.log(cols.join('\t'));
 for (const heroId of [...HEROES, 'ALL']) {
@@ -392,7 +458,7 @@ for (const heroId of [...HEROES, 'ALL']) {
   console.log(
     [
       heroId, r.length, f((100 * r.filter((x) => x.won).length) / r.length, 0), f((100 * r.filter((x) => !x.won && x.ended).length) / r.length, 0), f((100 * r.filter((x) => !x.won && !x.ended).length) / r.length, 0),
-      f(avg(r.filter((x) => x.tBossPage !== null).map((x) => x.tBossPage)), 0), f(avg(r.filter((x) => x.tBoss !== null).map((x) => x.tBoss)), 0), f(avg(r.filter((x) => x.won && x.tBoss !== null).map((x) => x.tEnd - x.tBoss)), 0), f(avg(r.map((x) => x.tEnd)), 0),
+      f(avg(r.filter((x) => x.tBossPage !== null).map((x) => x.tBossPage)), 0), f(avg(r.filter((x) => x.tBossPage !== null && x.pageCount > 1).map((x) => x.tBossPage / (x.pageCount - 1))), 0), f(avg(r.filter((x) => x.tBoss !== null).map((x) => x.tBoss)), 0), f(avg(r.filter((x) => x.won && x.tBoss !== null).map((x) => x.tEnd - x.tBoss)), 0), f(avg(r.map((x) => x.tEnd)), 0),
       f(avg(r.map((x) => x.deaths))), f(avg(r.map((x) => x.level))), f(avg(r.map((x) => x.minHpFrac)), 2),
       f(avg(r.map((x) => x.potwDropped))), f(avg(r.map((x) => x.potwHeldMax))), f(avg(r.map((x) => x.potwUsed))), f(avg(r.map((x) => x.ults))),
       ...(process.env.BAL_MODE === 'finale' ? ['form', 'face', 'last'].map((k) => f(avg(r.map((x) => x.phaseSec?.[k] ?? 0)), 0)) : []),
@@ -401,6 +467,7 @@ for (const heroId of [...HEROES, 'ALL']) {
     ].join('\t'),
   );
 }
+
 const stalled = rows.filter((x) => !x.won && !x.ended).length;
 console.log(`unfinished (the bot stalled, not a death): ${stalled}/${rows.length}; page errors: ${problems.length}`);
 for (const p of problems.slice(0, 5)) console.log(`  ${p}`);

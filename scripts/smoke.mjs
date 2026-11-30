@@ -3,6 +3,7 @@
 // with 40 enemies. Usage: npm run smoke (builds first). Exits non-zero on page errors or a failed check.
 // Pictures go to shots-smoke/. Env: SMOKE_PORT, SMOKE_OUT (build dir), SMOKE_DIR, PERF_MAX_MS (fail above this),
 // SMOKE_UNCAPPED (measure without the 60 Hz limit).
+import { levelLeg } from './smoke-level.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -3974,6 +3975,9 @@ try {
     check('S21a: walking out lands on page 3 of planet 1 with the page-3 item level, registrations kept', arr.planet === 0 && arr.idx === 2 && arr.priority === 'normalny' && ilvl > 1 + Math.min(2, Math.floor(0 / arr.count)) && arr.registered[0]?.join() === '0,2', JSON.stringify({ ...arr, ilvl }));
     await sctx.close();
   }
+
+  // ---------- 6m. LEVEL (2026-11-30): one page of zones played through, dormant packs, plan, cull, exit; an old bookmark (scripts/smoke-level.mjs) ----------
+  await levelLeg({ browser, BASE, UA, check, problems, sleep });
 
   // ---------- 7. frame time with 40 enemies ----------
   // a fresh run: the death slip of the step above may still hold the old one

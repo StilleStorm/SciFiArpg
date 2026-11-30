@@ -26,7 +26,7 @@ export const FLOOD_BODY = 30;
 export const FLOOD_CELL = 20;
 
 /** Enemy count of a generation-2 page against the old page's `planWaves` total. */
-export const LEVEL_DENSITY = 2.2;
+export const LEVEL_DENSITY = 1.7;
 /** Commons of one pack. */
 export const PACK_SIZE_MIN = 4;
 export const PACK_SIZE_MAX = 7;
@@ -40,9 +40,9 @@ export const QUIET_MAX = 3;
 export const SIDE_ELITE_CHANCE = 0.5;
 
 /** Kill xp of a common on a generation-2 page (elites, named, bosses unchanged). */
-export const LEVEL_XP_MUL = 0.6;
+export const LEVEL_XP_MUL = 0.75;
 /** Common-drop chance on a generation-2 page (elites, named, bosses and teczki unchanged). */
-export const LEVEL_DROP_MUL = 0.65;
+export const LEVEL_DROP_MUL = 0.8;
 
 /** Enemies farther than this from the player are dormant (systems; read by the runtime builder). */
 export const DORMANT_RADIUS = 900;
