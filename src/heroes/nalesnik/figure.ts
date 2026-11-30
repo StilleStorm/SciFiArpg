@@ -1,22 +1,43 @@
-/** The Nalesnik's drawing (a flat asteroid, built in code) and his auto-attack animation: the flip with the ink slap. */
+/**
+ * The Nalesnik's drawing and his motion, on the rig of ART-1: a pancake asteroid that considers itself a dwarf planet. At rest it
+ * lies in three-quarter view (1 : 0.55), face to the reader, one edge folded over like a crepe, its flag on top and its pebble on a
+ * dotted orbit. Walking, it stands up and rolls on its edge; stopping, it settles like a coin. The auto-attack is the flip.
+ */
 import { createRng } from '../../core/rng';
-import { blobPoints, el, n2, smoothClosed } from '../../render/svg';
+import { el, n2 } from '../../render/svg';
 import type { Zone } from '../../entities/types';
-import { circlePath, setPart, type BuildExtras, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
+import { circlePath, hide, setPart, type BuildExtras, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
 import { ZMIANA_BEND } from './numbers';
-import { clamp01, FLIP_MS, HOP, keyframes, neutralPose, SLAP_AT_MS, SLAP_DRAW_MS, SLAP_ERASE_MS, SLAP_HOLD_MS, type HeroPose } from '../poseKit';
+import { attackWeight, clamp01, FLIP_MS, HOP, keyframes, neutralPose, SLAP_AT_MS, SLAP_DRAW_MS, SLAP_ERASE_MS, SLAP_HOLD_MS, type HeroPose } from '../poseKit';
 
-/** a flat asteroid with a pending application: the drawing is built by buildPancake (the disc, its craters, the flag, the orbit) */
+/** The ground under the disc, figure units; the disc lying (half axes RX, RY about y = LIE_Y) and standing on its edge (WHEEL_RX, RX). */
+const FEET = 21;
+const RX = 23;
+const RY = 12.6;
+const LIE_Y = FEET - RY;
+const WHEEL_RX = 8;
+const WHEEL_Y = FEET - RX;
+
+/** Built in code (buildPancake): the rig has no legs to move, so its two leg paths draw nothing. */
 export const figureDef: FigureDef = {
   scale: 1.1,
   body: [],
   hatch: [],
   circles: [],
-  // two marks on the ground under the disc; they swap while it rolls
   legs: [
-    ['M-9 25H-3M3 25H9', 'M-9 25H-3M3 25H9'],
-    ['M-12 25H-6M6 25H12', 'M-12 25H-6M6 25H12'],
+    ['M0 0', 'M0 0'],
+    ['M0 0', 'M0 0'],
   ],
+  rig: {
+    feet: FEET,
+    span: [-8, 8],
+    hips: [
+      [-5, FEET - 2],
+      [5, FEET - 2],
+    ],
+    gait: 'stalk',
+    tick: [19, -8],
+  },
 };
 
 export function pose(t: number): HeroPose {
@@ -25,6 +46,10 @@ export function pose(t: number): HeroPose {
   const p = clamp01(t / FLIP_MS);
   pose.flip = -Math.cos(Math.PI * p);
   pose.lurch = HOP * keyframes(p, [[0, 0], [0.45, 1], [1, 0]]);
+  const w = attackWeight(t, FLIP_MS);
+  pose.lean = w.lean;
+  pose.squashX = w.squashX;
+  pose.squashY = w.squashY;
   pose.draw = clamp01((t - SLAP_AT_MS) / SLAP_DRAW_MS);
   pose.erase = clamp01((t - SLAP_AT_MS - SLAP_DRAW_MS - SLAP_HOLD_MS) / SLAP_ERASE_MS);
   return pose;
@@ -32,104 +57,171 @@ export function pose(t: number): HeroPose {
 
 // ---------- the pancake (Nalesnik) ----------
 
-/** Radius of the disc in figure units, of the dotted orbit (an ellipse), and the pores in the disc. */
-const DISC_R = 20;
+/** The dotted orbit of the pebble (an ellipse about the disc). */
 const ORBIT_RX = 31;
-const ORBIT_RY = 24;
-/** Degrees the craters turn per world unit rolled (the disc is about 29 units across the page: 1 / 29 rad). */
+const ORBIT_RY = 18.5;
+/** Degrees the craters turn per world unit rolled, shown in held steps of ROLL_STEP degrees. */
 const ROLL_DEG_PER_UNIT = 2;
-/** Edge-on while rolling. */
-const EDGE_ON = 0.35;
-/** Rounded up (the quirk): the craters grow, the rim thickens. */
-const ROUND_PORES = 1.3;
-const ROUND_DISC = 1.08;
-/**
- * Line weights of the disc in css px: the disc is squashed edge-on while it rolls, so its strokes do not scale with it
- * (vector-effect), and the rim stays one pen whether flat, rolling or rounded (L1 H2).
- */
-const RIM_W = 2.2;
-const RIM_W_ROUND = 2.5;
-const DISC_DETAIL_W = 1.3;
-const FLAT = { 'vector-effect': 'non-scaling-stroke' } as const;
+const ROLL_STEP = 30;
+/** Rounded up (the quirk) the lying disc is drawn fuller, toward a circle; puffed up (the fidget) a little of the same. */
+const ROUND = [1.05, 1.28] as const;
+const PUFF = [0.03, 0.16] as const;
+/** Stopping, it settles like a coin: degrees of the lying disc in three held poses of SETTLE_MS. */
+const SETTLE: readonly number[] = [8, -4, 0];
+const SETTLE_MS = 100;
+/** Pens of what is drawn here, over the contour pen of the figure (render/heroFigures.ts: 2.4): detail 1.3, the orbit's dots 1.25. */
+const DETAIL_RATIO = 1.3 / 2.4;
+const RING_RATIO = 1.25 / 2.4;
+/** The craters of the rolling disc sit in a group squashed edge-on, so their pen does not scale with it (css px). */
+const WHEEL_DETAIL_W = 1.3;
+const PAPER = 'var(--paper)';
 
-const polar = (deg: number, r: number): string => `${n2(Math.cos((deg * Math.PI) / 180) * r)} ${n2(Math.sin((deg * Math.PI) / 180) * r)}`;
+/** A crater: an ellipse open at the lit upper left. */
+const crater = (cx: number, cy: number, rx: number, ry: number): string =>
+  `M${n2(cx - rx * 0.62)} ${n2(cy - ry * 0.78)}A${rx} ${ry} 0 1 1 ${n2(cx - rx * 0.93)} ${n2(cy - ry * 0.36)}`;
+
+/** What `buildPancake` makes and `patchPancake` moves, and what was last written. */
+interface Own {
+  lie: SVGGElement;
+  wheel: SVGGElement;
+  flag: SVGGElement;
+  orbit: SVGGElement;
+  /** Where the stain goes in each view: above the paper, under the ink. */
+  lieInk: SVGElement;
+  wheelInk: SVGElement;
+  rolling: boolean | null;
+  turnMs: number;
+  puff: number;
+  flinch: boolean;
+  flagSig: string;
+}
+const own = new WeakMap<SVGGElement, Own>();
 
 /**
- * Draws the pancake into `inner` and records its moving parts in `named`: a dotted orbit ring with a pebble, a small flag
- * planted at the top, and the disc (a rim, a folded lip at the lower right, hatching) with a sub-group of craters that turns
- * when it rolls. Returns the rim stroke. The craters are seeded: 8 small irregular circles that never touch.
+ * Draws the pancake into the rig's torso: the dotted orbit with its pebble behind; the lying disc (`disc`: paper, the folded edge
+ * hatched, the rim open at the lit side, three craters, the face); the same disc standing on its edge (hidden until it rolls: a
+ * narrow ellipse with its hatched edge and the craters in `pores`, which turn); the flag on top.
  */
-function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGElement>>): SVGPathElement {
-  const rng = createRng(0x4805).fork('pancake');
-  inner.append(el('ellipse', { cx: 0, cy: 0, rx: ORBIT_RX, ry: ORBIT_RY, 'stroke-dasharray': '1.5 3.2', fill: 'none', 'stroke-width': 1.05 }));
-  const pebble = el('g', { 'data-part': 'pebble' }, [el('path', { d: circlePath(0, 0, 2.6) }), el('path', { d: 'M-1 -0.6Q0 -1.4 1 -0.4', 'stroke-width': 1 })]);
+function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGElement>>): void {
+  const host = named.torso ?? inner;
+  const pen = Number(inner.getAttribute('stroke-width')) || 1.9;
+  const detailW = n2(pen * DETAIL_RATIO);
+
+  const pebble = el('g', { 'data-part': 'pebble' }, [el('path', { d: 'M-2.4 0.2Q-2.2-2.2 0.2-2.3Q2.6-2 2.4 0.4Q2 2.4-0.2 2.3Q-2.4 2.2-2.4 0.2Z', fill: PAPER, 'stroke-width': detailW })]);
   named.pebble = pebble;
-  inner.append(pebble);
-  // the planted flag: a pole from the rim of the disc, a hatched pennant
-  inner.append(
-    el('path', { d: `M0 ${-DISC_R + 1}V-41` }),
-    el('path', { d: 'M0-41L12-37L0-33', 'stroke-linejoin': 'round' }),
-    el('path', { d: 'M0-40.2L10.5-37L0-34', fill: 'url(#hatch)', stroke: 'none' }),
-  );
-  const disc = el('g', { 'data-part': 'disc' });
-  // the folded edge: the lip curls over at the lower right, two arcs with hatching between
-  disc.append(el('path', { d: `M${polar(105, DISC_R)}A${DISC_R} ${DISC_R} 0 0 0 ${polar(15, DISC_R)}L${polar(25, DISC_R - 4)}A${DISC_R - 4} ${DISC_R - 4} 0 0 1 ${polar(95, DISC_R - 4)}Z`, fill: 'url(#hatch)', stroke: 'none' }));
-  const rim = el('path', { d: smoothClosed(blobPoints(rng, 0, 0, DISC_R, 14, 0.025)), 'stroke-width': RIM_W, ...FLAT });
-  disc.append(rim);
-  disc.append(el('path', { d: `M${polar(95, DISC_R - 4)}A${DISC_R - 4} ${DISC_R - 4} 0 0 0 ${polar(25, DISC_R - 4)}M${polar(112, DISC_R - 2)}l-3.5 -1.5M${polar(8, DISC_R - 2)}l1.6 -3.8`, 'stroke-width': DISC_DETAIL_W, ...FLAT }));
-  const pores = el('g', { 'data-part': 'pores' });
-  const placed: { x: number; y: number; r: number }[] = [];
-  for (let tries = 0; placed.length < 8 && tries < 200; tries++) {
-    const a = rng.range(0, Math.PI * 2);
-    const d = Math.sqrt(rng.range(0, 1)) * (DISC_R - 7.5);
-    const r = rng.range(1.5, 3.3);
-    const x = Math.cos(a) * d;
-    const y = Math.sin(a) * d;
-    if (placed.some((q) => Math.hypot(q.x - x, q.y - y) < q.r + r + 2.2)) continue;
-    placed.push({ x, y, r });
-  }
-  for (const q of placed) {
-    pores.append(el('path', { d: smoothClosed(blobPoints(rng, q.x, q.y, q.r, 7, 0.28)), 'stroke-width': DISC_DETAIL_W, ...FLAT }));
-    pores.append(el('path', { d: `M${n2(q.x - q.r * 0.5)} ${n2(q.y + q.r * 0.2)}Q${n2(q.x)} ${n2(q.y + q.r * 0.6)} ${n2(q.x + q.r * 0.5)} ${n2(q.y + q.r * 0.1)}`, 'stroke-width': 1.25, ...FLAT }));
-  }
+  const orbit = el('g', { transform: `translate(0 ${LIE_Y})` }, [
+    el('ellipse', { cx: 0, cy: 0, rx: ORBIT_RX, ry: ORBIT_RY, fill: 'none', 'stroke-width': n2(pen * RING_RATIO), 'stroke-dasharray': '0.1 5', 'stroke-linecap': 'round' }),
+    pebble,
+  ]);
+
+  // lying: the outline runs round the disc and straight along the fold at the lower right; the flap lies inside it, in shade
+  const lieInk = el('path', { d: 'M21.61-4.31Q8.4-1.2 11.5 10.91Z', fill: 'url(#hatch)', stroke: 'none' });
+  const lie = el('g', { 'data-part': 'disc', transform: `translate(0 ${LIE_Y})` }, [
+    el('path', { d: `M11.5 10.91A${RX} ${RY} 0 1 1 21.61-4.31Z`, fill: PAPER, stroke: 'none' }),
+    lieInk,
+    el('path', { d: `M-19.29-6.86A${RX} ${RY} 0 0 1 21.61-4.31L11.5 10.91A${RX} ${RY} 0 0 1-20.85-5.33` }),
+    // the flap's edge and three craters
+    el('path', { d: `M21.61-4.31Q8.4-1.2 11.5 10.91${crater(-13.8, -2.2, 4.2, 2.3)}${crater(12.6, -8, 2.8, 1.5)}${crater(-6.4, 7, 3.6, 2)}`, 'stroke-width': detailW }),
+    // the eyes: paper, the pupils against the side it faces
+    el('path', { d: circlePath(-2.6, -1.5, 2.8) + circlePath(6.1, -2, 2.4), fill: PAPER, 'stroke-width': detailW }),
+    // in the contour pen, as the one brow of every hero is: a brow held high, a small satisfied mouth, the pupils
+    el('path', { d: 'M-6-5.8Q-2.9-7.6 0.1-6M0.2 4H3.9L5.5 2.7M-0.9-1.4h.01M7.3-1.9h.01' }),
+  ]);
+  named.disc = lie;
+
+  // rolling: the face of the disc as a narrow ellipse, its edge beside it on the shaded right
+  const pores = el('g', { 'data-part': 'pores' }, [
+    el('path', { d: circlePath(-12, -4, 4.4) + circlePath(10, -10, 3.2) + circlePath(-4, 11, 3.8), 'stroke-width': WHEEL_DETAIL_W, 'vector-effect': 'non-scaling-stroke' }),
+  ]);
   named.pores = pores;
-  disc.append(pores);
-  named.disc = disc;
-  inner.append(disc);
-  return rim;
+  const wheelInk = el('path', { d: `M0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 0 0-${RX}Z`, fill: 'url(#hatch)', stroke: 'none' });
+  const wheel = el('g', { transform: `translate(0 ${WHEEL_Y})` }, [
+    el('path', { d: `M0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 1 0-${RX}Z`, fill: PAPER, stroke: 'none' }),
+    wheelInk,
+    el('path', { d: `M-5.56-16.54A${WHEEL_RX} ${RX} 0 0 1 0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 1-6.3-14.16` }),
+    el('path', { d: `M0-${RX}A${WHEEL_RX} ${RX} 0 0 1 0 ${RX}`, 'stroke-width': detailW }),
+    el('g', { transform: `scale(${n2(WHEEL_RX / RX)} 1)` }, [pores]),
+  ]);
+  hide(wheel, true);
+
+  // the flag: the pole in the detail pen out of a small mound, the pennant in the contour pen
+  const flag = el('g', { transform: `translate(3 ${n2(LIE_Y - 9.6)})` }, [
+    el('path', { d: 'M0 0V-30M-2.4 0.5Q0-1.2 2.4 0.5', 'stroke-width': detailW }),
+    el('path', { d: 'M0-29.6L11.6-26.4L0-23.4Z', fill: PAPER }),
+  ]);
+
+  const wash = host.firstElementChild;
+  host.append(orbit, lie, wheel, flag);
+  if (wash) lie.insertBefore(wash, lieInk);
+  own.set(inner, { lie, wheel, flag, orbit, lieInk, wheelInk, rolling: null, turnMs: -1e9, puff: 0, flinch: false, flagSig: '' });
 }
 
 /**
- * The pancake rolls on its edge while it walks: the disc is drawn edge-on (horizontal scale 0.35) and the craters turn in
- * proportion to the distance walked; standing it lies flat, the full disc. The flip of the auto-attack scales it vertically
- * (-1 .. 1), the quirk draws it rounder (craters larger, rim thicker). The orbit pebble goes round all the time.
+ * Every frame. Walking, the disc stands on its edge and its craters turn with the distance rolled, in held steps; standing (or in
+ * an attack) it lies face to the reader, and for three poses after a stop it rocks like a coin coming to rest. The flip of the
+ * auto-attack turns the lying disc over; the quirk and the fidget draw it fuller. The pebble goes round all the time.
+ * Attributes are written when a pose changes (and while the flip turns).
  */
 function patchPancake(e: Walker, p: Parts, timeMs: number): void {
-  const st = p.pancake;
-  const dt = Math.min(100, Math.max(0, timeMs - st.lastMs));
-  st.lastMs = timeMs;
-  const want = e.moving ? EDGE_ON : 1;
-  st.squash = Math.abs(want - st.squash) < 0.01 ? want : st.squash + (want - st.squash) * Math.min(1, dt / 70);
+  const st = own.get(p.inner);
+  if (!st) return;
+  const k = p.pancake;
   if (e.x !== undefined && e.y !== undefined) {
-    if (st.px !== null && st.py !== null) {
-      const d = Math.hypot(e.x - st.px, e.y - st.py);
-      if (d < 40) st.roll = (st.roll + d * ROLL_DEG_PER_UNIT) % 360;
+    if (k.px !== null && k.py !== null) {
+      const d = Math.hypot(e.x - k.px, e.y - k.py);
+      if (d < 40) k.roll = (k.roll + d * ROLL_DEG_PER_UNIT) % 360;
     }
-    st.px = e.x;
-    st.py = e.y;
+    k.px = e.x;
+    k.py = e.y;
   }
-  const sy = st.flip < 0 ? Math.min(st.flip, -0.02) : Math.max(st.flip, 0.02);
-  const fuller = e.round ? ROUND_DISC : 1;
-  setPart(p, 'disc', p.named.disc, `scale(${n2(st.squash * fuller)} ${n2(sy * fuller)})`);
-  const k = e.round ? ROUND_PORES : 1;
-  setPart(p, 'pores', p.named.pores, `rotate(${n2(Math.round(st.roll * 2) / 2)}) scale(${k})`);
-  const round = e.round === true;
-  if (p.rim && p.sig.rim !== String(round)) {
-    p.sig.rim = String(round);
-    p.rim.setAttribute('stroke-width', String(round ? RIM_W_ROUND : RIM_W));
+  const rolling = e.moving && !p.posed;
+  if (rolling !== st.rolling) {
+    // the first frame of a figure is not a stop
+    if (st.rolling !== null && !p.posed) st.turnMs = timeMs;
+    st.rolling = rolling;
+    hide(st.lie, rolling);
+    hide(st.wheel, !rolling);
+    if (p.wash) {
+      if (rolling) st.wheel.insertBefore(p.wash, st.wheelInk);
+      else st.lie.insertBefore(p.wash, st.lieInk);
+    }
+    st.orbit.setAttribute('transform', `translate(0 ${rolling ? WHEEL_Y + 3 : LIE_Y})`);
   }
   const a = Math.round(timeMs / 1100 / 0.15) * 0.15;
   setPart(p, 'pebble', p.named.pebble, `translate(${n2(Math.cos(a) * ORBIT_RX)} ${n2(Math.sin(a) * ORBIT_RY)})`);
+  if (rolling) {
+    setPart(p, 'pores', p.named.pores, `rotate(${Math.round(k.roll / ROLL_STEP) * ROLL_STEP})`);
+    const tf = `translate(-1 ${WHEEL_Y - 9}) rotate(-16)`;
+    if (st.flagSig !== tf) {
+      st.flagSig = tf;
+      st.flag.setAttribute('transform', tf);
+    }
+    return;
+  }
+  const rock = st.flinch ? -10 : p.posed ? 0 : (SETTLE[Math.floor((timeMs - st.turnMs) / SETTLE_MS)] ?? 0);
+  const fx = e.round ? ROUND[0] : 1 + PUFF[0] * st.puff;
+  const fy = (e.round ? ROUND[1] : 1 + PUFF[1] * st.puff) * (k.flip < 0 ? Math.min(k.flip, -0.02) : Math.max(k.flip, 0.02));
+  setPart(p, 'disc', p.named.disc, `translate(0 ${LIE_Y})${rock === 0 ? '' : ` rotate(${rock})`}${fx === 1 && fy === 1 ? '' : ` scale(${n2(fx)} ${n2(fy)})`}`);
+  // the flag stands on the upper face of the disc and rocks with it
+  const tf = `${rock === 0 ? '' : `rotate(${rock} 0 ${LIE_Y}) `}translate(3 ${n2(LIE_Y - 9.6 * Math.abs(fy))})`;
+  if (st.flagSig !== tf) {
+    st.flagSig = tf;
+    st.flag.setAttribute('transform', tf);
+  }
+}
+
+/** The fidget: it puffs itself up toward a sphere, holds, and lets go. */
+const PUFF_POSES: readonly number[] = [0.5, 1, 1, 1, 1, 0.5];
+function fidgetPose(p: Parts, k: number): number {
+  const st = own.get(p.inner);
+  if (st) st.puff = PUFF_POSES[k] ?? 0;
+  return 0;
+}
+
+/** A blow tips the lying disc back for the one held pose of the recoil. */
+function flinch(p: Parts, on: boolean): void {
+  const st = own.get(p.inner);
+  if (st) st.flinch = on;
 }
 
 const f1 = (v: number): string => String(Math.round(v * 10) / 10);
@@ -192,15 +284,21 @@ export function zoneParts(z: Zone): readonly string[] | null {
 
 export const figure: HeroFigure = {
   def: figureDef,
-  wash: { cx: 0, cy: 1, r: 22, seed: 0x4805 },
+  // in the disc's own frame (buildPancake moves it into the disc); the stain's own seeded drift carries it down, over the lower rim only
+  wash: { cx: 3, cy: -4, r: 11, seed: 0x4805 },
   hue: 'ochre',
   attackMs: 220,
   stroke: 'slap',
   pose,
-  build: (inner, named): BuildExtras => ({ rim: buildPancake(inner, named) }),
+  build: (inner, named): BuildExtras => {
+    buildPancake(inner, named);
+    return {};
+  },
   drive: ({ p, pose }) => {
     p.pancake.flip = pose.flip;
   },
+  fidget: { poses: PUFF_POSES.length, pose: fidgetPose },
+  flinch,
   patch: patchPancake,
   zoneParts,
 };
