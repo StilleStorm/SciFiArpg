@@ -25,7 +25,7 @@ describe('Q2 page turn: the hero does not bring the last page along', () => {
   // Q2-201: the Pętla ring buffer (s.hero.ring) is not cleared by enterPage; within ~3 s of a turn Pętla rewinds to a spot of
   // the previous page, read in the new page's coordinates: next to the new page's exit corner (the old exit corner is the new
   // far corner 3 times in 5), or behind its gate barrier.
-  it.fails('Q2-201 Pętla cast right after a page turn stays on the path walked on the new page', () => {
+  it('Q2-201 Pętla cast right after a page turn stays on the path walked on the new page', () => {
     const bus = createBus();
     const s = createRun(11, { heroId: 'petlowiec', lawId: 'parzystosc', pageCount: 5 });
     s.populate = false;
@@ -90,7 +90,7 @@ describe('Q2 laws: Wymagana aktualizacja on a ticket without elites', () => {
   // Q2-203: the update is offered by the first elite kill or on entering page index 2; the final ticket is one page (index 0)
   // with no elites (the Anomalia's bodies die as 'common', she as 'boss'), so the weapon stays at -50% for the whole finale.
   // The final ticket draws its clause from planet 1's pool, which holds this clause: about 1 finale in 3.
-  it.fails('Q2-203 the finale under Wymagana aktualizacja offers the update', () => {
+  it('Q2-203 the finale under Wymagana aktualizacja offers the update', () => {
     const bus = createBus();
     const s = createRun(14, { plan: { kind: 'final', planet: 0, priority: 'normalny', lawId: 'wymagana-aktualizacja' } });
     bindLaws(bus, () => s);

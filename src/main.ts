@@ -127,6 +127,8 @@ const input = createInput(
 input.setMouseAims(aimsAtMouse);
 initLayout(() => applySettings(meta.settings)); // data-orient on <html> follows the window; steering follows it until the player chooses
 applySettings(meta.settings);
+// createGame binds the hero layer's `player:died` (death outcome, Pętla respawn); it must stay before bindAutosave below,
+// whose `player:died` listener tears up the bookmark only when racja is still at 0 after it (Q2-102)
 const game = createGame(stage, bus, camera, input, bounds);
 const hud = createHud(stage.ui, () => game.hero.requestUpdate(), () => pauseRun(), () => openTunnelNow(), () => void (game.state && useHeld(game.state, bus)), () => openOsobowaFromHud());
 const footnotes = createFootnotes(stage.ui);
@@ -277,6 +279,7 @@ function travelToStop(planet: number, index: number): boolean {
  */
 function newTicket(): void {
   if (screen === 'baza' && meta.bookmark && !hold.peek()) {
+    nextSeed = freshSeed(); // the given-up ticket was laid out from nextSeed: another ticket, not the same one again (Q2-100)
     save(withoutBookmark(meta));
     closeSheet();
     enterBase();
@@ -711,6 +714,7 @@ const loop = createLoop({
 
 // ---------- pause, Zakończ, resume (DESIGN 4.1) ----------
 /** The character and the bookmark are written at every page turn, on pause, on Zakończ and when the app is hidden. */
+// bound after createGame on purpose: see the Q2-102 note there (listener order on `player:died`)
 const autosave = bindAutosave({ bus, getState: () => game.state, getMeta: () => meta, commit: save, inRun: live });
 
 /** Hold the run and put the pause sheet on the page. False when a form or the pause sheet already holds it. */

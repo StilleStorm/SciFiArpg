@@ -55,7 +55,7 @@ describe('Q2 combat: a last page whose boss cannot be placed', () => {
   // Q2-302: world/pageTurn.ts:111-113 prints "screens.noBoss" ("Strona zostaje zamknięta bez niego") when spawnBoss returns null,
   // but nothing closes the page: the last page has no exit (world/pages.ts generatePage: `exit` only when !last) and no boss can
   // fall, so `victoryAt` stays null forever. The ticket can only be left by Zakończ (a bookmark that replays the same page) or death.
-  it.fails('Q2-302 the run can still be finished when the boss could not be placed', () => {
+  it('Q2-302 the run can still be finished when the boss could not be placed', () => {
     const s = createRun(11, { heroId: 'pralka' });
     const bus = createBus();
     const last = s.pageCount - 1;

@@ -262,8 +262,9 @@ export function onPageEntered(state: RunState, bus: Bus): void {
     L.officeTo = null;
   }
   if (L.cookies) askCookies(state, bus);
-  // The update must not stay missing for a whole run if no elite ever turns up.
-  if (L.weaponNeedsUpdate && !L.updateOffered && state.pageIndex >= 2) offerUpdate(state, bus);
+  // The update must not stay missing for a whole run if no elite ever turns up: by page index 2, or on the last page of a
+  // shorter ticket (the finale is one page without elites, so it offers the update at once).
+  if (L.weaponNeedsUpdate && !L.updateOffered && state.pageIndex >= Math.min(2, state.pageCount - 1)) offerUpdate(state, bus);
 }
 
 // ---------- modals ----------

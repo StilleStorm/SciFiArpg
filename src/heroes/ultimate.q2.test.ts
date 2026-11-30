@@ -62,14 +62,15 @@ describe('Q2 skills: Pętla across a page turn', () => {
   // corner 3 times in 5 (pickExitCorner: [far, far, far, other, other]), i.e. the same corner of the sheet the player just left by.
   // Pętla cast in the first ~3 s of a page puts him back inside EXIT_RADIUS of the new page's exit: the page turns at once.
   // His ultimate Cofnięcie filters its snapshots by page (petlowiec/ultimates.ts:88); the skill does not.
-  it.fails('Q2-301 Pętla right after a page turn does not put him at the new page\'s exit', () => {
+  it('Q2-301 Pętla right after a page turn does not put him at the new page\'s exit', () => {
     let seed = 1;
+    // a clause with no banner on page entry (Ciasteczka's would hold the pad: no skill is cast under a modal)
     for (; seed < 200; seed++) {
-      const probe = createRun(seed, { heroId: 'petlowiec' });
+      const probe = createRun(seed, { heroId: 'petlowiec', lawId: 'parzystosc' });
       if (probe.pages[0]?.exit && probe.pages[0].exit.corner === probe.pages[1]?.exit?.corner) break;
     }
     const bus = createBus();
-    const s = createRun(seed, { heroId: 'petlowiec' });
+    const s = createRun(seed, { heroId: 'petlowiec', lawId: 'parzystosc' });
     s.enemies.length = 0;
     const slot = s.hero.pads.indexOf(2) as PadSlot;
     expect(slot).toBeGreaterThanOrEqual(0); // setup: Pętla is on a pad
