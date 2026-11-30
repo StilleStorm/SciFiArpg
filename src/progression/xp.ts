@@ -40,5 +40,6 @@ export function gainXp(s: RunState, bus: Bus, amount: number): number {
     recomputeStats(p);
     bus.emit('player:levelup', { level: p.level });
   }
+  if (p.level >= MAX_LEVEL) p.xp = 0; // no reputacja towards a level that does not exist (Q2-108)
   return gained;
 }

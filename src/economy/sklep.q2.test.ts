@@ -14,7 +14,7 @@ describe('Q2 Sklep prices', () => {
   // Q2-104: ITEMS 7.1 "Price: price1 x (1 + 0.1 ilvl) x tier, tier ... rzadki x6, zestaw x10". A set piece is built as a rzadki
   // with `setId`; itemValue (items/generate.ts:104) passes only `tier`, so the oferta that is a zestaw piece is priced x6.
   // Reklamacja (economy/reklamacja.ts:36) already uses x10 for the same item, so the two kiosk lines disagree.
-  it.fails('Q2-104 a zestaw piece on offer is priced with the zestaw factor (x10), not the rzadki one', () => {
+  it('Q2-104 a zestaw piece on offer is priced with the zestaw factor (x10), not the rzadki one', () => {
     const rng = createRng(11);
     const listing = makeListing(rng, 1, 12, 'bron', 0, { tier: 'rzadki', kind: 'oferta', set: 'obieg' });
     const item = listing.item;
@@ -45,7 +45,7 @@ describe('Q2 kiosk stock after a store update', () => {
 
   // Q2-105: the sheet re-stocks with BASE_STORE_SEED whatever store it shows, so a kiosk's stock after an update depends only
   // on (page index, updates, planet): every run's page-2 kiosk on the planet shows the same six plates after three reports.
-  it.fails('Q2-105 two runs with different seeds do not get the same kiosk stock after an update', () => {
+  it('Q2-105 two runs with different seeds do not get the same kiosk stock after an update', () => {
     const before1 = createSklep();
     const before2 = createSklep();
     restock(before1, 1001, 2, 10, 1);

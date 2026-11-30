@@ -30,7 +30,7 @@ describe('nameItem: adjective after the noun, agreement by gender', () => {
   it('two affixes: adjectives after the noun, the phrase after them', () => {
     expect(nameItem(base('kask'), affixesOf(['darmowy', 'gwarancyjny']))).toBe('kask kurierski gwarancyjny w\u00a0wersji darmowej');
     expect(nameItem(base('pieczatka'), affixesOf(['fabrycznienowy', 'gwarancyjny']))).toBe('pieczątka serwisowa fabrycznie nowa gwarancyjna');
-    expect(nameItem(base('zaswiadczenie'), affixesOf(['zgodny', 'uzywany']))).toBe('zaświadczenie zgodne z\u00a0regulaminem używane');
+    expect(nameItem(base('zaswiadczenie'), affixesOf(['zgodny', 'uzywany']))).toBe('zaświadczenie używane zgodne z\u00a0regulaminem'); // Q2-420: the complement adjective last
   });
   it('three affixes: the highest grade becomes the model, a phrase never does', () => {
     expect(nameItem(base('kask'), affixesOf(['gwarancyjny', 'domniemany', 'markowy']))).toBe('kask kurierski gwarancyjny domniemany, model «Marka»');

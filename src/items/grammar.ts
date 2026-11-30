@@ -11,6 +11,12 @@ export function baseNoun(baseId: string): string {
   return t(`items.base.${baseId}.noun`);
 }
 
+/**
+ * Adjective affixes that carry their own complement ("zgodny z regulaminem", "wycofany z obiegu", "zsynchronizowany z chmurą"):
+ * they stand after the plain adjectives. A stable sort keeps the rolled order otherwise.
+ */
+const COMPLEMENT_ADJECTIVES: ReadonlySet<string> = new Set(['zgodny', 'wycofany', 'chmura']);
+
 export interface NameParts {
   adjectives: Affix[];
   phrases: Affix[];
@@ -34,7 +40,10 @@ export function nameParts(affixes: readonly Affix[]): NameParts {
   const rest = regular.filter((a) => a !== model);
   const unwanted = affixes.filter((a) => a.unwanted);
   return {
-    adjectives: [...rest.filter((a) => !a.phrase), ...unwanted.filter((a) => !a.phrase)],
+    // an adjective with its own complement ("zgodny z regulaminem") goes last, or the next adjective reads as the complement's (Q2-420)
+    adjectives: [...rest, ...unwanted]
+      .filter((a) => !a.phrase)
+      .sort((a, b) => Number(COMPLEMENT_ADJECTIVES.has(a.id)) - Number(COMPLEMENT_ADJECTIVES.has(b.id))),
     phrases: rest.filter((a) => a.phrase),
     model,
     tail: unwanted.filter((a) => a.phrase),

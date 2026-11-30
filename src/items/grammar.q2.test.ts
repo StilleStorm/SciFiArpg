@@ -13,7 +13,7 @@ import { BASES_BY_ID } from './bases';
 const plain = (s: string): string => s.split(NBSP).join(' ');
 
 describe('Q2 item names', () => {
-  it.fails('Q2-420 an adjective with a complement stands after the plain adjectives', () => {
+  it('Q2-420 an adjective with a complement stands after the plain adjectives', () => {
     const base = BASES_BY_ID.get('kabel');
     expect(base?.gender).toBe('m'); // setup
     if (!base) return;

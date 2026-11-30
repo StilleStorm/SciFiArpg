@@ -263,7 +263,9 @@ function takePlan(make: (c: CampaignState, seed: number) => TicketPlan | null, p
 function travelToStop(planet: number, index: number): boolean {
   const s = game.state;
   if (screen !== 'baza' || !s || s.phase !== 'base') return false;
-  const trip = planStopTravel(s.campaign ?? newCampaign(), s.stops, planet, index, { priority: ticket.priority(), level: s.player.level, seed: s.seed, number: s.ticket.number });
+  // a bookmark on the desk is given up by the trip: its seed is not reused, so its page parcels go to the base like Nowe zgłoszenie's (Q2-106)
+  const seed = meta.bookmark && meta.bookmark.seed === s.seed ? freshSeed() : s.seed;
+  const trip = planStopTravel(s.campaign ?? newCampaign(), s.stops, planet, index, { priority: ticket.priority(), level: s.player.level, seed, number: s.ticket.number });
   if (!trip) return false;
   if (!hold.peek()) save(withCharacter(meta, s)); // what was done in this base (the bag, the purse, a side ticket) comes along
   closeSheet();
@@ -525,6 +527,7 @@ function openSheet(kind: SheetKind): void {
   sheetKind = kind;
   switch (kind) {
     case 'biurko':
+      if (meta.character && !hold.peek()) save(withCharacter(meta, s)); // the bag and gear as they are now go into the desk's export (Q2-109)
       baza.open(meta);
       addDeskLine(stage.ui, () => openKonfig('desk'));
       addKartaDeskLine(stage.ui, () => openKartaSheet());

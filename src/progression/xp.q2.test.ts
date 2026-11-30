@@ -9,7 +9,7 @@ import { createRun } from '../world/run';
 import { MAX_LEVEL, gainXp, xpToNext } from './xp';
 
 describe('Q2 reputacja at the last level', () => {
-  it.fails('Q2-108 reaching MAX_LEVEL leaves no reputacja towards a level that does not exist', () => {
+  it('Q2-108 reaching MAX_LEVEL leaves no reputacja towards a level that does not exist', () => {
     const s = createRun(1, { heroId: 'pralka' });
     s.player.level = MAX_LEVEL - 1;
     s.player.xp = 0;

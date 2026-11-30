@@ -52,6 +52,8 @@ export interface SklepState {
   /** runsCompleted when the stock was made (a new visit = new stock). */
   stockFor: number;
   nextListingId: number;
+  /** The seed the stock was rolled from: a store update re-rolls from it (Q2-105). Absent in stock saved before. */
+  seed?: number;
 }
 
 export function createSklep(): SklepState {
@@ -158,6 +160,7 @@ export function restock(state: SklepState, seed: number, visitKey: number, level
   ];
   state.stock = specs.map((sp) => makeListing(rng, state.nextListingId++, level, sp.slot, rate, sp.opts));
   state.stockFor = visitKey;
+  state.seed = seed;
 }
 
 export type BuyFailure = 'sold' | 'full' | 'poor';
@@ -214,7 +217,7 @@ export function reportProblem(state: SklepState, seed: number, level: number, pl
   if (state.reports < REPORTS_TO_UPDATE) return { reports: state.reports, updated: false };
   state.reports = 0;
   state.updates++;
-  restock(state, seed, state.stockFor, level, planet);
+  restock(state, state.seed ?? seed, state.stockFor, level, planet); // a kiosk re-rolls from its run's seed, not the caller's
   return { reports: 0, updated: true };
 }
 
@@ -236,6 +239,7 @@ export function loadSklep(): SklepState {
       updates: typeof o.updates === 'number' ? o.updates : 0,
       stockFor: typeof o.stockFor === 'number' ? o.stockFor : -1,
       nextListingId: typeof o.nextListingId === 'number' ? o.nextListingId : 1,
+      ...(typeof o.seed === 'number' ? { seed: o.seed } : {}),
     };
   } catch {
     return createSklep();
