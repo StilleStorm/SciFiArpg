@@ -43,8 +43,14 @@ const EDGE_ON = 0.35;
 /** Rounded up (the quirk): the craters grow, the rim thickens. */
 const ROUND_PORES = 1.3;
 const ROUND_DISC = 1.08;
-const RIM_W = 1.6;
-const RIM_W_ROUND = 2.7;
+/**
+ * Line weights of the disc in css px: the disc is squashed edge-on while it rolls, so its strokes do not scale with it
+ * (vector-effect), and the rim stays one pen whether flat, rolling or rounded (L1 H2).
+ */
+const RIM_W = 2.2;
+const RIM_W_ROUND = 2.5;
+const DISC_DETAIL_W = 1.3;
+const FLAT = { 'vector-effect': 'non-scaling-stroke' } as const;
 
 const polar = (deg: number, r: number): string => `${n2(Math.cos((deg * Math.PI) / 180) * r)} ${n2(Math.sin((deg * Math.PI) / 180) * r)}`;
 
@@ -55,8 +61,8 @@ const polar = (deg: number, r: number): string => `${n2(Math.cos((deg * Math.PI)
  */
 function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGElement>>): SVGPathElement {
   const rng = createRng(0x4805).fork('pancake');
-  inner.append(el('ellipse', { cx: 0, cy: 0, rx: ORBIT_RX, ry: ORBIT_RY, 'stroke-dasharray': '1.5 3.2', fill: 'none' }));
-  const pebble = el('g', { 'data-part': 'pebble' }, [el('path', { d: circlePath(0, 0, 2.6) }), el('path', { d: 'M-1 -0.6Q0 -1.4 1 -0.4', 'stroke-width': 0.7 })]);
+  inner.append(el('ellipse', { cx: 0, cy: 0, rx: ORBIT_RX, ry: ORBIT_RY, 'stroke-dasharray': '1.5 3.2', fill: 'none', 'stroke-width': 1.05 }));
+  const pebble = el('g', { 'data-part': 'pebble' }, [el('path', { d: circlePath(0, 0, 2.6) }), el('path', { d: 'M-1 -0.6Q0 -1.4 1 -0.4', 'stroke-width': 1 })]);
   named.pebble = pebble;
   inner.append(pebble);
   // the planted flag: a pole from the rim of the disc, a hatched pennant
@@ -68,9 +74,9 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
   const disc = el('g', { 'data-part': 'disc' });
   // the folded edge: the lip curls over at the lower right, two arcs with hatching between
   disc.append(el('path', { d: `M${polar(105, DISC_R)}A${DISC_R} ${DISC_R} 0 0 0 ${polar(15, DISC_R)}L${polar(25, DISC_R - 4)}A${DISC_R - 4} ${DISC_R - 4} 0 0 1 ${polar(95, DISC_R - 4)}Z`, fill: 'url(#hatch)', stroke: 'none' }));
-  const rim = el('path', { d: smoothClosed(blobPoints(rng, 0, 0, DISC_R, 14, 0.025)), 'stroke-width': RIM_W });
+  const rim = el('path', { d: smoothClosed(blobPoints(rng, 0, 0, DISC_R, 14, 0.025)), 'stroke-width': RIM_W, ...FLAT });
   disc.append(rim);
-  disc.append(el('path', { d: `M${polar(95, DISC_R - 4)}A${DISC_R - 4} ${DISC_R - 4} 0 0 0 ${polar(25, DISC_R - 4)}M${polar(112, DISC_R - 2)}l-3.5 -1.5M${polar(8, DISC_R - 2)}l1.6 -3.8`, 'stroke-width': 1.1 }));
+  disc.append(el('path', { d: `M${polar(95, DISC_R - 4)}A${DISC_R - 4} ${DISC_R - 4} 0 0 0 ${polar(25, DISC_R - 4)}M${polar(112, DISC_R - 2)}l-3.5 -1.5M${polar(8, DISC_R - 2)}l1.6 -3.8`, 'stroke-width': DISC_DETAIL_W, ...FLAT }));
   const pores = el('g', { 'data-part': 'pores' });
   const placed: { x: number; y: number; r: number }[] = [];
   for (let tries = 0; placed.length < 8 && tries < 200; tries++) {
@@ -83,8 +89,8 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
     placed.push({ x, y, r });
   }
   for (const q of placed) {
-    pores.append(el('path', { d: smoothClosed(blobPoints(rng, q.x, q.y, q.r, 7, 0.28)), 'stroke-width': 1.1 }));
-    pores.append(el('path', { d: `M${n2(q.x - q.r * 0.5)} ${n2(q.y + q.r * 0.2)}Q${n2(q.x)} ${n2(q.y + q.r * 0.6)} ${n2(q.x + q.r * 0.5)} ${n2(q.y + q.r * 0.1)}`, 'stroke-width': 0.7 }));
+    pores.append(el('path', { d: smoothClosed(blobPoints(rng, q.x, q.y, q.r, 7, 0.28)), 'stroke-width': DISC_DETAIL_W, ...FLAT }));
+    pores.append(el('path', { d: `M${n2(q.x - q.r * 0.5)} ${n2(q.y + q.r * 0.2)}Q${n2(q.x)} ${n2(q.y + q.r * 0.6)} ${n2(q.x + q.r * 0.5)} ${n2(q.y + q.r * 0.1)}`, 'stroke-width': 1.25, ...FLAT }));
   }
   named.pores = pores;
   disc.append(pores);

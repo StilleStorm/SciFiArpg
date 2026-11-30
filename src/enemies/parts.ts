@@ -4,10 +4,10 @@
  */
 import { BOSS_BODIES } from './partsBosses';
 import { FACE_FIGURES } from './anomalia/faces/figures';
-import { DEVICE_BODIES, DEVICE_DECOS, DEVICE_HEADS, DEVICE_LEGS } from './partsDevices';
+import { DEVICE_ARMS, DEVICE_BODIES, DEVICE_DECOS, DEVICE_HEADS, DEVICE_LEGS } from './partsDevices';
 import { GENERATED_BODIES, GENERATED_DECOS } from './partsGenerated';
 import { NOTICE_BODIES, NOTICE_DECOS } from './partsNotices';
-import type { BodyPart, DecoPart, HeadPart, LegPart } from './partsBase';
+import type { ArmPart, BodyPart, DecoPart, HeadPart, LegPart } from './partsBase';
 import type { FamilyId } from './ids';
 
 export * from './partsBase';
@@ -16,6 +16,7 @@ export const BODIES: readonly BodyPart[] = [...DEVICE_BODIES, ...NOTICE_BODIES, 
 export const LEGS: readonly LegPart[] = DEVICE_LEGS;
 export const HEADS: readonly HeadPart[] = DEVICE_HEADS;
 export const DECOS: readonly DecoPart[] = [...DEVICE_DECOS, ...NOTICE_DECOS, ...GENERATED_DECOS];
+export const ARMS: readonly ArmPart[] = DEVICE_ARMS;
 
 /** Bodies a family draws from when assembling at random (bosses excluded). */
 export function bodiesOf(family: FamilyId): BodyPart[] {
@@ -37,4 +38,7 @@ export function headById(id: string): HeadPart | undefined {
 }
 export function decoById(id: string): DecoPart | undefined {
   return DECOS.find((d) => d.id === id);
+}
+export function armById(id: string): ArmPart | undefined {
+  return ARMS.find((a) => a.id === id);
 }

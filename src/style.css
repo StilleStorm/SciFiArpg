@@ -597,12 +597,18 @@ pattern line {
   font-size: 17px;
 }
 
-/* a prop under a pad or a margin note fades back (render/propYield.ts) */
+/* a prop under a pad or a margin note is pencilled (render/propYield.ts) */
 [data-obstacle='prop'] {
   transition: opacity 0.25s;
 }
-[data-obstacle='prop'].yield {
-  opacity: 0.3;
+/* under a pad the prop is "pencilled" (L1 R7): thin dashed outline, no hatching, still ink on paper, not a ghost */
+[data-obstacle='prop'].yield :is(path, circle, ellipse, rect, polyline, polygon) {
+  stroke-width: 1px;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+[data-obstacle='prop'].yield [fill^='url(#hatch'] {
+  fill: none;
 }
 
 /* a figure standing over the header: the print fades back (render/headerYield.ts) */

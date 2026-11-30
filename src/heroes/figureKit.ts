@@ -12,8 +12,10 @@ import type { HeroPose } from './poseKit';
 
 export interface FigureDef {
   scale: number;
-  /** Strokes. */
+  /** Strokes: the contour, drawn at the hero contour weight (render/heroFigures.ts HERO_CONTOUR_PX). */
   body: readonly string[];
+  /** Inner detail (face, rivets, buttons, typed lines, ticks), drawn at the lighter detail weight (HERO_DETAIL_PX). */
+  detail?: readonly string[];
   /** Hatched fills (no stroke). */
   hatch: readonly string[];
   /** Hatched circles [cx, cy, r]. */
@@ -22,6 +24,10 @@ export interface FigureDef {
   circles: readonly (readonly [number, number, number])[];
   /** Two leg frames, each [left, right]. */
   legs: readonly [readonly [string, string], readonly [string, string]];
+  /** The leg shapes are closed and hatched (trousers). */
+  legHatch?: boolean;
+  /** Detail strokes that walk with the legs (ribbed knees, laces), same two frames, drawn at the detail weight. */
+  legDetail?: readonly [readonly [string, string], readonly [string, string]];
   /** Dotted extras that stay dotted even on a solid figure. */
   echo?: readonly (readonly [number, number, number])[];
   /** Sub-groups that move in an attack (data-part); what they hold is left out of the lists above. */
@@ -31,6 +37,8 @@ export interface FigureDef {
 export type PartName = 'arm' | 'ticket' | 'drum' | 'door' | 'instrument' | 'head' | 'cable' | 'disc' | 'pores' | 'pebble';
 export interface PartDef {
   body?: readonly string[];
+  /** Inner detail of the part, at the detail weight. */
+  detail?: readonly string[];
   /** Strokes that go into a nested group `data-tail` (the loose end of the Konsultant's cable, hidden while it lashes). */
   tail?: readonly string[];
   hatch?: readonly string[];
@@ -56,6 +64,8 @@ export interface Parts {
   /** Parts are away from their rest pose; the next frame without an attack puts them back. */
   posed: boolean;
   legs: SVGPathElement[];
+  /** The detail strokes of the legs (FigureDef.legDetail), swapped with them. */
+  legDetail: SVGPathElement[];
   foam: SVGGElement | null;
   caption: SVGTextElement | null;
   /** The stain; it is counter-mirrored when the figure faces left, so it does not jump sideways on a turn. */
@@ -70,6 +80,41 @@ export interface Parts {
 /** A circle as a path for a pad glyph (heroes/<id>/pads.ts), numbers left as written. */
 export const glyphCircle = (cx: number, cy: number, r: number): string => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 export const circlePath = (cx: number, cy: number, r: number): string => `M${n2(cx - r)} ${n2(cy)}a${n2(r)} ${n2(r)} 0 1 0 ${n2(2 * r)} 0a${n2(r)} ${n2(r)} 0 1 0 ${n2(-2 * r)} 0`;
+
+type Pt = readonly [number, number];
+
+/**
+ * A two-segment limb as one closed outline (hip or shoulder, knee or elbow, ankle or wrist; `half` its half width), with a
+ * joint ring of radius 1 at the knee and, when `foot` is given, a closed shoe: `foot[0]` long toward +x (or -x when negative),
+ * `foot[1]` high. Figure units; for a hero's `figure.ts` (legs, sleeves).
+ */
+export function limbPath(a: Pt, k: Pt, b: Pt, half: number, foot?: readonly [number, number], joint = true): string {
+  const nrm = (p: Pt, q: Pt): Pt => {
+    const dx = q[0] - p[0];
+    const dy = q[1] - p[1];
+    const l = Math.hypot(dx, dy) || 1;
+    return [-dy / l, dx / l];
+  };
+  const n1 = nrm(a, k);
+  const n2v = nrm(k, b);
+  const nk0 = n1[0] + n2v[0];
+  const nk1 = n1[1] + n2v[1];
+  const lk = Math.hypot(nk0, nk1) || 1;
+  const nk: Pt = [nk0 / lk, nk1 / lk];
+  const off = (p: Pt, nv: Pt, s: number): string => `${n2(p[0] + nv[0] * half * s)} ${n2(p[1] + nv[1] * half * s)}`;
+  let d = `M${off(a, n1, 1)}L${off(k, nk, 1)}L${off(b, n2v, 1)}L${off(b, n2v, -1)}L${off(k, nk, -1)}L${off(a, n1, -1)}`;
+  if (joint) d += circlePath(k[0], k[1], 1);
+  if (foot) {
+    const [len, h] = foot;
+    const dir = Math.sign(len) || 1;
+    const back = b[0] - dir * (half + 0.8);
+    const toe = b[0] + len;
+    const top = b[1] - 0.4;
+    const sole = b[1] + h;
+    d += `M${n2(back)} ${n2(top)}H${n2(b[0] + dir * half)}Q${n2(toe)} ${n2(top + h * 0.15)} ${n2(toe)} ${n2(sole)}H${n2(back)}Z`;
+  }
+  return d;
+}
 
 export interface Walker {
   /** Where the figure stands (the Konsultant's lash starts at his hand, which moves with him). */

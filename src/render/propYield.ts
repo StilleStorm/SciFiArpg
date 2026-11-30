@@ -1,7 +1,7 @@
 /**
  * Props stand on the page under the screen furniture (the margin-note buttons, the pads, the corner HUD), which is
  * screen-fixed while the camera moves, so some prop is always under some button. A prop whose footprint a block covers
- * fades back to a faint print and returns when the camera has moved on (S28c). Footprints are stamped on each prop's group
+ * is "pencilled" (class `yield`, style.css: thin dashed outline, no hatching, L1 R7) and inked again when the camera has moved on (S28c). Footprints are stamped on each prop's group
  * at draw time (`data-fx0..fy1`, page units), so a frame is a few rectangle tests and no layout read.
  */
 import { overlaps, type Box } from './keepOut';

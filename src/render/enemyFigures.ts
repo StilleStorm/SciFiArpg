@@ -13,7 +13,7 @@ import { CONFIRM_R, GRID_CELL, SURVEY_CELLS, SURVEY_NEED_S, surveyCellCenter, GR
 import { bossBodyOf } from '../enemies/bossBody';
 import { ANKIETA_STAR_YS, ankietaStar, ankietaStarsLost } from '../enemies/partsBosses';
 import { ELITE_SCALE, eliteWord } from '../enemies/families';
-import { box, circ, hatchRect, type Art, type PartText } from '../enemies/partsBase';
+import { box, circ, hatchRect, partHash, pl, poly, type Art, type PartText } from '../enemies/partsBase';
 import { rtOf } from '../enemies/runtime';
 import { t } from '../i18n';
 import { ENEMY_MELEE_MS, LEAN_DEG, LUNGE, attackAt, enemyOffset } from './attackFx';
@@ -30,6 +30,43 @@ import { FAMILY_HUE, washGroup } from './wash';
 const LEG_PERIOD_MS = 150;
 const SPIN_S = 0.55;
 const INK_FILL = 'fill: var(--ink); stroke: none';
+
+/**
+ * Line weights on the page, in world units after the figure's scale (DESIGN 3.2: 1.25-2.5). A boss's contour is the
+ * heaviest line on the page, an elite's next, a common enemy's above the props'; detail is the thin pen everywhere.
+ */
+const PEN = {
+  common: { line: 1.85, thin: 1.25 },
+  elite: { line: 2.1, thin: 1.3 },
+  boss: { line: 2.4, thin: 1.35 },
+} as const;
+type Pen = { line: number; thin: number };
+/** An elite is drawn this much larger again than ELITE_SCALE says (drawing only: its radius is set in enemies/make.ts). */
+const ELITE_PROMOTE = 1.17;
+
+/**
+ * The #hatch pattern lives in user space, so a figure drawn at twice the size would get hatching twice as coarse and
+ * twice as heavy. A big figure gets its own copy of the pattern shrunk by its scale (one per tenth of scale, made once).
+ */
+function hatchUrl(sc: number): string {
+  if (sc <= 1.45) return 'url(#hatch)';
+  const k = Math.round(sc * 10);
+  const id = `hatch-k${k}`;
+  if (!document.getElementById(id)) {
+    const base = document.getElementById('hatch');
+    if (!base) return 'url(#hatch)';
+    const copy = base.cloneNode(true) as SVGPatternElement;
+    const f = 12 / k; // the common figure's scale (1.2) over this one's
+    copy.id = id;
+    copy.setAttribute('width', n2(4 * f));
+    copy.setAttribute('height', n2(4 * f));
+    const line = copy.querySelector('line');
+    line?.setAttribute('y2', n2(4 * f));
+    line?.setAttribute('stroke-width', n2(f));
+    base.after(copy);
+  }
+  return `url(#${id})`;
+}
 
 interface FigState {
   asm: Assembly;
@@ -79,6 +116,13 @@ interface FigState {
   /** Konsultant's Numerek: the small handwritten numeral by the figure (0: none) and its node. */
   queueNo: number;
   queueText: SVGTextElement | null;
+  /** Strokes the existence dashes break (legs, detail, heads, decorations, arms); the body contour is not among them. */
+  dashPaths: SVGPathElement[];
+  /** The body contour, and its offset thin copy drawn while the figure only partly exists (made on first need). */
+  contour: SVGPathElement | null;
+  ghost: SVGPathElement | null;
+  /** Boss name plate and elite caption rules are sized to the typed width once the text is on the page. */
+  plateTodo: boolean;
 }
 
 const states = new WeakMap<SVGGElement, FigState>();
@@ -92,11 +136,26 @@ function assemblyOf(e: Enemy): Assembly {
 
 // ---------- parts to DOM ----------
 
-function addArt(parent: SVGGElement, art: Art): void {
-  if (art.hatch) parent.append(el('path', { d: art.hatch, fill: 'url(#hatch)', stroke: 'none' }));
-  if (art.line) parent.append(el('path', { d: art.line }));
-  if (art.thin) parent.append(el('path', { d: art.thin, 'stroke-width': 0.9 }));
+/**
+ * One part's drawing. Stroke widths are in the part's own units (`pen` / scale). Strokes that the existence dashes may
+ * break go into `dash`; the body's contour (`solid`) never does, so a partly existing figure still has a whole silhouette.
+ */
+function addArt(parent: SVGGElement, art: Art, pen: Pen, sc: number, dash: SVGPathElement[], solid: boolean): SVGPathElement | null {
+  if (art.paper) parent.append(el('path', { d: art.paper, style: 'fill: var(--paper); stroke: none' }));
+  if (art.hatch) parent.append(el('path', { d: art.hatch, fill: hatchUrl(sc), stroke: 'none' }));
+  let contour: SVGPathElement | null = null;
+  if (art.line) {
+    contour = el('path', { d: art.line, 'stroke-width': n2(pen.line / sc) });
+    parent.append(contour);
+    if (!solid) dash.push(contour);
+  }
+  if (art.thin) {
+    const thin = el('path', { d: art.thin, 'stroke-width': n2(pen.thin / sc) });
+    parent.append(thin);
+    dash.push(thin);
+  }
   if (art.ink) parent.append(el('path', { d: art.ink, style: INK_FILL }));
+  return contour;
 }
 
 const FONT: Record<PartText['font'], string> = {
@@ -292,8 +351,10 @@ function restack(g: SVGGElement, speaking: boolean): void {
 function addWash(under: SVGGElement, e: Enemy, hw: number, H: number, feet: number): void {
   const rng = createRng(e.seed).fork('wash');
   const hue = FAMILY_HUE[e.family];
-  const r = 0.8 * ((hw + H / 2) / 2) * (e.boss ? 1.3 : 1);
-  const bonus = e.boss ? 0.1 : 0;
+  // E10: a boss is drawn large now, and its stain lives in its own group, so it would tint a hero standing at it: no
+  // extra strength, and the radius held near the figure's own size
+  const r = 0.8 * ((hw + H / 2) / 2) * (e.boss ? 0.8 : 1);
+  const bonus = 0;
   const cy = feet - H * 0.5;
   const list = [washGroup(rng, hue, r, { cy, bonus })];
   if (e.elite !== undefined || e.boss === true) list.push(washGroup(rng, hue, r * 0.5, { cy, bonus, offset: [r * 0.3, r * 0.5] }));
@@ -308,21 +369,27 @@ function addWash(under: SVGGElement, e: Enemy, hw: number, H: number, feet: numb
  */
 function eliteCaption(e: Enemy, asm: Assembly, feet: number): SVGTextElement[] {
   // A paper halo under the letters, so a neighbour's figure or bubble in a crowded pack does not eat the word.
-  const style = `${FONT.serif}; fill: var(--ink); stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke`;
+  const style = `${FONT.serif}; fill: var(--ink); stroke: var(--paper); stroke-width: 4; stroke-linejoin: round; paint-order: stroke`;
   const name = rtOf(e).named?.name;
   // the step a two-step claim stands at (dwuetapowy, STORY 8.11) is typed after the first line of the caption, so it reads even
   // while the claim bubble is hushed (a stamp on the page) or another enemy speaks instead
   const step = el('tspan', { 'data-part': 'step' }, [stepMark(e)]);
   if (!name || !e.elite) {
-    const text = el('text', { x: 0, y: n2(feet + 19), 'text-anchor': 'middle', 'font-size': readableUnits(12, 12), style }, [e.elite ? eliteWord(e.elite.affix, asm.body) : '']);
+    const text = el('text', { x: 0, y: n2(feet + 21), 'text-anchor': 'middle', 'font-size': readableUnits(12, 12), 'data-part': 'caption', style }, [e.elite ? eliteWord(e.elite.affix, asm.body) : '']);
     text.append(step);
     return [text];
   }
+  // a named elite: the name typed as a title on one line (Michroma, capitals, no comma), the rest of the record in the italic hand under it
   const cut = name.indexOf(', ');
-  const lines = cut > 0 ? [name.slice(0, cut + 1), name.slice(cut + 2)] : [name];
-  const size = [readableUnits(12, 12), readableUnits(11)];
+  const lines = cut > 0 ? [name.slice(0, cut), name.slice(cut + 2)] : [name];
+  const size = [readableUnits(11, 11), readableUnits(11)];
+  const titleStyle = `${FONT.title}; fill: var(--ink); stroke: var(--paper); stroke-width: 4; stroke-linejoin: round; paint-order: stroke`;
   const texts = lines.map((line, i) =>
-    el('text', { x: 0, y: n2(feet + 19 + i * ((size[1] ?? 11) + 1)), 'text-anchor': 'middle', 'font-size': size[i] ?? 11, 'data-part': 'named', style: i === 0 ? style : `${style}; font-style: italic` }, [line]),
+    el(
+      'text',
+      { x: 0, y: n2(feet + 21 + i * ((size[1] ?? 11) + 4)), 'text-anchor': 'middle', 'font-size': size[i] ?? 11, 'data-part': 'named', ...(i === 0 ? { 'letter-spacing': 0.6 } : {}), style: i === 0 ? titleStyle : `${style}; font-style: italic` },
+      [i === 0 ? line.toLocaleUpperCase('pl') : line],
+    ),
   );
   texts[0]?.append(step);
   return texts;
@@ -400,6 +467,111 @@ function dlonArm(hw: number, y: number): SVGGElement {
   return g;
 }
 
+/**
+ * E7: what promotes an elite besides its size and pen. A pennant on a mast at the top of the body, or a seal hanging on a string
+ * off its back; ink and hatching, chosen by a hash of the seed (no roll). Drawn in the figure's frame, so it moves and dashes with it.
+ */
+function eliteInsignia(e: Enemy, layout: Layout, pen: Pen, sc: number, dash: SVGPathElement[]): SVGGElement {
+  const g = el('g', { 'data-part': 'insignia' });
+  let art: Art;
+  if (partHash(e.seed, 0xe117) % 2 === 0) {
+    const a = layout.anchorAt('topL');
+    const x = a.x - 2;
+    const y = a.y;
+    art = {
+      line: pl(x + 1, y, x - 1.5, y - 21) + circ(x - 1.7, y - 22.4, 1.3) + poly(x - 1.3, y - 20, x + 11, y - 16.6, x - 0.8, y - 13),
+      thin: pl(x + 3.4, y - 18.6, x + 3.6, y - 14.6) + pl(x - 3.2, y - 6, x + 1.8, y - 6.4),
+      hatch: poly(x - 1.1, y - 19.6, x + 3.4, y - 18.4, x + 3.6, y - 14.6, x - 0.9, y - 13.6),
+    };
+  } else {
+    const b = layout.anchorAt('back');
+    const cx = b.x - 4;
+    const cy = b.y + 15;
+    let edge = '';
+    for (let i = 0; i < 12; i++) {
+      const r = i % 2 === 0 ? 4.6 : 3.9;
+      const ang = (i / 12) * Math.PI * 2;
+      edge += `${i === 0 ? 'M' : 'L'}${n2(cx + Math.cos(ang) * r)} ${n2(cy + Math.sin(ang) * r)}`;
+    }
+    art = {
+      line: `M${n2(b.x)} ${n2(b.y)}Q${n2(b.x - 6)} ${n2(b.y + 5)} ${n2(cx)} ${n2(cy - 4.6)}` + edge + 'Z',
+      thin: circ(cx, cy, 2.6) + pl(cx - 1.2, cy + 4.4, cx - 2.6, cy + 8.6) + pl(cx + 1.2, cy + 4.4, cx + 2.4, cy + 8.4),
+      hatch: circ(cx, cy, 2.6),
+    };
+  }
+  addArt(g, art, pen, sc, dash, false);
+  return g;
+}
+
+/** E1: the ground a boss stands on: two wobbly strokes 1.4 times the body's width, short hatch ticks under them. Seeded from the boss. */
+function groundLine(e: Enemy, bodyHalf: number, feet: number): SVGGElement {
+  const rng = createRng(e.seed).fork('ground');
+  const half = Math.max(30, bodyHalf * 1.4);
+  const j = (): number => rng.range(-0.8, 0.8);
+  const y = feet + 1;
+  const line =
+    `M${n2(-half)} ${n2(y + j())}Q${n2(-half * 0.35)} ${n2(y + 2.2 + j())} ${n2(half * 0.15)} ${n2(y + 0.6 + j())}T${n2(half)} ${n2(y + 1.2 + j())}` +
+    `M${n2(-half * 0.78)} ${n2(y + 3.6 + j())}Q${n2(half * 0.05)} ${n2(y + 5 + j())} ${n2(half * 0.86)} ${n2(y + 3.4 + j())}`;
+  let ticks = '';
+  const n = rng.int(8, 10);
+  for (let i = 0; i < n; i++) {
+    const x = -half * 0.84 + (i * 1.68 * half) / (n - 1) + j();
+    ticks += `M${n2(x)} ${n2(y + 5.6)}l${n2(-3.6 + j() * 0.5)} ${n2(5 + j())}`;
+  }
+  const g = el('g', { 'data-part': 'ground' });
+  g.append(el('path', { d: line, 'stroke-width': 1.5 }), el('path', { d: ticks, 'stroke-width': 1.25 }));
+  return g;
+}
+
+/** The elite's ruled double line under its feet, `half` wide each way. */
+function eliteRule(half: number, feet = 0): string {
+  return `M${n2(-half)} ${n2(feet + 4)}L${n2(half)} ${n2(feet + 3.6)}M${n2(-half + 2)} ${n2(feet + 7)}L${n2(half - 1)} ${n2(feet + 6.7)}`;
+}
+
+/** The longest typed width among `texts`, or 0 while the page has not laid them out yet. */
+function typedWidth(texts: Iterable<SVGTextElement>): number {
+  let w = 0;
+  for (const tx of texts) {
+    try {
+      w = Math.max(w, tx.getComputedTextLength());
+    } catch {
+      return 0;
+    }
+  }
+  return w;
+}
+
+/**
+ * Once the name or caption is on the page, size its rules to the word: a boss's plate (a rule above and below, 6 units wider
+ * than the name, clean paper between them so no floor drawing runs through the letters), an elite's double line under the feet.
+ */
+function sizePlates(g: SVGGElement, st: FigState): void {
+  if (!g.isConnected) return;
+  const plate = st.over.querySelector<SVGGElement>(':scope > [data-part="boss-plate"]');
+  if (plate) {
+    const names = Array.from(plate.querySelectorAll<SVGTextElement>('[data-part="boss-name"]'));
+    const w = typedWidth(names);
+    if (w <= 0) return;
+    const size = Number(names[0]?.getAttribute('font-size') ?? '14');
+    const y0 = Number(names[0]?.getAttribute('y') ?? '0') - size - 4;
+    const y1 = Number(names[names.length - 1]?.getAttribute('y') ?? '0') + 5;
+    const half = w / 2 + 6;
+    plate.prepend(
+      el('path', { d: `M${n2(-half)} ${n2(y0)}H${n2(half)}V${n2(y1)}H${n2(-half)}Z`, style: 'fill: var(--paper); stroke: none' }),
+      el('path', { 'data-part': 'plate-rule', d: `M${n2(-half - 1)} ${n2(y0)}L${n2(half + 1)} ${n2(y0 - 0.3)}M${n2(-half - 1)} ${n2(y1 + 0.2)}L${n2(half + 1)} ${n2(y1)}`, 'stroke-width': 1.3 }),
+    );
+    st.plateTodo = false;
+    return;
+  }
+  const rule = st.over.querySelector<SVGPathElement>(':scope > [data-part="elite-rule"]');
+  if (rule) {
+    const w = typedWidth(st.over.querySelectorAll<SVGTextElement>(':scope > [data-part="caption"], :scope > [data-part="named"]'));
+    if (w <= 0) return;
+    rule.setAttribute('d', eliteRule(Math.max(st.hw * 0.8, Math.min(w / 2 + 4, st.hw * 1.5)), st.feet));
+  }
+  st.plateTodo = false;
+}
+
 /** Height of the Planeta's name above its feet, in the figure's own units (faces/figures.ts: the shaded rim is 10..22 up). */
 const PLANET_NAME_UP = 27;
 
@@ -407,26 +579,32 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   g.replaceChildren();
   const asm = assemblyOf(e);
   const layout = layoutAssembly(asm);
-  const sc = asm.scale * ENEMY_SCALE * (e.elite ? ELITE_SCALE : 1);
+  const sc = asm.scale * ENEMY_SCALE * (e.elite ? ELITE_SCALE * ELITE_PROMOTE : 1);
   const H = asm.height * sc;
   const feet = Math.round(H * 0.48);
   const top = feet - H;
   const hw = Math.max((asm.width / 2) * sc, 14);
+  const pen: Pen = e.boss ? PEN.boss : e.elite ? PEN.elite : PEN.common;
+  const dashPaths: SVGPathElement[] = [];
 
   const under = el('g', { 'data-part': 'under' });
   // data-part "fig" is the body: the attack tell and strike move it, the stain and the bubble stay
-  const fig = el('g', { 'data-part': 'fig', transform: `translate(0 ${feet}) scale(${n2(sc)})` });
+  const fig = el('g', { 'data-part': 'fig', transform: `translate(0 ${feet}) scale(${n2(sc)})`, 'stroke-width': n2(pen.line / sc) });
   const over = el('g', { 'data-part': 'over' });
   const legsG = el('g', { transform: layout.legTf });
   const legPaths: SVGPathElement[] = layout.legs(0).map((d, i) => el('path', { 'data-leg': i, d }));
   legsG.append(...legPaths);
+  dashPaths.push(...legPaths);
   fig.append(legsG);
+  let contour: SVGPathElement | null = null;
   for (const L of layout.layers) {
     const lg = el('g', { transform: L.tf });
-    addArt(lg, L.art);
+    const c = addArt(lg, L.art, pen, sc, dashPaths, L.role === 'body');
+    if (L.role === 'body') contour = c;
     for (const tx of L.texts) addText(lg, tx);
     fig.append(lg);
   }
+  if (e.elite && !e.boss) fig.append(eliteInsignia(e, layout, pen, sc, dashPaths));
 
   const boss = e.boss ? bossBodyOf(e, e.family) : null;
   let lostStars: SVGGElement | null = null;
@@ -442,6 +620,7 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   }
   // the Planeta's measuring arcs are its tell: no stain under them, the outline and the arcs stay sharp on clean paper
   if (!facePartsOf(e)) addWash(under, e, hw, H, feet);
+  if (boss && !facePartsOf(e)) under.append(groundLine(e, layout.bodyHw * sc, feet));
   if (boss === 'weryfikacja') buildGrid(under, e);
   if (boss === 'hipoteza' && !wearsOwnBody(e)) buildRing(under, e);
 
@@ -449,37 +628,43 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   const bubble = buildBubble(e, bubbleTop);
   const markers = el('g', { 'data-part': 'markers' });
   over.append(bubble, markers);
+  let plateTodo = false;
   if (boss) {
+    // E1: the boss's name typed large on a ruled plate under its feet (the rules are sized to the word once it is on the page);
     // the Planeta is a map: its name is written on it, above the shaded rim, like a map's title (under its feet it fell among the pads)
-    const nameAt = boss === 'weryfikacja' ? GRID_CELL * 1.5 + 14 : facePartsOf(e) ? feet - PLANET_NAME_UP * sc : feet + 16;
+    const size = readableUnits(14, 14);
+    const nameAt = boss === 'weryfikacja' ? GRID_CELL * 1.5 + 14 + size : facePartsOf(e) ? feet - PLANET_NAME_UP * sc : feet + 14 + size;
     // an Anomalia body's long name ("Asystent w wersji 0.9") stands in two short lines, so the reply cards and the pads cover half of it less
     const capWords = t(captionKeyOf(e) ?? `enemies.boss.${boss}.name`).toLocaleUpperCase('pl');
     const capLines = captionKeyOf(e) && !facePartsOf(e) ? wrapClaim(capWords, 14) : [capWords];
+    const plate = el('g', { 'data-part': 'boss-plate' });
     capLines.forEach((line, i) => {
-      over.append(
-        el('text', { 'data-part': 'boss-name', 'data-y': n2(nameAt + i * readableUnits(11)), x: 0, y: n2(nameAt + i * readableUnits(11)), 'text-anchor': 'middle', 'font-size': readableUnits(9), 'letter-spacing': 1.8, style: `${FONT.title}; fill: var(--ink); stroke: var(--paper); stroke-width: 5; stroke-linejoin: round; paint-order: stroke` }, [line]),
+      const y = n2(nameAt + i * (size + 3));
+      plate.append(
+        el('text', { 'data-part': 'boss-name', 'data-y': y, x: 0, y, 'text-anchor': 'middle', 'font-size': size, 'letter-spacing': 2.4, style: `${FONT.title}; fill: var(--ink); stroke: none` }, [line]),
       );
     });
+    over.append(plate);
+    plateTodo = true;
     const variant = bossVariantLine(e);
     if (variant) {
-      // the planet's variant of the boss (STORY 8.0): a line of its own under the name, in the narration hand with a paper halo
-      const nameY = nameAt;
-      const size = readableUnits(11);
+      // the planet's variant of the boss (STORY 8.0): a line of its own under the plate, in the narration hand with a paper halo
+      const nameY = nameAt + (capLines.length - 1) * (size + 3);
+      const vs = readableUnits(11);
       over.append(
-        el('text', { x: 0, y: n2(nameY + size + 4), 'text-anchor': 'middle', 'font-size': size, 'data-part': 'variant', style: `${FONT.serif}; fill: var(--ink); stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke` }, [t(variant)]),
+        el('text', { x: 0, y: n2(nameY + 6 + vs + 2), 'text-anchor': 'middle', 'font-size': vs, 'data-part': 'variant', style: `${FONT.serif}; fill: var(--ink); stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; paint-order: stroke` }, [t(variant)]),
       );
     }
     if (bossVariantArm(e) === 'stapler') over.append(staplerArm(hw, feet - H * 0.42));
     if (bossVariantArm(e) === 'dlon') over.append(dlonArm(hw, feet - H * 0.42));
   } else if (e.elite) {
-    over.append(
-      el('path', { d: `M${n2(-hw)} ${n2(feet + 3)}Q0 ${n2(feet + 6)} ${n2(hw)} ${n2(feet + 2.5)}M${n2(-hw + 5)} ${n2(feet + 6)}Q0 ${n2(feet + 8.5)} ${n2(hw - 4)} ${n2(feet + 5.5)}`, 'stroke-width': 1.1 }),
-      ...eliteCaption(e, asm, feet),
-    );
+    // E7: a ruled double line under the feet, sized to the caption once it is typed (see sizePlates)
+    over.append(el('path', { 'data-part': 'elite-rule', d: eliteRule(hw, feet), 'stroke-width': 1.3 }), ...eliteCaption(e, asm, feet));
+    plateTodo = true;
   } else if (rtOf(e).packOf !== undefined) {
     // A pack minion: a short square bracket under the feet, the mark a clerk draws to group lines of one entry.
-    const w = Math.min(hw * 0.6, 9);
-    over.append(el('path', { 'data-part': 'pack', d: `M${n2(-w)} ${n2(feet + 2)}V${n2(feet + 5.5)}H${n2(w)}V${n2(feet + 2)}`, 'stroke-width': 1 }));
+    const w = Math.min(hw * 0.7, 13);
+    over.append(el('path', { 'data-part': 'pack', d: `M${n2(-w)} ${n2(feet + 2)}V${n2(feet + 6.5)}H${n2(w)}V${n2(feet + 2)}`, 'stroke-width': 1.3 }));
   }
   g.append(under, fig, over);
   const partArcs = facePartsOf(e) ? measuredArcs(g, e, hw) : [];
@@ -523,6 +708,10 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     starsLost: 0,
     queueNo: 0,
     queueText: null,
+    dashPaths,
+    contour,
+    ghost: null,
+    plateTodo,
   };
   if (e.claim?.struck) strikeBubble(bubble, false);
   states.set(g, st);
@@ -668,7 +857,7 @@ function buildSurvey(): SVGGElement {
 }
 
 /** Half the width of a boss name under the feet (ANKIETA in Michroma), units: the span tested against the survey row. */
-const BOSS_NAME_HALF_W = 42;
+const BOSS_NAME_HALF_W = 62;
 
 /**
  * How far down a boss name at `nameY` (relative to the boss) must move so it clears a survey row centred at (`dx`, `dy`):
@@ -690,7 +879,7 @@ function syncSurvey(e: Enemy, st: FigState): void {
   if (!sv?.on) {
     if (row) {
       row.remove();
-      for (const cap of st.over.querySelectorAll<SVGTextElement>(':scope > [data-part="boss-name"]')) if (cap.dataset['y']) cap.setAttribute('y', cap.dataset['y']);
+      st.over.querySelector(':scope > [data-part="boss-plate"]')?.removeAttribute('transform');
     }
     return;
   }
@@ -702,12 +891,19 @@ function syncSurvey(e: Enemy, st: FigState): void {
   // the under group is mirrored with the figure; the row is a thing on the page, so it is placed in world terms and not mirrored
   const f = st.flip < 0 ? -1 : 1;
   row.setAttribute('transform', `translate(${n2(f * (sv.cx - e.x))} ${n2(sv.cy - e.y)}) scale(${f} 1)`);
-  // the name under the feet must not lie over the squares the player reads: it steps below the row while they cross
-  for (const cap of st.over.querySelectorAll<SVGTextElement>(':scope > [data-part="boss-name"]')) {
-    const y0 = Number(cap.dataset['y'] ?? 'NaN');
-    if (!Number.isFinite(y0)) continue;
-    const y = n2(y0 + captionStepAside(y0, sv.cx - e.x, sv.cy - e.y));
-    if (cap.getAttribute('y') !== String(y)) cap.setAttribute('y', String(y));
+  // the name under the feet must not lie over the squares the player reads: the plate steps below the row while they cross
+  const plate = st.over.querySelector<SVGGElement>(':scope > [data-part="boss-plate"]');
+  const cap = plate?.querySelector<SVGTextElement>('[data-part="boss-name"]');
+  const y0 = Number(cap?.dataset['y'] ?? 'NaN');
+  if (plate && Number.isFinite(y0)) {
+    // the plate's top rule stands 18 units over the baseline (the step aside reckons with 9 for bare letters): 8 more
+    const step = captionStepAside(y0, sv.cx - e.x, sv.cy - e.y);
+    const dy = step ? step + 8 : 0;
+    const tf = dy ? `translate(0 ${n2(dy)})` : '';
+    if ((plate.getAttribute('transform') ?? '') !== tf) {
+      if (tf) plate.setAttribute('transform', tf);
+      else plate.removeAttribute('transform');
+    }
   }
   const p = sv.at === 0 || sv.at === SURVEY_CELLS - 1 ? Math.min(1, sv.stand / SURVEY_NEED_S) : 0;
   const sig = `${sv.at}:${Math.round(p * 30)}`;
@@ -820,6 +1016,16 @@ function syncBossProgress(e: Enemy, st: FigState): void {
 
 // ---------- per frame ----------
 
+/** The unreal part of a Wygenerowane: a thin copy of the body's contour, 2.5 units up and to the right, broken in short dashes. */
+function ghostOf(st: FigState): SVGPathElement | null {
+  const c = st.contour;
+  const host = c?.parentElement;
+  if (!c || !host) return null;
+  const ghost = el('path', { d: c.getAttribute('d') ?? '', 'data-part': 'ghost', transform: `translate(${n2(2.2 / st.sc)} ${n2(-2.6 / st.sc)})`, 'stroke-width': n2(1 / st.sc) });
+  host.insertBefore(ghost, c);
+  return ghost;
+}
+
 const legPhase = (timeMs: number, moving: boolean): 0 | 1 => (moving ? ((Math.floor(timeMs / LEG_PERIOD_MS) % 2) as 0 | 1) : 0);
 
 function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
@@ -886,29 +1092,39 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     st.fig.setAttribute('transform', `translate(${n2(ax)} ${n2(st.feet + ay)})${arot ? ` rotate(${n2(arot)})` : ''} scale(${n2(st.sc)})`);
   }
 
-  // existence: opacity and dash pattern follow e
+  // existence (E4, R1): the body's contour stays whole, so a pack reads as bodies; the legs, the detail and the parts are drawn
+  // in broken strokes (not drawn in yet), and an offset thin copy of the contour shows where the figure could also be
   if (e.existence !== undefined) {
     const x = e.existence;
-    const op = ((e.boss ? 0.6 : 0.4) + (e.boss ? 0.4 : 0.6) * x).toFixed(2);
+    const op = ((e.boss ? 0.75 : 0.55) + (e.boss ? 0.25 : 0.45) * x).toFixed(2);
     if (op !== st.opacitySig) {
       st.opacitySig = op;
       st.fig.style.opacity = op;
     }
     const dotted = st.asm.dotted;
-    const on = 11 * (0.35 + 0.65 * x) * (1 - 0.55 * dotted) + 1.4;
-    const off = 1.2 + (1 - x) * 6 + dotted * 2.6;
-    const sig = `${on.toFixed(1)} ${off.toFixed(1)}`;
+    // world units (the dashes are written in the figure's own units, so divided by its scale)
+    const on = Math.max(6, 13 * (0.4 + 0.6 * x) * (1 - 0.35 * dotted));
+    const off = Math.min(4.5, 1.2 + (1 - x) * 3.6 + dotted * 1.2);
+    const sig = `${n2(on / st.sc)} ${n2(off / st.sc)}`;
     if (sig !== st.dashSig) {
       st.dashSig = sig;
-      st.fig.setAttribute('stroke-dasharray', sig);
+      for (const p of st.dashPaths) p.setAttribute('stroke-dasharray', sig);
+      if (!st.ghost && st.contour) st.ghost = ghostOf(st);
+      if (st.ghost) {
+        st.ghost.setAttribute('stroke-dasharray', `${n2(2.5 / st.sc)} ${n2((2 + 4 * (1 - x)) / st.sc)}`);
+        st.ghost.setAttribute('stroke-opacity', n2(0.35 + 0.45 * (1 - x)));
+      }
     }
   } else if (st.opacitySig !== '') {
     // a body that only borrowed an existence (elite niepotwierdzony) is solid again
     st.opacitySig = '';
     st.dashSig = '';
     st.fig.style.opacity = '';
-    st.fig.removeAttribute('stroke-dasharray');
+    for (const p of st.dashPaths) p.removeAttribute('stroke-dasharray');
+    st.ghost?.remove();
+    st.ghost = null;
   }
+  if (st.plateTodo) sizePlates(g, st);
 
   // claim bubble
   const cs = claimSig(e);

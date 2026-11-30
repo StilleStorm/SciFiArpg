@@ -7,7 +7,7 @@ import { createGrid, type Enemy } from '../entities';
 import { applyDamage } from '../systems/combat';
 import { createRun, type RunState } from '../world/run';
 import { updateEnemyAi, tickClaimRotation, tickEscalation, tickExistence } from './ai';
-import { HEIGHT_MAX, HEIGHT_MIN, assemble, assembleBoss, layoutAssembly } from './assemble';
+import { HEIGHT_MIN, assemble, assembleBoss, heightMaxOf, layoutAssembly } from './assemble';
 import { GRID_NEED_S, CONFIRM_NEED_S, onHydrant, spawnBoss } from './bosses';
 import { canMelee, confirmExistence, existenceOf } from './hooks';
 import { DEFECTS, FAMILY_DEFS, FAMILY_IDS, bodyGender, enemyName, eliteWord, tierStats } from './families';
@@ -55,14 +55,14 @@ describe('assemble', () => {
     }
     expect(sig.size).toBeGreaterThan(25);
   });
-  it('keeps every common enemy between 56 and 80 units tall', () => {
+  it('keeps every common enemy between 56 and its family maximum (80; Urzadzenia 96) units tall', () => {
     for (const f of FAMILY_IDS) {
       for (let seed = 1; seed <= 400; seed++) {
         const tier = f === 'powiadomienia' ? 1 + (seed % 4) : 1 + (seed % 3);
         const a = assemble(seed * 7919, f, tier);
         const h = a.height * a.scale;
         expect(h, `${f} ${a.body} ${a.legs} ${a.head} seed ${seed}`).toBeGreaterThanOrEqual(HEIGHT_MIN - 0.5);
-        expect(h, `${f} ${a.body} ${a.legs} ${a.head} seed ${seed}`).toBeLessThanOrEqual(HEIGHT_MAX + 0.5);
+        expect(h, `${f} ${a.body} ${a.legs} ${a.head} seed ${seed}`).toBeLessThanOrEqual(heightMaxOf(f) + 0.5);
       }
     }
   });

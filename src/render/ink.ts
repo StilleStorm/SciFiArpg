@@ -200,14 +200,35 @@ const BLOT_HOLD_MS = 500;
 const BLOT_DRY_MS = 1800;
 /** A blot this big (a crit, an edge, a kiosk's splash) does not stay as a stain: after it has dried it fades off the page (S28). */
 export const BLOT_LARGE = 8;
-const BLOT_GONE_HOLD_MS = 1500;
-const BLOT_GONE_MS = 2200;
+/** A large blot is off the paper about 4 s after the hit (L1 B7): it dries faster, then fades at once. */
+const BLOT_LARGE_DRY_MS = 1200;
+const BLOT_GONE_HOLD_MS = 200;
+const BLOT_GONE_MS = 1300;
 interface BlotSlot {
   node: SVGPathElement;
   cancel: () => void;
 }
 const blotPool: BlotSlot[] = [];
 let blotNext = 0;
+/**
+ * Where a blot goes once it starts to dry: a group in the #page layer, under the figures and the pickups (L1 R15: a dried stain
+ * never sits on a gwiazdka). Null until the first page is drawn; the blot then dries where it landed, on the fx layer.
+ */
+let driedLayer: SVGGElement | null = null;
+
+/**
+ * A new page (or the base) is on the paper: every blot of the old one goes, and the dried blots of this page will soak into
+ * `layer` (render/obstacles.ts `drawPage` calls this; L1 B7: no blot lingers from a fight on a quiet page).
+ */
+export function clearBlots(layer: SVGGElement | null): void {
+  for (const slot of blotPool) {
+    slot.cancel();
+    slot.cancel = () => undefined;
+    slot.node.remove();
+  }
+  blotNext = 0;
+  driedLayer = layer;
+}
 
 /** An ink blob at (x, y), `size` = radius in units. It darkens over 300 ms, then dries to a pale stain that stays. Pooled: max 20. */
 export function blot(x: number, y: number, size: number, crit = false): void {
@@ -222,7 +243,7 @@ export function blot(x: number, y: number, size: number, crit = false): void {
   blotNext = (blotNext + 1) % BLOT_MAX;
   slot.cancel();
   const { node } = slot;
-  fx().append(node); // newest blot on top
+  fx().append(node); // newest blot on top while it is wet
   let d = smoothClosed(blobPoints(pen, 0, 0, size, 9, 0.32));
   if (crit) {
     const dots = pen.int(3, 5);
@@ -239,16 +260,28 @@ export function blot(x: number, y: number, size: number, crit = false): void {
     node.style.fill = `color-mix(in srgb, var(--ink) ${Math.round(pct)}%, var(--paper))`;
   };
   mix(BLOT_WET);
-  // wet: it darkens to full ink in 300 ms; then it dries into the paper to a pale stain that no longer reads as a hit
+  const large = size >= BLOT_LARGE;
+  // wet: it darkens to full ink in 300 ms; then it dries into the paper (under the figures) to a pale stain that no longer reads as a hit
   const s = slot;
   const cancelWet = tween(300, (p) => mix(BLOT_WET + (100 - BLOT_WET) * p), {
     done: () => {
-      s.cancel = tween(BLOT_DRY_MS, (p) => mix(100 - (100 - BLOT_DRIED) * p), {
-        delay: BLOT_HOLD_MS,
-        done: () => {
-          if (size >= BLOT_LARGE) s.cancel = tween(BLOT_GONE_MS, (q) => (node.style.opacity = String(1 - q)), { delay: BLOT_GONE_HOLD_MS });
+      let soaked = false;
+      s.cancel = tween(
+        large ? BLOT_LARGE_DRY_MS : BLOT_DRY_MS,
+        (p) => {
+          if (!soaked) {
+            soaked = true;
+            if (driedLayer?.isConnected) driedLayer.append(node);
+          }
+          mix(100 - (100 - BLOT_DRIED) * p);
         },
-      });
+        {
+          delay: BLOT_HOLD_MS,
+          done: () => {
+            if (large) s.cancel = tween(BLOT_GONE_MS, (q) => (node.style.opacity = String(1 - q)), { delay: BLOT_GONE_HOLD_MS, done: () => node.remove() });
+          },
+        },
+      );
     },
   });
   slot.cancel = cancelWet;

@@ -50,6 +50,8 @@ const proto: BodyPart = {
         pl(-31, -33.4, -25, -34.6) +
         hatchRect(7, -19, 17.5, -6, 2.6),
       hatch: rectPath(-11, -26, 3, -23),
+      // the boss is a solid thing standing on the page: clean paper inside its trunk, so the floor and the minions do not show through
+      paper: rectPath(-18, -30, 18, 0) + rectPath(-23, -40, 23, -30) + rectPath(-10, -52, 10, -40),
       ink: circ(-12.5, -35, 0.8) + circ(-8, -35, 0.8) + circ(39.8, -42.5, 0.9) + circ(5, -55.5, 0.9),
     },
     hips: [-14, 0, 14],
@@ -86,6 +88,8 @@ const captcha: BodyPart = {
         'M-15.4-7.6l-2.6-1.2l0.8 2.9' +
         hatchRect(-24, -5.8, 24, -0.8, 3),
       hatch: rectPath(-24, -53, 24, -45),
+      // the sheet is paper: the captcha grid under the boss does not run through it (L1 E5, R1)
+      paper: rectPath(-25, -54, 25, 0),
     },
     hips: [-12, 12],
   }),
@@ -189,6 +193,7 @@ const ankieta: BodyPart = {
         pl(-1, -76, 3, -79) +
         ANKIETA_STAR_YS.map(ankietaStar).join(''),
       hatch: rectPath(-16, -57, 16, -49) + rectPath(-27.5, -29, -26.5, -6),
+      paper: rectPath(-20, -64, 20, 0),
       ink: circ(-11, -4.5, 0.8) + circ(11, -4.5, 0.8) + circ(11, -67, 0.8),
     },
     hips: [-9, 9],
@@ -254,6 +259,8 @@ const wizualizacja: BodyPart = {
         pl(-12, -12, 12, -12.2) +
         pl(-12, -9, 6, -9.2),
       hatch: rectPath(-14, -14, 14, -6),
+      // the picture is a sheet in a frame: clean paper inside, so the figure is findable on a busy page (L1 E4)
+      paper: rectPath(-30, -90, 30, -24),
       // the double ruled frame is filled bars, so it stays a solid rule when the picture's strokes are dashed (existence below 1)
       ink: bars(-30, -90, 30, -24, 1.8) + bars(-26.5, -86.5, 26.5, -27.5, 1) + circ(-20, -80, 0.9) + circ(5.8, -88, 0.8) + circ(-17, -22, 0.8) + circ(17, -22, 0.8),
     },

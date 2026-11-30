@@ -19,6 +19,8 @@ export interface Art {
   hatch?: string;
   /** Closed shapes filled solid with ink (eyes, rivets, dots). */
   ink?: string;
+  /** Closed shapes filled with clean paper, under the strokes (a boss's sheet hides the floor drawing behind it). */
+  paper?: string;
 }
 
 export type AnchorId = 'topL' | 'topR' | 'back' | 'front' | 'side';
@@ -105,6 +107,16 @@ export interface DecoOut {
   texts?: PartText[];
 }
 export type DecoSlot = 'top' | 'side';
+
+/**
+ * An arm (Urzadzenia): a jointed two-segment limb drawn from its shoulder at (0, 0), reaching toward +x and down,
+ * ending in a tool. The layout mirrors it for the rear shoulder.
+ */
+export interface ArmPart {
+  id: string;
+  draw(pose: number): Art;
+}
+export type ArmSlot = 'fore' | 'rear';
 export interface DecoPart {
   id: string;
   family: FamilyId;
@@ -174,10 +186,22 @@ export function poly(...pts: number[]): string {
 export function mergeArt(...arts: Art[]): Art {
   const out: Art = {};
   for (const a of arts) {
-    for (const k of ['line', 'thin', 'hatch', 'ink'] as const) {
+    for (const k of ['line', 'thin', 'hatch', 'ink', 'paper'] as const) {
       const v = a[k];
       if (v) out[k] = (out[k] ?? '') + v;
     }
   }
   return out;
+}
+
+/**
+ * A small integer hash of a seed and a salt (no rng stream is touched): picks a drawing's variant parts from the entity's
+ * seed without consuming a roll, so no seeded outcome moves when a part is added to the library.
+ */
+export function partHash(seed: number, salt: number): number {
+  let h = Math.imul((seed ^ salt) >>> 0, 0x9e3779b1) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  return h >>> 0;
 }

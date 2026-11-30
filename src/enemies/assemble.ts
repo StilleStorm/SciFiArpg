@@ -6,6 +6,8 @@ import { createRng } from '../core/rng';
 import { clamp } from '../core/vec';
 import { BOSS_OF, DEFECT_IDS, type BossId, type DefectId, type FamilyId } from './ids';
 import {
+  ARMS,
+  armById,
   bodiesOf,
   bodyById,
   decoById,
@@ -14,7 +16,9 @@ import {
   HEADS,
   LEGS,
   legById,
+  partHash,
   type AnchorId,
+  type ArmSlot,
   type Art,
   type BodyPart,
   type PartText,
@@ -24,6 +28,13 @@ import {
 /** Figure height limits for common enemies, in world units (the player is ~64). */
 export const HEIGHT_MIN = 56;
 export const HEIGHT_MAX = 80;
+/**
+ * Urzadzenia stand taller: a small trunk on long jointed legs (Mroz). Only the drawing grows; the collision radius
+ * comes from the body's width, never from the height.
+ */
+export const DEVICE_HEIGHT_MAX = 96;
+/** The tallest a common enemy of the family may be drawn, unscaled. */
+export const heightMaxOf = (family: FamilyId): number => (family === 'urzadzenia' ? DEVICE_HEIGHT_MAX : HEIGHT_MAX);
 /** Every enemy figure is drawn this much larger on screen (and collides with the same factor), for the phone. */
 export const ENEMY_SCALE = 1.2;
 
@@ -37,9 +48,11 @@ export interface Assembly {
   legs: string | null;
   head: string | null;
   decos: { id: string; anchor: AnchorId }[];
+  /** Arms (Urzadzenia): picked by a hash of the seed, never by a roll, so adding them moved no seeded outcome. */
+  arms?: { id: string; slot: ArmSlot; pose: number }[];
   /** Hip to ground, in unscaled units. */
   legLen: number;
-  /** Whole-figure scale (bosses, small variation). */
+  /** Whole-figure drawn scale (bosses, small variation). Drawing only: a boss's radius is set by hand and does not follow it. */
   scale: number;
   /** 0..1 dottedness of the pen. */
   dotted: number;
@@ -118,15 +131,17 @@ export function assemble(seed: number, family: FamilyId, tier = 1): Assembly {
   };
   const legMin = leg ? leg.lenMin : (body.ownLegLen ?? 0);
   const legMax = leg ? leg.lenMax : (body.ownLegLen ?? 0);
+  const hMax = heightMaxOf(family);
   if (!ownLegs) {
-    if (body.h + topRise() + legMin > HEIGHT_MAX) head = null;
-    if (body.h + topRise() + legMin > HEIGHT_MAX) decos = decos.filter((d) => decoById(d.id)?.slot !== 'top');
+    if (body.h + topRise() + legMin > hMax) head = null;
+    if (body.h + topRise() + legMin > hMax) decos = decos.filter((d) => decoById(d.id)?.slot !== 'top');
     if (body.h + topRise() + legMax < HEIGHT_MIN && !head && body.neck) head = headById('screen') ?? HEADS[0] ?? null;
     if (body.h + topRise() + legMax < HEIGHT_MIN) leg = legById('stilts') ?? leg;
   }
   const lo = leg ? leg.lenMin : legMin;
   const hi = leg ? leg.lenMax : legMax;
-  const target = lenR.range(60, 74);
+  // one roll, as before; devices map it onto the taller range
+  const target = family === 'urzadzenia' ? lenR.range(74, 90) : lenR.range(60, 74);
   const legLen = ownLegs ? legMax : clamp(target - body.h - topRise(), lo, hi);
 
   const height = body.h + topRise() + legLen;
@@ -149,8 +164,24 @@ export function assemble(seed: number, family: FamilyId, tier = 1): Assembly {
     width,
   };
   if (body.ranged) a.ranged = body.ranged;
-  if (family === 'urzadzenia') a.defect = root.fork('defect').pick(DEFECT_IDS);
+  if (family === 'urzadzenia') {
+    a.defect = root.fork('defect').pick(DEFECT_IDS);
+    a.arms = armsOf(seed);
+  }
   return a;
+}
+
+/** One or two arms (sometimes none) from a hash of the seed: which tool, which shoulder, which pose. Pure, no rng. */
+export function armsOf(seed: number): { id: string; slot: ArmSlot; pose: number }[] {
+  const h = partHash(seed, 0xa53);
+  const n = [1, 2, 1, 2, 0, 1, 2, 1][h % 8] ?? 1;
+  const out: { id: string; slot: ArmSlot; pose: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const k = partHash(seed, 0xa60 + i);
+    const arm = ARMS[k % ARMS.length];
+    if (arm) out.push({ id: arm.id, slot: i === 0 ? 'fore' : 'rear', pose: (k >>> 8) % 3 });
+  }
+  return out;
 }
 
 /** The three bosses are assembled by hand: every part, one captcha, one hypothesis. */
@@ -174,7 +205,7 @@ export function assembleBoss(boss: BossId, seed = 1): Assembly {
           { id: 'qr', anchor: 'side' },
         ],
         legLen: 24,
-        scale: 1,
+        scale: 1.65,
         dotted: 0,
         serial,
         boss,
@@ -194,7 +225,7 @@ export function assembleBoss(boss: BossId, seed = 1): Assembly {
         head: null,
         decos: [],
         legLen: 24,
-        scale: 1.3,
+        scale: 1.7,
         dotted: 0,
         serial,
         boss,
@@ -212,7 +243,7 @@ export function assembleBoss(boss: BossId, seed = 1): Assembly {
         head: null,
         decos: [],
         legLen: 30,
-        scale: 1.15,
+        scale: 1.7,
         dotted: 0,
         serial,
         boss,
@@ -230,7 +261,7 @@ export function assembleBoss(boss: BossId, seed = 1): Assembly {
         head: null,
         decos: [],
         legLen: 26,
-        scale: 1.1,
+        scale: 1.3,
         dotted: 0.5,
         serial,
         boss,
@@ -248,7 +279,7 @@ export function assembleBoss(boss: BossId, seed = 1): Assembly {
         head: null,
         decos: [{ id: 'signature', anchor: 'side' }],
         legLen: 17,
-        scale: 1.4,
+        scale: 1.9,
         dotted: 0.6,
         serial,
         boss,
@@ -273,6 +304,8 @@ function must<T>(v: T | undefined): T {
 export interface LayoutLayer {
   /** Transform of this layer relative to the figure's ground point. */
   tf: string;
+  /** The body is the silhouette (kept solid by the existence dashes); heads, decorations and arms are detail. */
+  role: 'body' | 'head' | 'deco' | 'arm';
   art: Art;
   texts: PartText[];
 }
@@ -285,6 +318,11 @@ export interface Layout {
   /** Leg paths for the given phase. */
   legs(phase: 0 | 1): string[];
   legCount: number;
+  /** Where an anchor of the body is, in the figure's ground frame (unscaled). */
+  anchorAt(id: AnchorId): { x: number; y: number };
+  /** Body box in the ground frame (unscaled): half width and top. */
+  bodyHw: number;
+  bodyTop: number;
 }
 
 const f1 = (n: number): string => String(Math.round(n * 10) / 10);
@@ -295,15 +333,23 @@ export function layoutAssembly(a: Assembly): Layout {
   const drawn = body.draw(a.variant);
   const hipY = -a.legLen;
   const bodyTf = `translate(0 ${f1(hipY)})`;
-  const layers: LayoutLayer[] = [{ tf: bodyTf, art: drawn.art, texts: drawn.texts ?? [] }];
+  const layers: LayoutLayer[] = [{ tf: bodyTf, role: 'body', art: drawn.art, texts: drawn.texts ?? [] }];
+  for (const arm of a.arms ?? []) {
+    const part = armById(arm.id);
+    if (!part) continue;
+    // the fore arm reaches out of the front edge high up, the rear one hangs off the back a little lower, mirrored
+    const x = arm.slot === 'fore' ? body.w / 2 - 1 : -body.w / 2 + 1;
+    const y = hipY - body.h * (arm.slot === 'fore' ? 0.7 : 0.58);
+    layers.push({ tf: `translate(${f1(x)} ${f1(y)})${arm.slot === 'rear' ? ' scale(-1 1)' : ''}`, role: 'arm', art: part.draw(arm.pose), texts: [] });
+  }
   const head = a.head ? headById(a.head) : undefined;
-  if (head && body.neck) layers.push({ tf: `translate(${f1(body.neck.x)} ${f1(hipY + body.neck.y)})`, art: head.art, texts: [] });
+  if (head && body.neck) layers.push({ tf: `translate(${f1(body.neck.x)} ${f1(hipY + body.neck.y)})`, role: 'head', art: head.art, texts: [] });
   for (const d of a.decos) {
     const part = decoById(d.id);
     if (!part) continue;
     const at = body.anchors[d.anchor];
     const out = part.draw(a.tier);
-    layers.push({ tf: `translate(${f1(at.x)} ${f1(hipY + at.y)})`, art: out.art, texts: out.texts ?? [] });
+    layers.push({ tf: `translate(${f1(at.x)} ${f1(hipY + at.y)})`, role: 'deco', art: out.art, texts: out.texts ?? [] });
   }
   const legPart = a.legs ? legById(a.legs) : undefined;
   const legsFn = (phase: 0 | 1): string[] => {
@@ -311,5 +357,6 @@ export function layoutAssembly(a: Assembly): Layout {
     if (legPart) return legPart.draw(drawn.hips, a.legLen, phase);
     return [];
   };
-  return { layers, legTf: bodyTf, legs: legsFn, legCount: legsFn(0).length };
+  const anchorAt = (id: AnchorId): { x: number; y: number } => ({ x: body.anchors[id].x, y: hipY + body.anchors[id].y });
+  return { layers, legTf: bodyTf, legs: legsFn, legCount: legsFn(0).length, anchorAt, bodyHw: body.w / 2, bodyTop: hipY - body.h };
 }

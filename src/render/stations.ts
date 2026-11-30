@@ -187,27 +187,67 @@ function drawPaczkomat(r: Rng, seed: number): SVGGElement {
 
 // ---------- the props ----------
 
-/** A scorch mark and chalk circle round the landing spot, flat on the paper. */
+/**
+ * The landing spot, flat on the paper (L1 B5): a hatched scorch with blast streaks, the chalk circle in two broken arcs, eight
+ * survey ticks across it and a hand-lettered L for the landing pad in the circle.
+ */
 function drawScorch(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(el('path', { d: wobblyCircle(r, 0, 4, 62, 14, 0.03), 'stroke-width': 1.3, 'stroke-dasharray': '9 6' }));
-  g.append(el('path', { d: wobblyCircle(r, 0, 4, 47, 12, 0.04), 'stroke-width': 0.9 }));
+  const soot = el('path', { d: smoothBlob(r, 0, 4, 30), fill: 'url(#hatch-wide)', stroke: 'none' });
+  let streaks = '';
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + r.range(-0.2, 0.2);
+    const r0 = r.range(24, 32);
+    const r1 = r0 + r.range(8, 16);
+    streaks += `M${n2(Math.cos(a) * r0)} ${n2(4 + Math.sin(a) * r0 * 0.9)}L${n2(Math.cos(a) * r1)} ${n2(4 + Math.sin(a) * r1 * 0.9)}`;
+  }
+  g.append(soot, stroke(streaks, 1.1));
+  const gap = r.range(0, 6.28);
+  g.append(stroke(arcD(r, 0, 4, 62, gap + 0.25, gap + 2.9) + arcD(r, 0, 4, 62, gap + 3.2, gap + 6.0), 1.6));
+  g.append(stroke(arcD(r, 0, 4, 47, 0, 6.28), 1.1));
   let ticks = '';
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2 + 0.3;
-    ticks += `M${n2(Math.cos(a) * 47)} ${n2(4 + Math.sin(a) * 47)}L${n2(Math.cos(a) * 62)} ${n2(4 + Math.sin(a) * 62)}`;
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4 + 0.2;
+    const cx = Math.cos(a);
+    const cy = Math.sin(a);
+    ticks += `M${n2(cx * 56)} ${n2(4 + cy * 56)}L${n2(cx * 70)} ${n2(4 + cy * 70)}`;
+    // a short cross-bar on every other tick, like a surveyor's mark
+    if (i % 2 === 0) ticks += `M${n2(cx * 66 - cy * 4)} ${n2(4 + cy * 66 + cx * 4)}L${n2(cx * 66 + cy * 4)} ${n2(4 + cy * 66 - cx * 4)}`;
   }
-  g.append(stroke(ticks, 1.1));
-  let flecks = '';
-  for (let i = 0; i < 14; i++) {
-    const a = r.range(0, Math.PI * 2);
-    const rad = r.range(66, 92);
-    flecks += dotPath(Math.cos(a) * rad, 4 + Math.sin(a) * rad * 0.8, r.range(0.9, 1.9));
-  }
-  const dots = el('path', { d: flecks });
-  solid(dots);
-  g.append(dots);
+  g.append(stroke(ticks, 1.3));
+  // the painted L, a little crooked, in the lower right of the circle
+  g.append(stroke('M30 18L28.5 38L42 37.2', 2.2), stroke('M27 18.5h6', 1.1));
   return g;
+}
+
+/** A closed blob path round (cx, cy), a little flattened. */
+function smoothBlob(r: Rng, cx: number, cy: number, rad: number): string {
+  const pts: Vec[] = [];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const rr = rad * r.range(0.75, 1.15);
+    pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr * 0.85 });
+  }
+  return polyline(pts, true);
+}
+
+/** An open hand-drawn arc round (cx, cy) from a0 to a1 (radians). */
+function arcD(r: Rng, cx: number, cy: number, rad: number, a0: number, a1: number): string {
+  const steps = Math.max(3, Math.round(Math.abs(a1 - a0) / 0.2));
+  const pts: Vec[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + ((a1 - a0) * i) / steps;
+    const rr = rad * (1 + r.range(-0.02, 0.02));
+    pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr });
+  }
+  return polyline(pts);
+}
+
+/** Short arcs along a line: a row of roof tiles from x0 to x1 at y, each `w` wide. */
+function tiles(x0: number, x1: number, y: number, w: number): string {
+  let d = '';
+  for (let x = x0; x + w <= x1 + 0.5; x += w) d += `M${n2(x)} ${n2(y)}a${n2(w / 2)} ${n2(w / 2.2)} 0 0 0 ${n2(w)} 0`;
+  return d;
 }
 
 /** A landing leg of the capsule: a piece of hull with rivets, splayed struts, a telescoping piston and a foot plate. */
@@ -248,45 +288,102 @@ function drawFlag(r: Rng, seed: number): SVGGElement {
   return g;
 }
 
-/** A hut: a crooked box, a hatched pitched roof, a chimney with smoke, a door and a window. */
+/**
+ * A hut (L1 B5): a crooked plank front, a hatched side wall in shade, a tiled roof (two rows of short arcs) with its shaded side
+ * plane, a chimney with smoke, an arched door on a doorstep, a cross-framed window with a sill, a gutter and a drainpipe.
+ */
 function drawHut(r: Rng, seed: number): SVGGElement {
   const g = at(0, 0);
   g.append(wash(seed, 'brick', 36, 6, 6, 0.24));
-  g.append(sheet([[-30, -12], [31, -14], [30, 27], [-31, 26]], 1.9));
-  g.append(hatched([[-40, -12], [r.range(-4, 4), -48], [41, -14]], 'hatch-wide', 1.8));
+  const ax = r.range(-4, 4);
+  // the side wall and the side of the roof, in shade
+  g.append(hatched([[31, -14], [42, -21], [41, 20], [30, 27]], 'hatch', 1.4));
+  g.append(hatched([[41, -14], [ax, -48], [ax + 10, -54], [51, -21]], 'hatch-wide', 1.4));
+  g.append(sheet([[-30, -12], [31, -14], [30, 27], [-31, 26]], 2));
+  // planks
+  let planks = '';
+  for (const y of [-4, 4, 12, 20]) planks += wobblyLine(r, -30, y, 30, y - 0.6, 4, 0.5);
+  g.append(stroke(planks, 1.1));
+  // the roof: the gable, two rows of tiles, the gutter under the eave
+  g.append(sheet([[-40, -12], [ax, -48], [41, -14]], 2));
+  const span = (y: number): [number, number] => {
+    const k = (y + 13) / (-48 + 13);
+    return [-40 + (ax + 40) * k + 3, 41 + (ax - 41) * k - 3];
+  };
+  const [l1, r1] = span(-19);
+  const [l2, r2] = span(-29);
+  g.append(stroke(tiles(l1, r1, -19, 7) + tiles(l2 + 3.5, r2, -29, 7), 1.1));
+  g.append(stroke('M-38 -9.5L40 -11.5', 1.1));
   const smokeBase = at(19, -42);
-  smokeBase.append(sheet(rect(-5, 0, 5, 14), 1.4), stroke('M0 -4Q-6 -10 0 -16Q6 -22 0 -28', 1));
+  smokeBase.append(sheet(rect(-5, 0, 5, 14), 1.4), stroke('M-6 0h12', 1.1), stroke('M0 -4Q-6 -10 0 -16Q6 -22 0 -28', 1.1));
   g.append(smokeBase);
-  g.append(stroke('M-8 27V8Q0 2 8 8V27', 1.5), el('path', { d: dotPath(5, 18, 1.1) }));
-  g.append(sheet(rect(12, -2, 25, 10), 1.3), stroke('M18.5 -2V10M12 4h13', 0.8));
-  g.append(stroke(`M-31 26h-5M31 26h6`, 1.2));
+  // drainpipe down the corner, bent at the foot
+  g.append(stroke('M27 -11V23Q27 27 31 28M29.5 -11V22.5Q29.5 25.5 32.5 26', 1.1));
+  // door, doorstep, knob; window with a cross frame and a sill
+  g.append(sheet([[-8, 27], [-8, 8], [0, 3], [8, 8], [8, 27]], 1.6), stroke('M-3 27V9.5M3 27V9.5', 0.9));
+  const knob = el('path', { d: dotPath(5, 18, 1.2) });
+  solid(knob);
+  g.append(knob, sheet(rect(-12, 27, 12, 31), 1.3));
+  g.append(sheet(rect(12, -4, 25, 9), 1.4), stroke('M18.5 -4V9M12 2.5h13', 1.1), stroke('M10.5 10.5h16', 1.4));
+  g.append(stroke(`M-31 26h-6M31 27h7`, 1.2));
   return g;
 }
 
-/** A house front of the little town: narrow, tall, four windows, a stepped top. */
+/**
+ * A house front of the little town (L1 B5): narrow, tall, a stepped top with a cornice, a hatched side wall in shade, four
+ * course lines, windows with sills, a door on a doorstep and a drainpipe.
+ */
 function drawHouse(r: Rng, seed: number): SVGGElement {
   const g = at(0, 0);
   g.append(wash(seed, 'violet', 44, 6, 8, 0.2));
-  g.append(sheet([[-26, -58], [-12, -58], [-12, -66], [12, -66], [12, -58], [26, -58], [26, 58], [-26, 58]], 1.9));
+  g.append(hatched([[26, -58], [35, -64], [35, 52], [26, 58]], 'hatch', 1.4));
+  g.append(sheet([[-26, -58], [-12, -58], [-12, -66], [12, -66], [12, -58], [26, -58], [26, 58], [-26, 58]], 2));
+  // the cornice under the step, and the courses of the wall
+  let courses = 'M-28 -55H28M-14 -63H14';
+  for (const y of [-21, 7, 35, 50]) courses += wobblyLine(r, -26, y, 26, y + r.range(-0.6, 0.6), 4, 0.4);
+  g.append(stroke(courses, 1.1));
   for (let row = 0; row < 3; row++) {
-    for (const x of [-15, 5]) {
-      const w = sheet(rect(x, -46 + row * 28, x + 11, -30 + row * 28), 1.2);
-      if ((row + (x > 0 ? 1 : 0)) % 3 === 0) w.setAttribute('fill', 'url(#hatch)');
-      g.append(w);
+    for (const x of [-17, 5]) {
+      const y0 = -48 + row * 28;
+      const w = sheet(rect(x, y0, x + 12, y0 + 17), 1.3);
+      if ((row + (x > 0 ? 1 : 0)) % 3 === 0) {
+        w.style.removeProperty('fill'); // the inline paper fill would win over the pattern
+        w.setAttribute('fill', 'url(#hatch)');
+      }
+      g.append(w, stroke(`M${x + 6} ${y0}V${y0 + 17}M${x - 1.5} ${y0 + 18.5}h15`, 1.1));
     }
   }
-  g.append(stroke('M-9 58V38Q0 31 9 38V58', 1.5));
-  g.append(stroke(scrawl(r, -22, -52, 14), 0.8));
+  g.append(sheet([[-9, 58], [-9, 39], [0, 33], [9, 39], [9, 58]], 1.6));
+  const knob = el('path', { d: dotPath(5, 49, 1.1) });
+  solid(knob);
+  g.append(knob, sheet(rect(-13, 58, 13, 62), 1.3));
+  g.append(stroke('M22 -55V54Q22 58 26 59M24 -55V53', 1.1));
+  g.append(stroke(scrawl(r, -22, -52, 14), 0.9));
   return g;
 }
 
 /** The little town's square: cobbles in two rings and scattered stones. Flat on the paper. */
 function drawSquare(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(el('path', { d: wobblyCircle(r, 0, 0, 132, 18, 0.025), 'stroke-width': 1.2, 'stroke-dasharray': '10 7' }));
-  g.append(el('path', { d: wobblyCircle(r, 0, 0, 112, 16, 0.03), 'stroke-width': 0.9, 'stroke-dasharray': '3 9' }));
+  // a kerb of laid stones between two rings (L1 B5: no dashed debug circle): each stone a short cross-joint between the rings
+  let kerb = '';
+  for (let i = 0; i < 44; i++) {
+    const a = (i / 44) * Math.PI * 2 + r.range(-0.02, 0.02);
+    kerb += `M${n2(Math.cos(a) * 122)} ${n2(Math.sin(a) * 122)}L${n2(Math.cos(a) * 132)} ${n2(Math.sin(a) * 132)}`;
+  }
+  g.append(el('path', { d: wobblyCircle(r, 0, 0, 132, 18, 0.012), 'stroke-width': 1.5 }), el('path', { d: wobblyCircle(r, 0, 0, 122, 18, 0.012) + kerb, 'stroke-width': 1.1 }));
+  // cobbles inside in loose arcs, a few stones' caps per row
+  let cobbles = '';
+  for (const rad of [104, 86, 66]) {
+    for (let a = r.range(0, 0.3); a < Math.PI * 2 - 0.1; a += 10 / rad + r.range(0.05, 0.2)) {
+      if (r.chance(0.45)) continue;
+      const span = 7 / rad;
+      cobbles += `M${n2(Math.cos(a) * rad)} ${n2(Math.sin(a) * rad)}A${rad} ${rad} 0 0 1 ${n2(Math.cos(a + span) * rad)} ${n2(Math.sin(a + span) * rad)}`;
+    }
+  }
+  g.append(el('path', { d: cobbles, 'stroke-width': 1.1 }));
   let stones = '';
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 22; i++) {
     const a = r.range(0, Math.PI * 2);
     const rad = Math.sqrt(r.range(0.04, 1)) * 100;
     stones += dotPath(Math.cos(a) * rad, Math.sin(a) * rad, r.range(0.9, 1.8));

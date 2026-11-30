@@ -1,39 +1,95 @@
 /** The Kartograf's drawing and his auto-attack animation: the range pole kicks back as the ruled line is struck. */
 import { n2 } from '../../render/svg';
 import type { Summon, Zone } from '../../entities/types';
-import { circlePath, setPart, type DriveCtx, type FigureDef, type HeroFigure } from '../figureKit';
+import { circlePath, limbPath, setPart, type DriveCtx, type FigureDef, type HeroFigure } from '../figureKit';
 import { clamp01, KICK, neutralPose, type HeroPose } from '../poseKit';
+
+/** A thin leg in a puttee, below the coat: knee, ankle, and a laced boot (toe forward). */
+const leg = (hx: number, kx: number, ax: number, toe: number): string => limbPath([hx, 7], [kx, 13.5], [ax, 19.4], 1.2, [toe, 2.2]);
+/** The wraps of the puttee on the shin, from knee to ankle. */
+const wraps = (kx: number, ax: number): string => {
+  let d = '';
+  for (let i = 1; i <= 3; i++) {
+    const k = i / 4.2;
+    const x = kx + (ax - kx) * k;
+    const y = 13.5 + 5.9 * k;
+    d += `M${n2(x - 1.3)} ${n2(y + 0.5)}L${n2(x + 1.3)} ${n2(y - 0.5)}`;
+  }
+  return d;
+};
+/** A spiral, the end of a rolled map, about (cx, cy). */
+const spiral = (cx: number, cy: number): string =>
+  `M${n2(cx + 0.4)} ${n2(cy)}a0.4 0.4 0 1 0-0.8 0a0.9 0.9 0 1 0 1.8 0a1.4 1.4 0 1 0-2.8 0a1.9 1.9 0 1 0 3.8 0`;
 
 /** a surveyor of planets that only the navigation app confirms; carries the range pole and the map */
 export const figureDef: FigureDef = {
   scale: 1.25,
   body: [
-    'M-12-25Q0-29 12-25', // brim
-    'M-6-26L-5-33H5L6-26', // crown
-    'M-5.8-28.5H5.8',
-    'M2-21.6h.01',
-    'M-5.5-16L5.5-16L9 5L-9 5Z', // coat
-    'M0-13h.01M0-9h.01M0-5h.01',
-    'M3.5-11l1-1.5', // compass needle
-    'M-17-10L-6-5L-7.5-1.5L-18.5-6.5Z', // rolled map
-    'M-5.5-15L-10-9',
-    'M-12-8.5l1 2.5',
+    'M-13-26.6Q0-30.2 13-26.6Q11-25.4 0-25.6Q-11-25.4-13-26.6Z', // brim
+    'M-6.2-27.2L-5.2-35Q0-36.4 5.2-35L6.2-27.2', // crown
+    circlePath(0, -21.4, 4.6), // head
+    'M4.2-22.6L6.8-19.8L4.4-19.2', // the nose that has been everywhere
+    'M2-22.6h.01', // eye
+    'M-6-15.6Q-7.6-15.2-8-12L-10.8 9H10.8L8-12Q7.6-15.2 6-15.6Z', // the long coat
+    'M-6-15.6L-3.4-12L-1.6-16.6M6-15.6L3.4-12L1.6-16.6', // turned-up collar
+    'M-1.6-4H1.6V-0.6H-1.6Z', // buckle
+    'M-13.4 0.6H-6.6V8.6H-13.4Z', // satchel
+    'M-20.6-10.6L-6.4-6.8M-21.2-7.4L-7-3.6', // the rolled map, under the arm
+    'M-6.4-14.6Q-10-11.4-10.8-7L-8.6-4', // the arm that holds it
   ],
-  hatch: ['M-9 1L9 1L9 5L-9 5Z', 'M2.5-15L5.5-15L9 5L3.5 5Z', 'M-5.8-30H5.8V-28.5H-5.8Z'],
-  circles: [
-    [0, -21, 4.8],
-    [3.5, -11, 2],
+  detail: [
+    'M-5.6-29.4H5.6M-5.4-28H5.4', // hat band
+    'M-4.6-22a1.2 1.6 0 0 0 0 3', // ear
+    'M1-18.6Q3-18 4.8-18.9', // moustache
+    'M-1.1-16.8V-15.4M1.1-16.8V-15.4', // neck
+    'M0-12V9', // front edge of the coat
+    'M1.4-10h.01M1.4-7h.01M1.4 2h.01M1.4 5h.01', // buttons
+    'M-9.4-3.8H-1.6M1.6-3.8H9.4M-9.5-0.8H-1.6M1.6-0.8H9.5', // the belt
+    'M0.4-2.3H1.6', // its tongue
+    'M5.6-15.2L-11.6 0.6M4.4-15.6L-12.6 0.6', // the satchel strap
+    'M-13.4 0.6Q-10 4.6-6.6 0.6M-10.6 3.2h1.2v1.6h-1.2Z', // the flap and its buckle
+    'M3.6 3.4H8.4L8.6 4.8', // pocket
+    spiral(-20.9, -9),
+    'M-7-3.6Q-5.4-4.6-6.4-6.8', // the near end of the roll
+    'M-16.4-8.6l2 .6M-13.4-7.4l1.6.4M-15.2-6.6l.01 0', // marks on the map
+    'M-10.8-6L-8.4-6.6', // cuff
+    'M-10.8 9L-10.2 5.6M10.8 9L10.2 5.6', // hem slits
   ],
+  hatch: [
+    'M-10.5 6.6H10.5L10.8 9H-10.8Z', // coat hem
+    'M3-15.2L6-15.6Q7.6-15.2 8-12L10.8 9H6.4Z', // shaded side
+    'M-5.6-29.4H5.6L5.4-28H-5.4Z', // hat band
+    'M-13.4 5.6H-6.6V8.6H-13.4Z', // the satchel's shadow
+  ],
+  circles: [[-8.4, -3.6, 1.2]], // the fist on the map
   parts: {
-    // arm, range pole, flag and marks: pushed back by the measurement
+    // arm, range pole with its theodolite, flag and marks: pushed back by the measurement
     instrument: {
-      body: ['M5.5-15L11-9L15-8', 'M15-36V20', 'M15-36L24-33L15-30Z', 'M13-24H17M13-14H17M13-4H17M13 6H17M13 16H17'],
-      hatch: ['M15-35.4L22.8-33L15-30.6Z'],
+      body: [
+        'M6.4-14.6Q10-12.4 11.6-9.4L14-8.4', // arm
+        'M15-39V21', // range pole
+        'M15-39L24.6-36L15-33Z', // flag
+        'M11.8-24.4H18.2V-19.6H11.8Z', // the theodolite on its clamp
+        circlePath(19.8, -22, 1.5), // its lens
+        circlePath(15, -8, 1.3), // the hand on the pole
+      ],
+      detail: [
+        'M13.8-30H16.2M13.8-14H16.2M13.8-4H16.2M13.8 6H16.2M13.8 16H16.2', // marks
+        'M12.8-23H17.2M12.8-21H15', // the scale on its side
+        'M14-19.6V-18H16V-19.6M14.4-18L13 -16.4M15.6-18L17-16.4', // tripod knuckle
+        'M14.2 21L15 23.4L15.8 21', // the spike
+        'M12.6-9.6L14.4-10.4', // cuff
+      ],
+      hatch: ['M15-38.4L22.6-36L15-33.6Z', 'M14.2-29.4H15.8V-26.6H14.2ZM14.2-13.4H15.8V-10.6H14.2ZM14.2 0.6H15.8V3.4H14.2ZM14.2 10.6H15.8V13.4H14.2Z'],
     },
   },
   legs: [
-    ['M-3 5L-4 13L-5 20H-1', 'M3 5L4.5 13L7 20H11'],
-    ['M-3 5L-1 13L-2.5 20H1.5', 'M3 5L7 13L8.5 20H12.5'],
+    [leg(-3.2, -3.8, -4.6, 3.6), leg(3.2, 4.4, 6.6, 3.8)],
+    [leg(-3.2, -1.4, -2.6, 3.6), leg(3.2, 6.6, 8.4, 3.6)],
+  ],
+  legDetail: [
+    [wraps(-3.8, -4.6), wraps(4.4, 6.6)],
+    [wraps(-1.4, -2.6), wraps(6.6, 8.4)],
   ],
 };
 

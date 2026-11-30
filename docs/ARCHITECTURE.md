@@ -121,7 +121,8 @@ glyph per skill), `passives` (`HeroPassive`, `rule?`), `paragraphs`, `ultimates`
 `HeroDef.traits` (`trialSpeed`, `seesDefects`, `revealsPage`, `skim`, `friendlyCopy`, `buffKillGwiazdki`), `auto.lash`, `chosenNoteKey`. Casts are
 step lists (`heroes/cast.ts cast(i, steps)`, `CastEnv`; a step returning `false` = no cooldown) over the primitives in `heroes/primitives/` (`dash
 teleport pull push aoe cone line hitscan projectile forkProjectile zone summon removeSummon decoy statusApply buff heal shield cooldownReset
-deferredDamage echo stepDeferred`). Figures: `heroes/figureKit.ts`, `heroes/poseKit.ts`, `render/heroFigures.ts`. Scaffold `npm run new-hero <id>`
+deferredDamage echo stepDeferred`). Figures: `heroes/figureKit.ts` (`FigureDef.detail/legHatch/legDetail`, `PartDef.detail`, `limbPath(a, k, b,
+half, foot?, joint?)`), `heroes/poseKit.ts`, `render/heroFigures.ts` (contour `HERO_CONTOUR_PX` 2.2, detail `HERO_DETAIL_PX` 1.3 on the page at any scale). Scaffold `npm run new-hero <id>`
 (`heroes/_template/*.tpl`; undo with `-- --remove`). Contract test `heroes/contract.test.ts` vs `contract.snapshot.json` replays every skill of every
 hero (`-u` only for an intended change). Numbers in `heroes/numbers.ts`, aim geometry in `heroes/aim.ts GEOMETRY`, per-step effects in
 `heroes/steps2.ts`; `heroes/shield.ts projectileDamageMul` (skim), `bindNumerBonus` (an `enemy:hit` listener). Skills: `SkillIndex 0..10`
@@ -240,7 +241,7 @@ done, log}`, kinds kill/fetch/reach/deliver, max 3, `offersFor`, `takeQuest/drop
 (`registerSideTickets`) and the boss variant (`enemies/bosses.ts registerBossVariant(planet, {..., attackRange?, arm?: 'stapler'})`, `bossVariantOf`,
 `bossVariantLine`, `bossVariantArm`; drawn by `render/enemyFigures.ts`); the planet's record stays in `world/campaign.ts`. Boss bodies: `BossId` (…
 `'ankieta'`), `BOSS_FAMILY` (body -> family), `PlanetDef.boss?` picks a body of its family (`bossBodyFor(family, planet)`, else `BOSS_OF`); the chosen
-body is kept on the enemy by `enemies/bossBody.ts setBossBody/bossBodyOf(e, family)` (never import the boss logic for it). Ankieta (planet 6):
+body is kept on the enemy by `enemies/bossBody.ts setBossBody/bossBodyOf(e, family)` (never import the boss logic for it). Figures: `enemies/assemble.ts` (`heightMaxOf(family)`: 80, Urzadzenia `DEVICE_HEIGHT_MAX` 96; `Assembly.arms` by hash; `layoutAssembly` -> `Layout{layers[].role, anchorAt, bodyHw, bodyTop}`); boss drawn scales are drawing only (radii are literals; `BOSS_WIZUALIZACJA_TOP` 210 keeps its frame below the landscape HUD at the page top). Ankieta (planet 6):
 `EnemyRt.survey: Survey`, `tickSurvey`, `surveyCellCenter/At`, `SURVEY_*` (`sendSurvey` clamps the row's centre to `SURVEY_REACH` 53 across of the
 player: five squares on a 390-wide view). `combat/spor.ts STORY_ANSWERS[planet]`, `storyEntry`, `promptFor(..., planet?)`. `storyKeys.ts
 hasStory(path)`. Locations (`world/planets/locations.ts`): `LOCATIONS` (przedmiescie, magazyn, serwerownia, biuro, miasto, centrum, archiwum),
@@ -266,10 +267,10 @@ the orderings, and `world/campaign.test.ts` keeps planet 1 Normalny neutral.
 
 ## Render, controls, layout (DESIGN 2)
 `views.sync(entities, timeMs, {drawIn?})` creates one `<g data-id>` per entity and patches only `transform` and a few attributes. Layers: `#page`
-(paper, obstacles, header, exit, holes, stations; no filter) -> `#world` (entities; wobble filter) -> `#fx` (blots, strikes, stamps, notes) -> `#ui`.
+(paper, `render/pagePrint.ts drawPrint(page, {blocks?, number?})` printed ticket, obstacles, header, exit, holes, stations, `g.dried-blots`; no filter) -> `#world` (entities; wobble filter) -> `#fx` (blots, strikes, stamps, notes) -> `#ui`.
 `render/bindings.ts bindFx(bus, views, page, view, damageNumbers, blocks)`: hit blots, death strikes, `marginSpot(side, x, y, page)`, stamps at
 `placeStamp(x, y, w, h, view, away?, blocks)` inside `freeViewRect(camera, 'stamp')`. Ink: `drawIn, eraseOut, strike, blot, stamp, marginNote,
-tapMark` (`render/ink.ts`); Paint only via `render/wash.ts washGroup`. `stampsOnPage()` counts fx stamps until they fade. Headers: `obstacles.ts
+tapMark, clearBlots(layer)` (`render/ink.ts`; drying blots move to the page's dried layer, `drawPage` clears them); Paint only via `render/wash.ts washGroup`. `stampsOnPage()` counts fx stamps until they fade. Headers: `obstacles.ts
 drawHeader/headerBox/wrapLines`; `headerFor(s, view?)`, `baseHeaderFor(s, frame?)` take `headerFrame(camera)` = `{view?: portraitSpan, avoid?:
 headerKeepOut}`. Camera (`render/camera.ts`): at least 390 wide, 700 tall in portrait, 520 in landscape; `bounds` follow the page shown;
 `readableUnits(units, minPx=11)` for world text. Claim bubbles (`render/bubbleFocus.ts`, from game.ts render): `pickBubbles` shows at most `BUBBLE_CAP

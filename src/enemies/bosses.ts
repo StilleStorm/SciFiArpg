@@ -62,8 +62,8 @@ export const BOSSES: Record<BossId, BossDef> = {
 
 /** Wizualizacja (STORY 8.15): the pinned existence, the post (radius of Hipoteza's outline), and its timings. */
 export const BOSS_WIZUALIZACJA_E = 0.4;
-/** The least y the Wizualizacja walks to: its frame (88 units tall) then clears the HUD and its stamp has room. */
-export const BOSS_WIZUALIZACJA_TOP = 190;
+/** The least y the Wizualizacja walks to: its drawn frame (about 181 units tall, top ~94 above its position) then clears the landscape HUD and its stamp has room. Movement clamp only; radius, reach and numbers are unchanged. */
+export const BOSS_WIZUALIZACJA_TOP = 210;
 export const POST_R = CONFIRM_R;
 export const POST_FIRST_S = 4;
 export const POST_EVERY_S = 8;

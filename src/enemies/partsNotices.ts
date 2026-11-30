@@ -1,5 +1,5 @@
 /** Powiadomienia: push notifications with legs. One body per escalation tier, each bigger than the last. */
-import { box, circ, ell, pl, poly, rectPath, type BodyPart, type DecoPart } from './partsBase';
+import { box, circ, ell, hatchRect, pl, poly, rectPath, type Art, type BodyPart, type DecoPart } from './partsBase';
 
 const FAM = 'powiadomienia' as const;
 
@@ -27,6 +27,71 @@ const legsFor =
   (v: number, phase: 0 | 1): string[] =>
     runnerLegs(hips, len, phase, v % 2);
 
+/**
+ * Tier 1: a slip of paper, not a screen toast. A sheet with a dog-eared corner (and a torn foot on some), a mouth of teeth across the
+ * lower third, two eyes under a typed brow, a hand bell or a megaphone held out on a jointed arm; clipped, pinned or tagged.
+ * Every part is picked from the seeded variant `v` (no extra roll).
+ */
+function cardArt(v: number): Art {
+  const torn = v % 2 === 1;
+  const held = Math.floor(v / 2) % 2; // 0: hand bell, 1: megaphone
+  const extra = v % 3; // 0: paperclip, 1: pin, 2: a tag on a string
+  // the sheet: overshooting strokes, the top right corner folded down
+  let line =
+    'M-21.1 -26L13.4 -26.3' +
+    'M13 -26.3L20 -19.2' +
+    'M20 -20L20.3 0.4' +
+    'M-20 -27.1L-20.3 0.4' +
+    poly(13, -26, 13.4, -19.4, 20, -19.2);
+  // the foot: straight, or torn off the pad
+  line += torn ? 'M-21 0L-16 -1.6L-12 0.6L-8 -1.2L-3 0.8L1 -1L5 0.6L9 -1.4L13 0.4L17 -1.2L21 0.2' : 'M21.1 0L-20.9 0.3';
+  // the mouth across the lower third, teeth inside it
+  line += ell(-1, -8.2, 11, 4.4);
+  let thin =
+    pl(-9.6, -6.6, -7.6, -10.6, -5.6, -6.2, -3.6, -11.2, -1.6, -6, 0.4, -11.4, 2.4, -6.2, 4.4, -11, 6.4, -6.6, 8.2, -10) +
+    // the typed brow (the notification's title line) and two eyes under it
+    pl(-17, -22.6, 9, -23) +
+    pl(-17, -20.4, 2, -20.6) +
+    circ(-8, -16, 2.4) +
+    circ(4, -16, 2.4) +
+    // the shaded right edge
+    hatchRect(15.4, -18, 19.6, torn ? -2.4 : -1.2, 2.6) +
+    hatchRect(15.4, -18, 19.6, torn ? -2.4 : -1.2, 2.6, true);
+  let ink = circ(-7.4, -15.6, 1.1) + circ(4.6, -15.6, 1.1);
+  let hatch = poly(13.6, -25, 13.8, -19.9, 18.8, -19.8);
+  // the arm out of the right edge: a shoulder pin, an elbow, a hand
+  line += circ(20, -12, 1.5) + 'M20 -12L27 -15L32 -10' + circ(27, -15, 1.2);
+  if (held === 0) {
+    // a hand bell: handle, dome, lip, clapper
+    line += pl(32, -10, 32, -6.5) + 'M27.6 3Q27.8 -6.5 32 -6.5Q36.2 -6.5 36.4 3Z';
+    thin += pl(26.6, 3, 37.4, 3) + 'M29.5 -2Q32 -4 34.5 -2';
+    ink += circ(32, 4.6, 1.1);
+  } else {
+    // a megaphone: grip, the cone opening forward, its mouth
+    line += poly(31, -10.6, 35, -12.6, 42, -17.6, 42, -2.4, 35, -7.4, 31, -8.6) + pl(33, -8, 33, -4);
+    thin += ell(42, -10, 1.6, 7.6) + pl(44.5, -13, 47, -14.5) + pl(45, -10, 48, -10) + pl(44.5, -7, 47, -5.5);
+    hatch += poly(35, -12.6, 38.5, -15.1, 38.5, -4.9, 35, -7.4);
+  }
+  if (extra === 0) {
+    // a paperclip over the top edge
+    thin += 'M-14 -21.5L-14 -29.6Q-14 -31.4 -12.2 -31.4Q-10.4 -31.4 -10.4 -29.6L-10.4 -23.4Q-10.4 -22.4 -11.4 -22.4Q-12.4 -22.4 -12.4 -23.4L-12.4 -28.4';
+  } else if (extra === 1) {
+    // a drawing pin in the top left corner
+    line += circ(-15, -23, 2);
+    ink += circ(-15, -23, 0.8);
+    thin += pl(-13.6, -24.4, -11.8, -26.4);
+  } else {
+    // a tag on a string from the left edge
+    thin += 'M-20 -6Q-25 -4 -25 1';
+    line += poly(-27.4, 1, -22.6, 1, -22.6, 6.6, -25, 8.4, -27.4, 6.6);
+    ink += circ(-25, 3, 0.6);
+  }
+  return { line, thin, ink, hatch };
+}
+
+const CARD_HIPS = [-7, 7];
+const CARD_HIPS3 = [-10, 0, 10];
+
 const card: BodyPart = {
   id: 'card',
   family: FAM,
@@ -35,27 +100,13 @@ const card: BodyPart = {
   h: 26,
   neck: null,
   anchors: { topL: { x: -16, y: -26 }, topR: { x: 18, y: -25 }, back: { x: -20, y: -13 }, front: { x: 0, y: -13 }, side: { x: 20, y: -13 } },
-  variants: 2,
-  rise: 4,
+  variants: 12,
+  rise: 6,
   headChance: 0,
   ownLegLen: 30,
-  ownLegs: legsFor([-7, 7], 30),
-  draw: () => ({
-    art: {
-      line: 'M-16 0Q-20 0-20-4L-20-22Q-20-26-16-26L16-26Q20-26 20-22L20-4Q20 0 16 0Z' + box(-17, -23, -9.5, -15.5, 0.5),
-      thin:
-        'M-13.2-21.4Q-15.6-21.2-15.6-18.6L-16.2-17.2L-10.6-17.2L-11.2-18.6Q-11.2-21.2-13.2-21.4' +
-        circ(-13.4, -16, 0.6) +
-        pl(-6, -21, 14, -21.6) +
-        pl(-17, -11.5, 10, -12) +
-        pl(-17, -8, 3, -8.2) +
-        'M5-5.6Q11-1.8 17-6.6' +
-        pl(8, -4.4, 8.6, -6.4) +
-        pl(11.4, -3.2, 11.8, -5.4) +
-        pl(14.4, -3.8, 14.7, -6),
-    },
-    hips: [-7, 7],
-  }),
+  // a third leg on every fourth variant
+  ownLegs: (v, phase) => runnerLegs(v % 4 === 3 ? CARD_HIPS3 : CARD_HIPS, 30, phase, v % 2),
+  draw: (v) => ({ art: cardArt(v), hips: v % 4 === 3 ? CARD_HIPS3 : CARD_HIPS }),
 };
 
 const envelope: BodyPart = {

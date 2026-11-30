@@ -6,7 +6,8 @@ import { t } from '../i18n';
 import { blobPoints, dotPath, el, n2, polyline, smoothClosed, wobblyCircle } from './svg';
 import { drawProp } from './locations';
 import { drawFloor } from './locations/floors';
-import { drawIn, strike } from './ink';
+import { clearBlots, drawIn, strike } from './ink';
+import { drawPrint } from './pagePrint';
 import { drawChair } from './locations/biuro';
 import { drawNpc } from './npc';
 import { drawStopPost } from './stop';
@@ -19,16 +20,24 @@ const solid = (node: SVGElement, fill: string): void => {
   node.style.stroke = 'none';
 };
 
+/**
+ * A spilled blot on the sheet (L1 R4): the silhouette of the old solid blob, but its mass broken so it never outweighs the hero —
+ * a hatched spread with a 2-unit contour, a small solid core where the ink pooled and a few satellite drops.
+ */
 function drawBlot(o: Obstacle, r: Rng): SVGGElement {
   const g = el('g', { transform: `translate(${n2(o.x)} ${n2(o.y)})` });
-  let d = smoothClosed(blobPoints(r, 0, 0, o.size * 0.85, 11, 0.3));
+  const outline = smoothClosed(blobPoints(r, 0, 0, o.size * 0.85, 11, 0.3));
+  const spread = el('path', { d: outline, fill: 'url(#hatch)', 'stroke-width': 2 });
+  const cx = r.range(-0.12, 0.12) * o.size;
+  const cy = r.range(-0.12, 0.12) * o.size;
+  let d = smoothClosed(blobPoints(r, cx, cy, o.size * 0.5, 9, 0.28));
   for (let i = 0; i < r.int(2, 4); i++) {
     const a = r.range(0, 6.28);
     d += dotPath(Math.cos(a) * o.size * r.range(1.05, 1.5), Math.sin(a) * o.size * r.range(1.05, 1.5), r.range(1.2, 3));
   }
-  const p = el('path', { d });
-  solid(p, 'var(--ink)');
-  g.append(p);
+  const core = el('path', { d });
+  solid(core, 'var(--ink)');
+  g.append(spread, core);
   return g;
 }
 
@@ -37,14 +46,39 @@ function drawRing(o: Obstacle, r: Rng): SVGGElement {
   // DESIGN 3.4: the coffee soaked the paper inside the ring and a little past it; ochre or brick, seeded
   const wr = createRng(o.seed).fork('wash');
   g.append(washGroup(wr, wr.pick(['ochre', 'brick'] as const), o.size * 0.82, { opacity: 0.26 }));
-  const outer = el('path', { d: wobblyCircle(r, 0, 0, o.size, 14, 0.035) });
-  const inner = el('path', { d: wobblyCircle(r, 0, 0, o.size * 0.88, 12, 0.04) });
-  inner.setAttribute('stroke-width', '1');
-  g.append(outer, inner);
-  const dots = el('path', { d: dotPath(o.size * 0.7, o.size * 1.1, 2.2) + dotPath(-o.size * 0.4, o.size * 1.2, 1.4) });
+  // the rim the cup left: the outer line broken in two places where the cup did not touch, a fine inner line, and a
+  // hatched crescent on the side the coffee pooled (L1 R9)
+  const s = o.size;
+  const gapA = r.range(0, 6.28);
+  const gapB = gapA + r.range(2.4, 3.6);
+  const outer = el('path', { d: arc(r, s, gapA + 0.22, gapB - 0.18) + arc(r, s, gapB + 0.14, gapA + 6.28 - 0.2), 'stroke-width': 1.9 });
+  const inner = el('path', { d: arc(r, s * 0.88, gapA + 0.9, gapA + 6.28 - 0.5), 'stroke-width': 1 });
+  const pool = r.range(0, 6.28);
+  const crescent = arc(r, s * 0.99, pool - 0.8, pool + 0.8) + arc(r, s * 0.9, pool + 0.7, pool - 0.7).replace(/^M/, 'L') + 'Z';
+  const shade = el('path', { d: crescent, fill: 'url(#hatch)', 'stroke-width': 0.8 });
+  // a drip ran off the rim and dried in a drop: a tapered tongue of ink from the rim, solid
+  const da = (gapA + gapB) / 2 + r.range(-0.4, 0.4); // on the long run of the rim, never in a gap
+  const at = (rad: number, a: number): string => `${n2(Math.cos(a) * rad)} ${n2(Math.sin(a) * rad)}`;
+  const tail = el('path', {
+    d: `M${at(s * 0.99, da - 0.03)}Q${at(s * 1.08, da - 0.004)} ${at(s * 1.17, da - 0.02)}A${n2(s * 0.05)} ${n2(s * 0.05)} 0 1 0 ${at(s * 1.17, da + 0.02)}Q${at(s * 1.08, da + 0.004)} ${at(s * 0.99, da + 0.03)}Z`,
+  });
+  solid(tail, 'var(--ink)');
+  const dots = el('path', { d: dotPath(s * 0.7, s * 1.1, 1.8) + dotPath(-s * 0.4, s * 1.2, 1.2) });
   solid(dots, 'var(--ink)');
-  g.append(dots);
+  g.append(shade, outer, inner, tail, dots);
   return g;
+}
+
+/** An open hand-drawn arc of radius `rad` round the origin from angle a0 to a1 (radians, either direction). */
+function arc(r: Rng, rad: number, a0: number, a1: number): string {
+  const steps = Math.max(3, Math.round(Math.abs(a1 - a0) / 0.22));
+  const pts: Vec[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + ((a1 - a0) * i) / steps;
+    const rr = rad * (1 + r.range(-0.018, 0.018));
+    pts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
+  }
+  return polyline(pts);
 }
 
 function drawNote(o: Obstacle, r: Rng): SVGGElement {
@@ -123,7 +157,15 @@ function drawQr(o: Obstacle, r: Rng): SVGGElement {
     solid(core, 'var(--ink)');
     g.append(core);
   };
-  g.append(el('path', { d: box(-0.4, -0.4, n + 0.8, n + 0.8), 'stroke-width': 1 }));
+  g.append(el('path', { d: box(-0.4, -0.4, n + 0.8, n + 0.8), 'stroke-width': 1.8 }));
+  // the timing rows between the finders, dotted, as a printed code has them
+  let timing = '';
+  for (let i = 4; i < n - 4; i += 1) if (i % 2 === 0) timing += dotPath(x0 + (i + 0.5) * cell, y0 + 3.5 * cell, cell * 0.22) + dotPath(x0 + 3.5 * cell, y0 + (i + 0.5) * cell, cell * 0.22);
+  if (timing) {
+    const tp = el('path', { d: timing });
+    solid(tp, 'var(--ink)');
+    g.append(tp);
+  }
   finder(0, 0);
   finder(n - 3, 0);
   finder(0, n - 3);
@@ -135,7 +177,7 @@ function drawQr(o: Obstacle, r: Rng): SVGGElement {
       hatched += box(cx + 0.08, cy + 0.08, 0.84, 0.84);
     }
   }
-  g.append(el('path', { d: hatched, fill: 'url(#hatch)', 'stroke-width': 0.8 }));
+  g.append(el('path', { d: hatched, fill: 'url(#hatch)', 'stroke-width': 1 }));
   return g;
 }
 
@@ -148,24 +190,37 @@ function drawSticky(o: Obstacle, r: Rng): SVGGElement {
     d: polyline([{ x: -w / 2, y: -w / 2 }, { x: w / 2, y: -w / 2 }, { x: w / 2, y: w / 2 - c }, { x: w / 2 - c, y: w / 2 }, { x: -w / 2, y: w / 2 }], true),
   });
   sheet.style.fill = 'var(--paper)';
-  const curl = el('path', { d: polyline([{ x: w / 2, y: w / 2 - c }, { x: w / 2 - c * 0.9, y: w / 2 - c * 0.9 }, { x: w / 2 - c, y: w / 2 }]), fill: 'url(#hatch)' });
+  // the folded corner: the back of the note shows, hatched, with the crease line and the paper's curl under it
+  const curl = el('path', { d: polyline([{ x: w / 2, y: w / 2 - c }, { x: w / 2 - c * 0.95, y: w / 2 - c * 0.95 }, { x: w / 2 - c, y: w / 2 }], true), fill: 'url(#hatch)', 'stroke-width': 1.5 });
+  const lift = el('path', { d: `M${n2(w / 2 - c * 0.95)} ${n2(w / 2 - c * 0.95)}Q${n2(w / 2 - c * 0.3)} ${n2(w / 2 - c * 0.3)} ${n2(w / 2 + 2)} ${n2(w / 2 - c - 3)}`, 'stroke-width': 0.9 });
   const strip = el('path', { d: polyline([{ x: -w / 2, y: -w / 2 }, { x: w / 2, y: -w / 2 }, { x: w / 2, y: -w / 2 + 9 }, { x: -w / 2, y: -w / 2 + 9 }], true), fill: 'url(#hatch-wide)', 'stroke-width': 1 });
-  g.append(sheet, strip, curl);
+  // a strip of tape over the top-left corner, ends torn, overhanging the note
+  const tw = w * 0.42;
+  const tape = el('g', { transform: `translate(${n2(-w / 2 + 4)} ${n2(-w / 2 + 2)}) rotate(-38)` });
+  const tapeEdge = (sgn: number): Vec[] => Array.from({ length: 4 }, (_, i) => ({ x: sgn * (tw / 2) + r.range(-1.6, 1.6), y: -7 + (i * 14) / 3 }));
+  const tapeShape = el('path', { d: polyline([...tapeEdge(-1), ...tapeEdge(1).reverse()], true), 'stroke-width': 1.2 });
+  tapeShape.style.fill = 'var(--paper)';
+  tape.append(tapeShape, el('path', { d: `M${n2(-tw / 2 + 5)} -3H${n2(tw / 2 - 6)}M${n2(-tw / 2 + 8)} 2H${n2(tw / 2 - 10)}`, 'stroke-width': 0.7 }));
+  g.append(sheet, strip, curl, lift, tape);
   for (let i = 0; i < 3; i++) g.append(el('path', { d: scribble(r, -w / 2 + 8, -w / 2 + 24 + i * 12, w * r.range(0.4, 0.72)), 'stroke-width': 0.9 }));
   g.append(el('path', { d: `M${n2(w / 2 - 14)} ${n2(-w / 2 + 18)}l-1 12`, 'stroke-width': 2.2 }), el('path', { d: dotPath(w / 2 - 15, -w / 2 + 38, 1.6), 'stroke-width': 1 }));
   return g;
 }
 
-/** A paperclip lying on the sheet. */
+/**
+ * A paperclip lying on the sheet (L1 R9): the wire in three runs and three bends, the inner loop drawn, a second fine line
+ * along the wire for its roundness, and a short row of cast hatching along the side away from the light.
+ */
 function drawClip(o: Obstacle): SVGGElement {
   const hl = o.size / 2;
   const g = el('g', { transform: `translate(${n2(o.x)} ${n2(o.y)}) rotate(${n2((o.rot * 180) / Math.PI)})` });
-  g.append(
-    el('path', {
-      d: `M${n2(-hl + 12)} 3H${n2(hl - 10)}a6.5 6.5 0 0 0 0 -13H${n2(-hl + 6)}a9 9 0 0 0 0 18H${n2(hl - 18)}`,
-      'stroke-width': 2,
-    }),
-  );
+  // outer bend r 9 on the left, the right bend r 6.5, the inner bend r 4 on the left again
+  const wire = `M${n2(hl - 20)} 9H${n2(-hl + 9)}a9 9 0 0 1 0 -18H${n2(hl - 7)}a6.5 6.5 0 0 1 0 13H${n2(-hl + 15)}a4 4 0 0 1 0 -8H${n2(hl - 24)}`;
+  const shine = `M${n2(-hl + 12)} -7.2H${n2(hl - 12)}M${n2(-hl + 18)} 5.6H${n2(hl - 14)}`;
+  let cast = '';
+  for (let x = -hl + 8; x < hl - 18; x += 4) cast += `M${n2(x)} 12.5l3 -2.2`;
+  for (let a = 0.3; a < 1.4; a += 0.32) cast += `M${n2(hl - 7 + Math.cos(-a + 1.57) * 9.6)} ${n2(-2.5 + Math.sin(-a + 1.57) * 9.6)}l2 -2.2`;
+  g.append(el('path', { d: cast, 'stroke-width': 0.8 }), el('path', { d: wire, 'stroke-width': 1.8 }), el('path', { d: shine, 'stroke-width': 0.6 }));
   return g;
 }
 
@@ -704,9 +759,14 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
     'stroke-width': 0.8,
   });
   const ink = el('g', {});
-  layer.append(beyond, grain, drawStains(page), ink);
-  ink.append(strip, frame2, frame);
   const floor = drawFloor(page);
+  // the printed matter of the ticket under the stains (L1 R3); a location floor prints its own marks, the base has its scene
+  const print = drawPrint(page, { blocks: !floor && !page.base, number: !page.base });
+  // a hit's blot dries into the paper: under the figures and pickups, above the obstacles; a new page starts clean (L1 B7, R15)
+  const dried = el('g', { class: 'dried-blots' });
+  clearBlots(dried);
+  layer.append(beyond, grain, print, drawStains(page), ink, dried);
+  ink.append(strip, frame2, frame);
   if (floor) ink.append(floor);
 
   for (const o of page.obstacles) {

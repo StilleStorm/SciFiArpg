@@ -20,18 +20,27 @@ const LEG_PERIOD_MS = 150;
 /** Heroes, summons and hero copies are drawn this much larger on the page (the profile card keeps 1). */
 export const HERO_SCALE = 1.15;
 
+/**
+ * Line weights of a hero drawing, in world units after every scale (a css px at the portrait zoom): the contour, and the inner
+ * detail (faces, rivets, buttons, typed lines). DESIGN 3.2 asks 1.25 to 2.5; the figure's own scale is divided out, so every
+ * hero is drawn by the same pen whatever its size (L1 H2, R8).
+ */
+export const HERO_CONTOUR_PX = 2.2;
+export const HERO_DETAIL_PX = 1.3;
+
 const parts = new WeakMap<SVGGElement, Parts>();
 
 /** The render-layer calls a hero's `drive` may make (heroes/figureKit.ts). */
 const DRIVE_FX: DriveFx = { driveLash, driveLaser, setStroke };
 
-function buildPart(name: PartName, def: PartDef): SVGGElement {
+function buildPart(name: PartName, def: PartDef, detailW: string): SVGGElement {
   const g = el('g', { 'data-part': name });
   for (const d of def.hatch ?? []) g.append(el('path', { d, fill: 'url(#hatch)', stroke: 'none' }));
   for (const [cx, cy, r] of def.hatchCircles ?? []) g.append(el('path', { d: circlePath(cx, cy, r), fill: 'url(#hatch)', stroke: 'none' }));
   for (const d of def.body ?? []) g.append(el('path', { d }));
   for (const [cx, cy, r] of def.circles ?? []) g.append(el('path', { d: circlePath(cx, cy, r) }));
-  if (def.tail) g.append(el('g', { 'data-tail': 1 }, def.tail.map((d) => el('path', { d }))));
+  for (const d of def.detail ?? []) g.append(el('path', { d, 'stroke-width': detailW }));
+  if (def.tail) g.append(el('g', { 'data-tail': 1, 'stroke-width': detailW }, def.tail.map((d) => el('path', { d }))));
   return g;
 }
 
@@ -71,7 +80,8 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
   const def: FigureDef = figure.def;
   const g = el('g', { class: `hero hero-${heroId}${opts.dotted ? ' fig-dotted' : ''}` });
   const sc = def.scale * (opts.size ?? 1);
-  const inner = el('g', { class: 'fig', transform: `scale(${n2(sc)})` });
+  const inner = el('g', { class: 'fig', transform: `scale(${n2(sc)})`, 'stroke-width': n2(HERO_CONTOUR_PX / sc) });
+  const detailW = n2(HERO_DETAIL_PX / sc);
   g.append(inner);
   let wash: SVGGElement | null = null;
   if (opts.wash) {
@@ -81,17 +91,18 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
     inner.append(wash);
   }
   for (const [cx, cy, r] of def.echo ?? []) {
-    const echo = el('path', { d: circlePath(cx, cy, r), 'stroke-dasharray': '1.5 2.5' });
+    const echo = el('path', { d: circlePath(cx, cy, r), 'stroke-dasharray': '1.5 2.5', 'stroke-width': detailW });
     inner.append(echo);
   }
   for (const d of def.hatch) inner.append(el('path', { d, fill: 'url(#hatch)', stroke: 'none' }));
   for (const [cx, cy, r] of def.hatchCircles ?? []) inner.append(el('path', { d: circlePath(cx, cy, r), fill: 'url(#hatch)', stroke: 'none' }));
   for (const d of def.body) inner.append(el('path', { d }));
   for (const [cx, cy, r] of def.circles) inner.append(el('path', { d: circlePath(cx, cy, r) }));
+  for (const d of def.detail ?? []) inner.append(el('path', { d, 'stroke-width': detailW }));
   inner.dataset['part'] = 'body';
   const named: Partial<Record<PartName, SVGGElement>> = {};
   for (const [name, partDef] of Object.entries(def.parts ?? {}) as [PartName, PartDef][]) {
-    const part = buildPart(name, partDef);
+    const part = buildPart(name, partDef, detailW);
     named[name] = part;
     inner.append(part);
   }
@@ -104,8 +115,11 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
     speech = extras.speech;
     speechPaths.push(...(extras.speechPaths ?? []));
   }
-  const legs = [0, 1].map((i) => el('path', { 'data-leg': i, d: def.legs[0][i as 0 | 1] }));
+  const legs = [0, 1].map((i) => el('path', { 'data-leg': i, d: def.legs[0][i as 0 | 1], ...(def.legHatch ? { fill: 'url(#hatch)' } : {}) }));
   inner.append(...legs);
+  const legDetailDef = def.legDetail;
+  const legDetail = legDetailDef ? [0, 1].map((i) => el('path', { 'data-legd': i, d: legDetailDef[0][i as 0 | 1], 'stroke-width': detailW })) : [];
+  inner.append(...legDetail);
   const foam = opts.foam ? foamGroup() : null;
   if (foam) inner.append(foam);
   let caption: SVGTextElement | null = null;
@@ -114,7 +128,7 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
     g.append(caption);
   }
   const tail = named.cable?.querySelector<SVGGElement>('[data-tail]') ?? null;
-  parts.set(g, { inner, named, tail, speech, speechPaths, bob: 0, lx: 0, ly: 0, sig: {}, posed: false, legs, foam, caption, wash, heroId, scale: sc, rim, pancake: { squash: 1, roll: 0, flip: 1, lastMs: 0, px: null, py: null } });
+  parts.set(g, { inner, named, tail, speech, speechPaths, bob: 0, lx: 0, ly: 0, sig: {}, posed: false, legs, legDetail, foam, caption, wash, heroId, scale: sc, rim, pancake: { squash: 1, roll: 0, flip: 1, lastMs: 0, px: null, py: null } });
   return g;
 }
 
@@ -163,8 +177,11 @@ export function patchFigure(e: Walker, g: SVGGElement, timeMs: number): void {
   const phase = e.moving ? Math.floor(timeMs / LEG_PERIOD_MS) % 2 : 0;
   if (g.dataset['phase'] !== String(phase)) {
     g.dataset['phase'] = String(phase);
-    const frame = heroById(p.heroId).figure.def.legs[phase as 0 | 1];
+    const def = heroById(p.heroId).figure.def;
+    const frame = def.legs[phase as 0 | 1];
     p.legs.forEach((leg, i) => leg.setAttribute('d', frame[i as 0 | 1]));
+    const dframe = def.legDetail?.[phase as 0 | 1];
+    if (dframe) p.legDetail.forEach((leg, i) => leg.setAttribute('d', dframe[i as 0 | 1]));
     p.bob = phase ? -1 : 0;
     syncInner(p);
   }
