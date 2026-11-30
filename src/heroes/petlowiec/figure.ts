@@ -1,81 +1,97 @@
-/** The Petlowiec's drawing and his auto-attack animation: the helmet dips and the remark is scribbled beside it. */
+/**
+ * The Petlowiec's drawing and his motion (ART-2, on the rig of ART-1): a cosmonaut who arrived before departing, calm, slightly
+ * doubled. The helmet is two fifths of his height, with an aerial; under it a stubby suit with one chest panel and a backpack. Two
+ * pupils sit low in the visor. The dashed arc behind the helmet is his echo: it hugs the helmet while he stands and hangs where
+ * the helmet was one pose ago while he walks. He checks his wrist, then makes the same gesture again.
+ */
 import { el, n2 } from '../../render/svg';
 import type { Zone } from '../../entities/types';
-import { circlePath, hide, limbPath, setPart, type BuildExtras, type DriveCtx, type FigureDef, type HeroFigure } from '../figureKit';
-import { clamp01, keyframes, neutralPose, type HeroPose } from '../poseKit';
+import { circlePath, hide, setPart, type BuildExtras, type DriveCtx, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
+import { attackWeight, clamp01, keyframes, neutralPose, type HeroPose } from '../poseKit';
 
-/** A suit leg: thick, ribbed at the knee, in a heavy boot (toe forward). */
-const leg = (hx: number, kx: number, ax: number, toe: number): string => limbPath([hx, 4], [kx, 10.5], [ax, 16], 2.1, [toe, 2.6], false);
-/** Three ribs across the knee. */
-const ribs = (hx: number, kx: number, ax: number): string => {
-  let d = '';
-  for (const k of [-1.4, 0, 1.4]) {
-    const t = k < 0 ? 1 + k / 6.5 : k / 5.5;
-    const x = k < 0 ? hx + (kx - hx) * t : kx + (ax - kx) * t;
-    const y = 10.5 + k;
-    d += `M${n2(x - 2.1)} ${n2(y)}H${n2(x + 2.1)}`;
-  }
-  return d;
-};
-/** A sleeve: shoulder, elbow, wrist; the glove is a circle in the list. */
-const sleeve = (sx: number, sy: number, ex: number, ey: number, wx: number, wy: number): string => limbPath([sx, sy], [ex, ey], [wx, wy], 1.7, undefined, false);
-/** Three ribs across an elbow at (x, y). */
-const elbow = (x: number, y: number): string => `M${n2(x - 1.9)} ${n2(y - 1.6)}l3.6 .8M${n2(x - 2)} ${n2(y)}l4 0M${n2(x - 1.9)} ${n2(y + 1.6)}l3.6-.8`;
+/** Where each part turns, in figure units: the helmet at the neck ring, the near arm at its shoulder. */
+const PIVOT = { neck: [1, -10], shoulder: [-4.4, -7.6] } as const;
+/** One pose of the low-gravity walk, ms. */
+const POSE_MS = 130;
 
-/** a cosmonaut who arrived before departing: a second helmet, dotted, a little behind the first */
+/** A stubby suit leg in a heavy boot, toe forward, as one line open at the hip: `x` the back edge, `y` the sole. */
+const leg = (x: number, y: number): string =>
+  `M${x} 7V${n2(y - 4.2)}L${n2(x - 0.6)} ${y}H${n2(x + 8)}Q${n2(x + 8)} ${n2(y - 3.4)} ${n2(x + 4.8)} ${n2(y - 4)}V7M${x} ${n2(y - 4.2)}H${n2(x + 4.8)}`;
+const FAR_LEG = leg(2, 16.6);
+const NEAR_LEG = leg(-5.8, 18);
+
+/**
+ * Three-quarter view toward +x, light from the upper left. The pack rides on his back (hatched below its lid only), the far arm
+ * hangs in front, clear of it; the suit carries one panel with two dials and a belt.
+ */
 export const figureDef: FigureDef = {
   scale: 1.3,
+  paper: [`M-14.4-10.8H-6L8.4-10.6Q10.8-8.6 10.6-2L9.4 8.4H-7.6V3.4H-14.4ZM9.6-8.8Q14.6-7.8 16-3L12.2 0L10-2.6Z${circlePath(14.4, -0.6, 2.3)}`],
   body: [
-    'M-6.4-13.6Q0-11 6.4-13.6M-7.2-11.8Q0-9 7.2-11.8', // the ribbed collar ring
-    'M-7.4-11.6Q-10.6-11.4-10.6-8.4L-10 4H10L10.6-8.4Q10.6-11.4 7.4-11.6', // suit
-    'M-5-8.6H5V-2H-5Z', // chest panel
-    'M-10 1H10', // belt
-    'M-10.6-10.6H-16.4V1.4H-10.6', // backpack
-    'M-16.4-1Q-18.6 5-12.6 4.6Q-8 4-5-3', // hose from the pack to the panel
-    sleeve(-10, -9.6, -14.6, -4.4, -15, 2.2),
-    sleeve(10, -9.6, 14.6, -4.6, 16, 0.8),
+    // the pack, open at its lit corner, its lower back corner overshot; the suit; the far sleeve and its glove
+    'M-12.2-10.8H-7.6M-7.6 3.4H-15.1M-14.4 4.1V-8.6M8.4-10.4Q10.8-8.6 10.6-2L9.4 8.4H-7.6V3.4' +
+      `M9.8-8.6Q14.2-7.6 15.8-3M10.4-3Q11.2-1.6 12.1-0.6${circlePath(14.4, -0.6, 2.3)}`,
   ],
   detail: [
-    'M-5.2-13.1L-5.8-11.2M-2.6-12.5L-2.9-10.4M0-12.3V-10.1M2.6-12.5L2.9-10.4M5.2-13.1L5.8-11.2', // ribs of the ring
-    `${circlePath(-2.8, -6.4, 1.3)}${circlePath(0, -6.4, 1.3)}${circlePath(2.8, -6.4, 1.3)}`, // three dials
-    'M-2.8-6.4l.6-.9M0-6.4l-.8-.6M2.8-6.4l.9.4', // their needles
-    'M-3.8-3.6h2M1.6-3.6h2.2', // two switches
-    'M-1.6 0.1h3.2v2h-3.2Z', // buckle
-    'M-16.4-7H-10.6M-16.4-3.6H-10.6', // straps of the pack
-    'M-15-9.4h.01M-12-9.4h.01', // its rivets
-    'M-17.6 1.2l1.6.6M-17.2 3.4l1.8-.4M-15.6 4.8l1.2-1.4M-13.4 5.4l.4-1.6M-11.2 4.8l-.2-1.6M-9.2 3.4l-.8-1.2', // ribs of the hose
-    elbow(-14.6, -4.4),
-    elbow(14.6, -4.6),
-    'M-10-1L-9.6 4M10-1L9.6 4', // seams at the hips
-    'M-4 9h.01M4 9h.01',
+    // where the pack meets the suit, its lid; the chest panel with two dials (half faces on one base line) and their needles
+    'M-7.6-10.8V3.4M-14.4-6.8H-7.6M-0.4-7H8.6V-0.8H-0.4ZM0.1-3a1.8 1.8 0 0 1 3.6 0M4.5-3a1.8 1.8 0 0 1 3.6 0M0.1-3H8.1M1.9-3l-1-1.1M6.3-3l1.1-.9',
   ],
-  hatch: ['M-3.6-8H3.6V-2.6H-3.6Z', 'M4.6-11.4H7.4Q10.6-11.4 10.6-8.4L10 4H5Z', 'M-16.4-10.6H-13.4V1.4H-16.4Z'],
-  circles: [
-    [-15.2, 4.2, 2], // gloves
-    [16, 2.8, 2],
-  ],
-  echo: [[4.5, -24, 9.5]],
+  hatch: ['M-14.4-6.8H-7.6V3.4H-14.4Z'],
+  circles: [],
   parts: {
-    // the helmet dips in the remark
+    // the helmet, open at the upper left; the aerial and its knob; the visor wraps round the front, two pupils low in it
     head: {
-      body: ['M-6.5-24Q0-29 6.5-24L6-19Q0-15.5-6-19Z', 'M6-30L9-36'], // visor, antenna
-      detail: ['M-8.5-22h.01M8.5-22h.01M0-31.5h.01M-6.4-28.6h.01M6.4-28.6h.01', 'M-3.6-25.4Q-1.4-26.6 1-26.2', 'M-9.2-19.2Q0-13.4 9.2-19.2'], // rivets, a glint, the neck seal
-      hatch: ['M-6-23.5Q0-27.5 6-23.5L5.6-19.8Q0-17 -5.6-19.8Z'],
-      circles: [[0, -22, 9.5], [9.5, -37, 1.3]],
+      paper: [circlePath(1.5, -18.8, 9.4)],
+      body: [`M-4.09-26.36A9.4 9.4 0 1 1-6.06-24.39M-0.9-27.9L-3.4-36${circlePath(-3.8, -37.4, 1.4)}`],
+      detail: [
+        // the visor, its glint, the neck seal, the radio disc over the ear
+        `M9.1-24.3Q5-27 1.6-23.2Q-0.4-19.6 1.6-16.2Q4.6-12.6 9.2-13.6M3-21.4Q3.8-23.4 5.8-24M-5-12.6Q1.6-9.8 8.2-12.9${circlePath(-4.4, -17.8, 2)}`,
+      ],
+      dots: ['M5.4-17h.01M8.6-17.2h.01'],
+    },
+    // the near arm and its glove, the instrument strapped to the wrist
+    arm: {
+      paper: [`M-1.8-8.2Q-0.8-2-1.6 2.6L-6.6 2.8Q-7.8-3-6.8-8.6Q-4.2-10.4-1.8-8.2Z${circlePath(-4, 4.8, 2.5)}`],
+      body: [`M-1.8-8.2Q-0.8-2-1.6 2.6M-6.6 2.8Q-7.8-3-6.8-8.6${circlePath(-4, 4.8, 2.5)}`],
+      detail: ['M-7-0.6L-1.4-0.8M-6.8 1.4L-1.5 1.2'],
     },
   },
   legs: [
-    [leg(-4.6, -5, -6.6, 3.6), leg(4.6, 5.6, 7.6, 3.8)],
-    [leg(-4.6, -2.8, -3.8, 3.6), leg(4.6, 8, 9.6, 3.6)],
+    [FAR_LEG, NEAR_LEG],
+    [FAR_LEG, NEAR_LEG],
   ],
-  legDetail: [
-    [ribs(-4.6, -5, -6.6), ribs(4.6, 5.6, 7.6)],
-    [ribs(-4.6, -2.8, -3.8), ribs(4.6, 8, 9.6)],
-  ],
+  rig: {
+    feet: 18,
+    span: [-6.2, 9.6],
+    hips: [
+      [4.3, 8],
+      [-3.4, 8],
+    ],
+    shoulder: PIVOT.shoulder,
+    neck: PIVOT.neck,
+    gait: 'stalk',
+    poseMs: POSE_MS,
+    stance: -2,
+    tick: [13, -30],
+  },
 };
 
-/** Where the helmet turns, in figure units. */
-const PIVOT = { head: [0, -13] } as const;
+/** The echo: an arc round the back of the helmet (its centre, 2.2 units wider), dashed. */
+const ECHO_D = 'M-8.55-13A11.6 11.6 0 0 1-3.4-29.3';
+/** The echo's weight as a share of the contour pen (the detail pen is 1.3 of 2.4; a dashed line needs a little more). */
+const ECHO_PEN = 0.65;
+/**
+ * Where the echo hangs in each walk pose, figure units: behind him by one pose of travel, and at the height the helmet had one
+ * pose ago (up after a pass, down after a contact). The last entry is a blow: it is knocked loose for the held pose.
+ */
+const ECHO_AT: readonly (readonly [number, number])[] = [
+  [-5.5, -2.5],
+  [-5.5, 2.5],
+  [-5.5, -2.5],
+  [-5.5, 2.5],
+  [-4, -3.5],
+];
+const FLINCH = 4;
 /** The Petlowiec's remark: a scribbled dash and a scribbled exclamation mark (about 14 units high) beside the helmet. */
 const SPEECH = ['M13-22Q15.5-26 18-22.5Q20.5-19.5 23-22.5Q25.5-25.5 28-22', 'M33.6-35.5Q32-31.5 34-28Q34.8-25 33.6-22', 'M33.2-17.5h.01'] as const;
 
@@ -86,21 +102,51 @@ export function pose(t: number): HeroPose {
   pose.tilt = 10 * k;
   pose.draw = clamp01(t / 70);
   pose.erase = clamp01((t - 130) / 70);
+  // the weight of the remark: he sits back for 40 ms, then leans into it
+  const w = attackWeight(t, 200, 40);
+  pose.lean = w.lean;
+  pose.squashX = w.squashX;
+  pose.squashY = w.squashY;
   return pose;
 }
 
-function build(inner: SVGGElement): BuildExtras {
+/** What this module remembers of one figure between frames: its echo, where the echo was last put, the fidget pose, a blow being held. */
+interface Held {
+  echo: SVGPathElement | null;
+  at: number;
+  fid: number;
+  hit: boolean;
+}
+const held = new WeakMap<SVGGElement, Held>();
+function heldOf(p: Parts): Held {
+  let h = held.get(p.inner);
+  if (!h) {
+    h = { echo: null, at: -1, fid: -1, hit: false };
+    held.set(p.inner, h);
+  }
+  return h;
+}
+
+function build(inner: SVGGElement, named: Partial<Record<PartName, SVGGElement>>): BuildExtras {
+  // the echo lies behind the helmet, in `fig`, so it keeps its place while the head nods
+  const pen = Number(inner.getAttribute('stroke-width')) || 1.6;
+  const echo = el('path', { 'data-part': 'echo', d: ECHO_D, 'stroke-dasharray': '2.2 2.2', 'stroke-width': n2(pen * ECHO_PEN) });
+  if (named.head) inner.insertBefore(echo, named.head);
+  else inner.append(echo);
+  held.set(inner, { echo, at: -1, fid: -1, hit: false });
   const speech = el('g', { 'data-part': 'speech' });
   const speechPaths: SVGPathElement[] = [];
-  SPEECH.forEach((d, i) => speechPaths.push(el('path', { d, pathLength: 1, 'stroke-width': i === 2 ? 2.6 : 1.4 })));
+  SPEECH.forEach((d, i) => speechPaths.push(el('path', { d, pathLength: 1, 'stroke-width': i === 2 ? 1.65 : 1.4 })));
   speech.append(...speechPaths);
   speech.style.display = 'none';
   inner.append(speech);
   return { speech, speechPaths };
 }
 
+const about = (deg: number, at: readonly [number, number]): string => `rotate(${n2(deg)} ${at[0]} ${at[1]})`;
+
 function drive({ p, pose, side, fx }: DriveCtx): void {
-  setPart(p, 'head', p.named.head, `translate(0 ${n2(pose.dip)}) rotate(${n2(pose.tilt * side)} ${PIVOT.head[0]} ${PIVOT.head[1]})`);
+  setPart(p, 'head', p.named.head, `translate(0 ${n2(pose.dip)}) ${about(pose.tilt * side, PIVOT.neck)}`);
   const speech = p.speech;
   if (speech) {
     const shown = pose.draw > 0 && pose.erase < 1;
@@ -111,6 +157,38 @@ function drive({ p, pose, side, fx }: DriveCtx): void {
       p.speechPaths.forEach((path, i) => fx.setStroke(path, Math.max(0, Math.min(1, pose.draw * 3 - i)), pose.erase));
     }
   }
+}
+
+/** The fidget: the wrist comes up under the visor and the helmet dips to it; then the same gesture again. 1 = looking at the wrist. */
+const FIDGET: readonly number[] = [1, 1, 0, 1, 1, 0];
+const WRIST_TF = about(-105, PIVOT.shoulder);
+const LOOK_TF = about(9, PIVOT.neck);
+function fidgetPose(p: Parts, k: number): number {
+  heldOf(p).fid = k;
+  return 0;
+}
+
+/**
+ * Every frame: the fidget's arm and helmet (the rig writes the arm and the head when a pose changes, so they are set after it),
+ * and the echo, moved only when the walk pose changes.
+ */
+function patch(e: Walker, p: Parts, timeMs: number): void {
+  const h = heldOf(p);
+  if (h.fid >= 0 && FIDGET[h.fid]) {
+    setPart(p, 'arm', p.named.arm, WRIST_TF);
+    setPart(p, 'head', p.named.head, LOOK_TF);
+  }
+  const at = h.hit ? FLINCH : e.moving ? Math.floor((timeMs + p.motion.seed) / POSE_MS) % 4 : -1;
+  if (at === h.at || !h.echo) return;
+  h.at = at;
+  const o = ECHO_AT[at];
+  if (o) h.echo.setAttribute('transform', `translate(${o[0]} ${o[1]})`);
+  else h.echo.removeAttribute('transform');
+}
+
+/** A blow knocks the echo loose for the one held pose of the recoil. */
+function flinch(p: Parts, on: boolean): void {
+  heldOf(p).hit = on;
 }
 
 const f1 = (v: number): string => String(Math.round(v * 10) / 10);
@@ -143,11 +221,15 @@ export function zoneParts(z: Zone): readonly string[] | null {
 
 export const figure: HeroFigure = {
   def: figureDef,
-  wash: { cx: 0, cy: -10, r: 21, seed: 0x4803 },
+  // inside the suit, 3 units right of its middle: it leaves the contour on the front side only (ART-direction 2.4)
+  wash: { cx: 3.8, cy: -0.4, r: 8.6, seed: 0x4803 },
   hue: 'violet',
   attackMs: 200,
   pose,
   build,
   drive,
+  fidget: { poses: FIDGET.length, pose: fidgetPose },
+  flinch,
+  patch,
   zoneParts,
 };

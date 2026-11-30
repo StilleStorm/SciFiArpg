@@ -156,6 +156,12 @@ try {
         await advance(100, true);
         await snap(id, `3-walk-${i}`);
       }
+      // the stop (ART-2): the first pose after the walk ends, and the one after it (the Nalesnik settles like a coin)
+      await page.evaluate(() => (window.__game.state().player.target = null));
+      await advance(34, false);
+      await snap(id, '3-walk-4-stop-a');
+      await advance(100, false);
+      await snap(id, '3-walk-5-stop-b');
       // stand again beside the enemy, strike it: 40 ms in is the anticipation, 100 ms the strike, 250 the follow-through
       await page.evaluate(() => {
         const g = window.__game;
