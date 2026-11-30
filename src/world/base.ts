@@ -428,8 +428,8 @@ export function acceptTicket(s: RunState, resume: Bookmark | null = s.base?.resu
   return true;
 }
 
-/** The ticket may be written in the Historia and the bookmark only while the run proper goes on. */
-export const bookmarkAllowed = (s: RunState): boolean => s.phase === 'run';
+/** The ticket may be written in the Historia and the bookmark only while the run proper goes on; a run whose boss fell is won, not bookmarked. */
+export const bookmarkAllowed = (s: RunState): boolean => s.phase === 'run' && s.victoryAt === null;
 
 // ---------- the stations ----------
 

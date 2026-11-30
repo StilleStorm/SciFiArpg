@@ -221,4 +221,9 @@ export const quirk: HeroQuirk = {
     tickPetl(s, bus);
   },
   racjaBracket: owedRacja,
+  // the same test as the player:hit listener in bindPetl, which gives the blow back at once
+  defersBlow(s) {
+    const st = petlStateIfAny(s);
+    return !!st?.delay && !st.dealing && s.time < st.delay.until;
+  },
 };

@@ -58,25 +58,37 @@ export function rerollAwaria(s: RunState): boolean {
 
 /** Subscribe the event-driven effects. Call once; `getState` returns the current run. */
 export function bindSetEffects(bus: Bus, getState: () => RunState | null): void {
-  let critAt = -1;
-  let resetAt = -99;
+  // per run: run time restarts at 0 on every ticket, so a reset late in one run must not block the next (Q1-44)
+  const serwis = new WeakMap<RunState, { critAt: number; resetAt: number }>();
+  const serwisOf = (s: RunState): { critAt: number; resetAt: number } => {
+    let v = serwis.get(s);
+    if (!v) serwis.set(s, (v = { critAt: -1, resetAt: -99 }));
+    return v;
+  };
   bus.on('enemy:rebutted', (e) => {
     const s = getState();
     if (!s || !hasEffect(s.player, 'zgloszony-na-odparcie')) return;
     const enemy = s.enemies.find((x) => x.id === e.id);
     if (enemy?.claim?.type === 'regulaminowy') applyStatus(enemy, 'zgloszony', OBIEG_ZGLOSZONY_S, null);
   });
-  // «Serwis»: a crit struck inside the cast of the podstawowa (the first skill) resets its cooldown, once per two seconds
+  // «Serwis»: a crit of the podstawowa (the first skill: its cast, or its shot or roll landing later; `enemy:hit.skill`) resets its
+  // cooldown, once per two seconds. A crit inside the cast lands before the cooldown is set, so it is settled on `skill:cast`.
+  const reset = (s: RunState): void => {
+    const v = serwisOf(s);
+    if (s.time - v.resetAt < SERWIS_RESET_EVERY_S) return;
+    v.resetAt = s.time;
+    s.hero.cd[0] = 0;
+  };
   bus.on('enemy:hit', (e) => {
     const s = getState();
-    if (s && e.crit) critAt = s.time;
+    if (!s || !e.crit || e.skill !== 0 || !hasEffect(s.player, 'krytyk-podstawowej')) return;
+    if ((s.hero.cd[0] ?? 0) > 0) reset(s); // landed after the cast
+    else serwisOf(s).critAt = s.time; // inside the cast
   });
   bus.on('skill:cast', (e) => {
     const s = getState();
     if (!s || e.skill !== 0 || e.free || !hasEffect(s.player, 'krytyk-podstawowej')) return;
-    if (critAt !== s.time || s.time - resetAt < SERWIS_RESET_EVERY_S) return;
-    resetAt = s.time;
-    s.hero.cd[0] = 0;
+    if (serwisOf(s).critAt === s.time) reset(s);
   });
   bus.on('page:entered', () => {
     const s = getState();

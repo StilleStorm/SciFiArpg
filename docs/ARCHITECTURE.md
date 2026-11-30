@@ -63,7 +63,7 @@ the boss fell (`canOpenUpdate`). In the base only the HUD tap opens it.
   `ticket:accepted`, `base:exit` (before the exit's `page:turn`), `run:started {seed}`, `page:entered {index, count}`, `page:turn {from, to}`,
   `page:edge {x, y, side}`, `run:ended {outcome}` (exactly once per run), `game:paused {paused}`, `run:bookmarked {pageIndex}`.
 - Tunnel: `tunnel:opened {x, y, pageIndex}`, `tunnel:entered`, `tunnel:returned`, `tunnel:closed {reason: return | second | death | end | page}`.
-- Combat: `attack:started {attackerId, attacker, x, y, tx, ty, ranged, laser?}`, `player:hit`, `enemy:hit|miss`, `enemy:died {id, x, y, tier?,
+- Combat: `attack:started {attackerId, attacker, x, y, tx, ty, ranged, laser?}`, `player:hit`, `enemy:hit|miss` (`enemy:hit.skill?`: the skill index whose non-free cast, or its projectile / Orbita roll, dealt it; `heroes/hitSource.ts withSkill/hitSkill`), `enemy:died {id, x, y, tier?,
   family?}`, `boss:died`, `boss:phase`, `enemy:rebutted|offTopic|escalated` (`rebutted` fires once per broken bubble: a two-step claim only on its
   last step), `enemy:returned {id, x, y}` (an oddzwaniajacy back once, a new id).
 - Spór: `spor:posted {id, phase, commentKey, replies, params?}` (`params` interpolate the comment: the finale's `{number}`), `spor:answered {id,
@@ -71,7 +71,7 @@ the boss fell (`canOpenUpdate`). In the base only the HUD tap opens it.
 - Hero: `skill:cast {slot, skill, free, aim}`, `ultimate:cast {heroId, ultimateId, x, y}`, `skill:fx {kind, x, y, x2, y2, r}`, `summon:expired`,
   `player:levelup`, `update:ready`, `player:died`, `player:unsuspended`.
 - Presentation: `footnote {text, correction?}` (main prints `correction` as a correction), `footnote:added {n, text, correction}`, `footnote:retract`
-  (main calls `Footnotes.retract()`: the last note struck in red, `.fn.struck`, kept struck in the history), `stamp {text, x, y, quiet?, away?}`
+  (main calls `Footnotes.retract()`: the last note struck in red, `.fn.struck`, kept struck in the history), `stamp {text, x, y, quiet?, away?: StampAway}` (`{x, y}` a figure kept STAMP_CLEAR off; with `up/down/downPx` a drawing the slanted frame must clear, the finale's desk)
   (`quiet`: audio plays no thud; `away`: a point it must not cover), `margin:note {text, x, y, ttl?}`, `law:trigger`, `law:ask`, `pickup:taken`.
 - Campaign: `campaign:advanced {from, to, finale}`, `case:closed` (both from `settleCampaign` on `run:ended 'ukonczono'`).
 - Elites: `elite:named {id, x, y, name}`, `elite:slain {id, x, y, name, minTier}` (no sound yet).
@@ -88,7 +88,7 @@ the boss fell (`canOpenUpdate`). In the base only the HUD tap opens it.
   `BaseView {frame(s), ink}`; `game.ts` passes `planet: questPlanet(s)`. Base HUD hides Tunel, Potw. and pads (`.pads.in-base`);
   `holdBase`/`releaseBase` around a station sheet. Board `ui/board.ts open(meta, quests?)`. Desk lines `[data-desk=...]`: Nowe zgłoszenie, `roster`,
   `karta`, `konfiguracja`, `osobowa`, `archiwum`, `export|import`. `go('settings')` opens pause + settings. `world/tunnel.ts`: pure `planOpen,
-  stepTunnel, isOnHole, closeFor, fateOfHeldRun, createRunHold, carryPurse`, thin `openTunnel, closeTunnel, tickTunnel, bindTunnel, cutBaseHole`.
+  stepTunnel, isOnHole, closeFor, fateOfHeldRun, createRunHold, carryPurse` (purse, bag, gear, awizos and the hero's progress changed in the base: permissions, potwierdzenia, updates, pads, paragraphs, ultimate, specialization), thin `openTunnel, closeTunnel, tickTunnel, bindTunnel, cutBaseHole`.
   `returnFromTunnel` adopts the held run (`tunnelFx.restore(pageIndex)`, `show(...)`); another ticket, the bookmark or a file change settles it.
   `render/tunnelFx.ts bindTunnelFx(bus, {page, pageWidth})` -> unbind + `show(x, y, animate?, page?)`, `restore`, `tapes`. Pause:
   `Game.pause()/resume()` (status `paused`, input off, `Loop.pause()`); lines `[data-pause=resume|settings|skills|paragraphs|report|end|exit]` (report
@@ -205,7 +205,7 @@ must keep these skill ids or remap `UNIQUES`: program95 `wirowanie` §3, pralnia
 `zaokraglenie` §3. `heroes/grants.ts`: **every skill read goes through `rankOf(s, i)`** (update + item ranks, may exceed 3; a worn grant installs its
 skill) **and `patchAt(s, i)`** (run paragraph, a higher carried one, set patches laid on); `paragraphAt`, `heroOfSkill`, `layPatch`. Never read
 `s.hero.ranks`/`s.hero.patch` directly in a skill.
-**Przesyłka** `items/delivery.ts`: `Awizo {n, item, page, age, seed?, komisja?}` in `Player.awizos` (saved as `Character.awizos`, carried by
+**Przesyłka** `items/delivery.ts`: `Awizo {n, item, page, age, seed?, komisja?, fresh?}` (`fresh`: at the base but reached it during a run; that run's end files it without ageing) in `Player.awizos` (saved as `Character.awizos`, carried by
 `world/tunnel.ts carryPurse`). `sendByPost(s, bus, rng, item)` (from `dropLoot`, never a boss): a set piece or unique always, a rzadki at
 `RZADKI_AWIZO_CHANCE` (then `items/generate.ts freeVersionOf`, the only free-version channel), one per page; `page` = `paczkomatPage(s)` (kiosk page
 ahead, else 0 = base). `tickDelivery(s, bus, dt)` (from `updateLoot`): near the kiosk (`CODE_REACH`, `CODE_DELAY`) the item enters the bag

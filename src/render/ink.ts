@@ -278,13 +278,16 @@ export function stampSize(text: string, size = 17): { w: number; h: number } {
   return { w: text.length * (size * 1.06 + 2) + 30, h: size + 24 };
 }
 
+/** A stamp is slammed at a slant of up to this many degrees either way. */
+export const STAMP_TILT_DEG = 7;
+
 /** A red rubber stamp slammed onto (x, y): scale 1.4 -> 1 in 120 ms, rough coverage via a mask. */
 export function stamp(text: string, x: number, y: number, opts: StampOptions = {}): SVGGElement {
   const parent = opts.parent ?? fx();
   const size = opts.fontSize ?? 17;
   const label = text.toLocaleUpperCase('pl');
   const { w, h } = stampSize(text, size);
-  const rot = opts.rotation ?? pen.range(-7, 7);
+  const rot = opts.rotation ?? pen.range(-STAMP_TILT_DEG, STAMP_TILT_DEG);
   const grain = pen.range(0, 360);
   const place = el('g', {});
   const masked = el('g', { transform: `rotate(${n2(grain)})` });

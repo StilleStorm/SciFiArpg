@@ -1,6 +1,7 @@
 /** Movement primitives: dash, teleport, pull, push. */
 import type { Enemy } from '../../entities/types';
 import { resolveMove } from '../../world/pages';
+import { hitSkill } from '../hitSource';
 import type { Ctx, Point } from './ctx';
 import { fx } from './ctx';
 
@@ -28,7 +29,8 @@ export function dash(c: Ctx, o: DashOpts): void {
   const speed = o.len / o.time;
   if (o.kind === 'dash') s.hero.dash = { dx: o.dx, dy: o.dy, left: o.time, speed, drag: o.drag ?? null, rank: o.rank };
   else {
-    s.hero.roll = { dx: o.dx, dy: o.dy, left: o.time, speed, hit: [], rank: o.rank };
+    const skill = hitSkill();
+    s.hero.roll = { dx: o.dx, dy: o.dy, left: o.time, speed, hit: [], rank: o.rank, ...(skill !== null ? { skill } : {}) };
     p.target = null;
     if (o.face && Math.abs(o.dx) > 0.2) p.facing = o.dx > 0 ? 1 : -1;
   }

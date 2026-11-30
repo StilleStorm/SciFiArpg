@@ -89,6 +89,8 @@ export interface Roll {
   /** Ids of the enemies already struck by this roll. */
   hit: number[];
   rank: number;
+  /** The skill whose cast (not free) started it: its hits count as that skill's (heroes/hitSource.ts). */
+  skill?: number;
 }
 
 /** The enemy that circles Nalesnik after an Orbita: it eases onto the circle, then goes round at a fixed rate. */

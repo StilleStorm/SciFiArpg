@@ -11,9 +11,10 @@ import { fireAuto } from '../heroes/auto';
 import { isRebuttal } from '../combat/claims';
 import { killFill, meterGain, METER_REBUTTAL } from '../combat/meter';
 import { heroDef } from '../heroes/defs';
-import { dealtMul } from '../heroes/quirks';
+import { blowDeferred, dealtMul } from '../heroes/quirks';
 import { absorbShield, playerDamageMul } from '../heroes/shield';
 import { onPlayerBlow } from './recovery';
+import { hitSkill } from '../heroes/hitSource';
 import { wearerDefence } from '../items/stats';
 
 type Fighter = Player | Enemy;
@@ -64,10 +65,11 @@ export function applyDamage(s: RunState, bus: Bus, defender: Fighter, amount: nu
   if (defender.kind === 'enemy' && defender.defect) learnDefect(s, defender.defect);
   if (defender.kind === 'player') amount = absorbShield(defender, amount);
   if (amount <= 0) return false;
-  if (defender.kind === 'player') onPlayerBlow(s, bus, amount); // regen pauses; a held potwierdzenie may be used first
+  if (defender.kind === 'player') onPlayerBlow(s, bus, amount, blowDeferred(s)); // regen pauses; a held potwierdzenie may be used first (not on a blow booked for later)
   defender.hp -= amount;
   const payload = { x: defender.x, y: defender.y, amount, crit };
-  if (defender.kind === 'enemy') bus.emit('enemy:hit', { id: defender.id, ...payload });
+  const skill = hitSkill();
+  if (defender.kind === 'enemy') bus.emit('enemy:hit', { id: defender.id, ...payload, ...(skill !== null ? { skill } : {}) });
   else bus.emit('player:hit', payload);
   if (defender.hp > 0) {
     if (defender.kind === 'enemy') {

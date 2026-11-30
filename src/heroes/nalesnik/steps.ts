@@ -9,6 +9,7 @@ import type { Enemy, Zone } from '../../entities/types';
 import { rtOf } from '../../enemies/runtime';
 import { resolveMove } from '../../world/pages';
 import type { RunState } from '../../world/run';
+import { withSkill } from '../hitSource';
 import { effectiveSkill } from '../loadout';
 import { durationOf, enemiesWithin, power, skillDamage, touchStatus } from '../helpers';
 import { gatherMass, taken } from './hits';
@@ -81,7 +82,7 @@ export function stepRoll(s: RunState, bus: Bus, dt: number): void {
   for (const e of enemiesWithin(s, p.x, p.y, p.r + 4)) {
     if (roll.hit.includes(e.id)) continue;
     roll.hit.push(e.id);
-    skillDamage(s, bus, e, type, ORBITA_DAMAGE * power(s, 0));
+    withSkill(roll.skill ?? null, () => skillDamage(s, bus, e, type, ORBITA_DAMAGE * power(s, 0)));
     // the first one that is still there and is not a boss goes into orbit
     if (!s.hero.orbit && !e.boss && s.enemies.includes(e)) catchSatellite(s, bus, e);
   }

@@ -1,5 +1,10 @@
 export type Side = 'l' | 'r' | 't' | 'b';
 /** Why a service tunnel closed (world/tunnel.ts): the player came back, a second one was cut, he died, the run ended, or the page turned. */
+/**
+ * What a stamp keeps clear of (render/bindings.ts placeStamp): a point (the hero's figure, STAMP_CLEAR above or below its centre), or with
+ * `up`/`down` a drawing reaching that far above / below the point (world units; `downPx` css px more below, a label printed at screen size).
+ */
+export type StampAway = { x: number; y: number; up?: number; down?: number; downPx?: number };
 export type TunnelCloseReason = 'return' | 'second' | 'death' | 'end' | 'page';
 export type Screen = 'title' | 'run' | 'death' | 'baza' | 'ticket' | 'settings' | 'profile';
 
@@ -17,7 +22,8 @@ export interface GameEvents {
   'run:bookmarked': { pageIndex: number };
   'player:hit': { x: number; y: number; amount: number; crit: boolean };
   'player:died': { x: number; y: number };
-  'enemy:hit': { id: number; x: number; y: number; amount: number; crit: boolean };
+  /** `skill`: the skill index whose cast (or what it left behind) dealt the hit; absent for an auto-attack and everything else (heroes/hitSource.ts). */
+  'enemy:hit': { id: number; x: number; y: number; amount: number; crit: boolean; skill?: number };
   'enemy:miss': { id: number };
   /** An attack was started (hit or miss): once per attempt. A ranged attack reports the moment of firing, not of landing. render/attackFx.ts draws it. */
   'attack:started': {
@@ -44,7 +50,7 @@ export interface GameEvents {
    * A stamp on the page. `quiet`: another sound carries it (an ultimate's recipe ends in its own thud), audio does not play the stamp.
    * `away`: a point the stamp must not cover (the hero who cast it); render keeps every stamp inside the view.
    */
-  stamp: { text: string; x: number; y: number; quiet?: boolean; away?: { x: number; y: number } };
+  stamp: { text: string; x: number; y: number; quiet?: boolean; away?: StampAway };
   /** A short handwritten note in the margin next to world x, y (text is already translated). */
   'margin:note': { text: string; x: number; y: number; ttl?: number };
   'run:ended': { outcome: 'zgloszenie' | 'petla' | 'zawieszenie' | 'ukonczono' };

@@ -141,6 +141,11 @@ export interface Awizo {
   seed?: number;
   /** Sent by the Komisja (a side ticket's reward). */
   komisja?: boolean;
+  /**
+   * At the base already, but reached it during a run (sent "do paczkomatu w bazie", or a given-up ticket's parcel moved there): the end
+   * of that run does not age it, so it waits `AWIZO_RUNS_AT_BASE` runs after it like a page parcel. Absent in older saves (they age as before).
+   */
+  fresh?: true;
 }
 
 export const emptyStats = (): StatBlock => ({

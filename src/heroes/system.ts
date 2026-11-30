@@ -15,6 +15,7 @@ import { durationOf, enemiesWithin, nearestEnemy, patchOf, power, setExistence, 
 import { FOAM_RADIUS } from './numbers';
 import { knockback } from '../systems/combat';
 import { effectiveSkill } from './loadout';
+import { withSkill } from './hitSource';
 import { lineHit } from './kartograf/hits';
 import { stepFlag, stepGravity, stepOrbit, stepRoll } from './nalesnik/steps';
 import { bindNumerBonus, landStart, stepLegend, stepMoon, stepNumer, stepReading, stepScale, stepTide, syncMoonUpor } from './steps2';
@@ -280,7 +281,7 @@ function stepProjectiles(s: RunState, bus: Bus, dt: number): void {
     if (!done && !s.law.botTime) {
       for (const e of enemiesWithin(s, pr.x, pr.y, pr.r)) {
         if (pr.passed?.includes(e.id)) continue;
-        if (projectileHit(s, bus, pr, e)) {
+        if (withSkill(pr.skill ?? null, () => projectileHit(s, bus, pr, e))) {
           done = true;
           break;
         }

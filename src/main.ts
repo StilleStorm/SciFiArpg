@@ -18,7 +18,7 @@ import { installPaper } from './render/paper';
 import { createWobble, getStage, setTheme } from './render/stage';
 import { tickTweens } from './render/tween';
 import { bindAutosave, savable, settleRun, withBookmark, withCharacter, withoutBookmark } from './save/autosave';
-import { markRewritten } from './save/history';
+import { markRewritten, nextTicketNumber } from './save/history';
 import { bugDump, copyText, deviceInfo, requestPersistence } from './save/export';
 import { loadMeta, saveMeta, type Settings } from './save/save';
 import { installTestHook } from './testHook';
@@ -67,7 +67,6 @@ import { planStopTravel } from './world/stops';
 import type { Bookmark } from './save/bookmark';
 import type { RunOptions, RunState } from './world/run';
 import { bindTunnel, carryPurse, closeFor, closeTunnel, createRunHold, cutBaseHole, fateOfHeldRun, openTunnel, type LeaveAction } from './world/tunnel';
-import { TICKET_BASE } from './world/ticket';
 
 const stage = getStage();
 guardGhostClicks(); // a tap that opens a sheet on pointerdown must not click the sheet's button under the finger
@@ -329,7 +328,7 @@ function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): vo
       footnotes.reset();
       setOfficeOpen(null);
       // A resumed ticket keeps its number; the saved character (gear, purse, level, updates) is applied before the stats.
-      const s = game.start(seed, { ...(opts.resume ? {} : { ticketNumber: TICKET_BASE + meta.history.length }), heroId: meta.heroId, character: meta.character, ...opts });
+      const s = game.start(seed, { ...(opts.resume ? {} : { ticketNumber: nextTicketNumber(meta) }), heroId: meta.heroId, character: meta.character, ...opts });
       notesFor = `${s.seed}:${s.ticket.number}`;
       hud.invalidate();
       break;
@@ -414,7 +413,7 @@ function enterBase(over: { seed?: number; number?: number; plan?: TicketPlan; ca
   const held = hold.peek();
   const b = meta.bookmark;
   const seed = over.seed ?? (held ? held.seed : b ? b.seed : nextSeed);
-  const number = over.number ?? (held ? held.ticket.number : b && !over.seed ? b.ticketNumber : TICKET_BASE + meta.history.length);
+  const number = over.number ?? (held ? held.ticket.number : b && !over.seed ? b.ticketNumber : nextTicketNumber(meta));
   if (game.state && game.state !== held) game.stop();
   if (`${seed}:${number}` !== notesFor) {
     footnotes.reset();
@@ -687,7 +686,7 @@ bus.on('run:ended', (e) => {
   save(settleRun(meta, s, e.outcome)); // Historia entry, the character as it ended, the bookmark torn up
   game.stop();
   nextSeed = freshSeed(); // the next ticket is another planet
-  const caseClosed = e.outcome === 'ukonczono' && s.plan?.kind === 'final';
+  const caseClosed = e.outcome === 'ukonczono' && s.plan?.kind === 'final' && s.campaign?.caseClosed === true; // the campaign closed the case (world/campaign.ts settled it first)
   go('baza');
   // the final footnote (STORY 8.4) is printed again on the base it returns to: the run's slip is cleared with the new ticket, and the note
   // is the one the player is meant to read at leisure (its last sentence is the hook for "Sprawę wznowiono")
@@ -904,13 +903,27 @@ function clearPause(): void {
 /** Wyjdź on the pause sheet: the roster of case files; go() settles the live base or run and any held run into this file first (settleForRoster). */
 function exitToRoster(): void {
   if (!live()) return;
+  fileWonRun();
   rosterFrom = 'baza';
   go('profile');
+}
+
+/**
+ * The boss fell and the 2.8 s to the closing stamp's end are running (`victoryAt`): Zakończ, a stop-post tap or Wyjdź in that
+ * window files the win at once (`run:ended 'ukonczono'`, the same path as the clock), so the ticket is never bookmarked instead.
+ */
+function fileWonRun(): boolean {
+  const s = game.state;
+  if (screen !== 'run' || !s || s.phase !== 'run' || s.victoryAt === null || s.victoryAt < 0) return false;
+  s.victoryAt = -1;
+  bus.emit('run:ended', { outcome: 'ukonczono' });
+  return true;
 }
 
 /** Zakończ zgłoszenie: the character and a bookmark are saved, the run is dropped, back to the base. */
 function endTicket(): void {
   if (screen !== 'run' || !game.state) return;
+  if (fileWonRun()) return;
   autosave.save();
   closeTunnel(game.state, bus, closeFor('abandon'));
   game.stop();
@@ -1135,7 +1148,7 @@ installTestHook({
   travelToStop,
   acceptTicket: () => acceptNow(),
   setCampaignView: (v) => (campaignOverride = v),
-  showCard: (kind) => showCard(TICKET_BASE + meta.history.length, kind),
+  showCard: (kind) => showCard(nextTicketNumber(meta), kind),
   priority: () => game.state?.plan?.priority ?? DEFAULT_PRIORITY,
   notes: () => footnotes.recent(60),
   changeSettings: (patch) => {

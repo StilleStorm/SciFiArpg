@@ -1,10 +1,11 @@
 import { createRng } from '../core/rng';
-import type { Bus, Side } from '../core/events';
+import type { Bus, Side, StampAway } from '../core/events';
 import { t } from '../i18n';
 import { PAGE_H, PAGE_INSET, PAGE_W } from '../world/pages';
 import { bindAttackFx } from './attackFx';
 import { bindDamageNumbers } from './damageNumbers';
-import { blot, marginNote, restrike, stamp, stampSize, strike, type Box } from './ink';
+import { blot, marginNote, restrike, stamp, stampSize, STAMP_TILT_DEG, strike, type Box } from './ink';
+import { viewZoom } from './camera';
 import { avoidBoxes } from './keepOut';
 import { queueStamp } from './stampQueue';
 import type { Views } from './view';
@@ -50,7 +51,9 @@ const STAMP_MY = 12;
 /**
  * Where a stamp of w x h asked for at (x, y) lands: inside `view` (with a margin for the slight rotation), off every one of
  * `blocks` (the pads and margin notes, world units, `keepOutBlocks`), and when `away` is given, at least STAMP_CLEAR above
- * or below it (the other side of the hero when the edge of the view pushed it back on him). Pure.
+ * or below it (the other side of the hero when the edge of the view pushed it back on him). An `away` with `up`/`down` is a drawing
+ * (the desk and its label): the stamp's frame, at its steepest slant, must end above its top or start below its bottom (Q1-60);
+ * when no spot in the view does, the one that covers least of it. `zoom` turns `downPx` into units. Pure.
  */
 export function placeStamp(
   x: number,
@@ -58,8 +61,9 @@ export function placeStamp(
   w: number,
   h: number,
   view: Rect | null,
-  away?: { x: number; y: number },
+  away?: StampAway,
   blocks: readonly Rect[] = [],
+  zoom = 1,
 ): { x: number; y: number } {
   if (!view) return { x, y };
   const free = { x0: view.x0 + STAMP_MX, y0: view.y0 + STAMP_MY, x1: view.x1 - STAMP_MX, y1: view.y1 - STAMP_MY };
@@ -68,6 +72,19 @@ export function placeStamp(
     return { x: cx + dx, y: cy + dy };
   };
   if (!away) return put(x, y);
+  if (away.up !== undefined || away.down !== undefined) {
+    const tilt = (STAMP_TILT_DEG * Math.PI) / 180;
+    const half = (w * Math.sin(tilt) + h * Math.cos(tilt)) / 2; // the drawn frame's half height at the steepest slant
+    const top = away.y - (away.up ?? 0);
+    const bottom = away.y + (away.down ?? 0) + (away.downPx ?? 0) / Math.max(1e-3, zoom);
+    const overlap = (at: { y: number }): number => Math.max(0, Math.min(at.y + half, bottom) - Math.max(at.y - half, top));
+    let least = put(x, y);
+    for (const at of [least, put(x, top - half - 2), put(x, bottom + half + 2)]) {
+      if (overlap(at) === 0) return at;
+      if (overlap(at) < overlap(least)) least = at;
+    }
+    return least;
+  }
   let best = put(x, y);
   for (const at of [best, put(x, away.y - 130), put(x, away.y + 130)]) {
     if (Math.abs(at.y - away.y) >= STAMP_CLEAR) return at;
@@ -136,7 +153,7 @@ export function bindFx(
       let size = 17;
       if (v) while (size > 11 && stampSize(e.text, size).w > v.x1 - v.x0 - 2 * STAMP_MX - 16) size--;
       const { w, h } = stampSize(e.text, size);
-      const at = placeStamp(e.x, e.y, w, h, v, e.away, blocks());
+      const at = placeStamp(e.x, e.y, w, h, v, e.away, blocks(), viewZoom());
       stamp(e.text, at.x, at.y, size < 17 ? { fontSize: size } : {});
     });
   });

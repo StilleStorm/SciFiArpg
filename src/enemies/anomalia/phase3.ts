@@ -9,6 +9,7 @@ import type { Bus } from '../../core/events';
 import type { Enemy } from '../../entities/types';
 import { t } from '../../i18n';
 import { killEnemy } from '../../systems/combat';
+import { LABEL_DY, LABEL_H_PX, STATION_BOX } from '../../world/base';
 import type { RunState } from '../../world/run';
 import { rtOf } from '../runtime';
 import { EXISTENCE_FLOOR, EXISTENCE_PER_REPLY, LAST_HP, makeBody, note, swapBody } from './bodies';
@@ -62,8 +63,10 @@ export function tickLast(s: RunState, bus: Bus, f: Finale, e: Enemy): boolean {
  */
 export function closeCase(s: RunState, bus: Bus, f: Finale, e: Enemy): void {
   f.stage = 'done';
-  // on clean paper above the desk, not over its hatching; where the view has no room above it (landscape), below it (`away`: clear of the desk)
-  bus.emit('stamp', { text: t('story.finale.phase3.stamp'), x: f.desk.x, y: f.desk.y - STAMP_ABOVE_DESK, away: { x: f.desk.x, y: f.desk.y } });
+  // on clean paper above the desk, not over its hatching; where the view has no room above it (landscape), below it (`away`: clear of the
+  // desk's drawing and its label, whatever the stamp's slant)
+  const desk = { x: f.desk.x, y: f.desk.y, up: -STATION_BOX.biurko.y0, down: LABEL_DY.biurko, downPx: LABEL_H_PX };
+  bus.emit('stamp', { text: t('story.finale.phase3.stamp'), x: f.desk.x, y: f.desk.y - STAMP_ABOVE_DESK, away: desk });
   silenceSpor(s, e);
   killEnemy(s, bus, e);
   bus.emit('footnote', { text: t('story.finale.phase3.close') });

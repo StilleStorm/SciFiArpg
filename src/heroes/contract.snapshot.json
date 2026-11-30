@@ -6481,6 +6481,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -6967,6 +6968,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -7453,6 +7455,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -7990,6 +7993,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -8000,6 +8004,7 @@
      "amount": 6,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -8010,6 +8015,7 @@
      "amount": 6,
      "crit": false,
      "id": 8,
+     "skill": 6,
      "x": 800,
      "y": 710
     }
@@ -8020,6 +8026,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -8030,6 +8037,7 @@
      "amount": 6,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -8040,6 +8048,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -8050,6 +8059,7 @@
      "amount": 6,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -8060,6 +8070,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -8070,6 +8081,7 @@
      "amount": 6,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -8080,6 +8092,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -8621,6 +8634,7 @@
      "amount": 6,
      "crit": false,
      "id": 11,
+     "skill": 6,
      "x": 680,
      "y": 740
     }
@@ -8631,6 +8645,7 @@
      "amount": 6,
      "crit": false,
      "id": 11,
+     "skill": 6,
      "x": 680,
      "y": 740
     }
@@ -8641,6 +8656,7 @@
      "amount": 6,
      "crit": false,
      "id": 11,
+     "skill": 6,
      "x": 680,
      "y": 740
     }
@@ -8651,6 +8667,7 @@
      "amount": 6,
      "crit": false,
      "id": 8,
+     "skill": 6,
      "x": 800,
      "y": 710
     }
@@ -8661,6 +8678,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -8671,6 +8689,7 @@
      "amount": 6,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -9208,6 +9227,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -9218,6 +9238,7 @@
      "amount": 6,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -9228,6 +9249,7 @@
      "amount": 6,
      "crit": false,
      "id": 8,
+     "skill": 6,
      "x": 800,
      "y": 710
     }
@@ -9238,6 +9260,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -9248,6 +9271,7 @@
      "amount": 6,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -9258,6 +9282,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -9268,6 +9293,7 @@
      "amount": 6,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -9278,6 +9304,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -9288,6 +9315,7 @@
      "amount": 6,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -9298,6 +9326,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -15852,6 +15881,7 @@
      "passed": [],
      "pierce": 99,
      "r": 7,
+     "skill": 0,
      "ttl": 0.62,
      "vx": 680,
      "vy": 0,
@@ -16115,6 +16145,7 @@
      "amount": 10,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -16125,6 +16156,7 @@
      "amount": 14,
      "crit": false,
      "id": 4,
+     "skill": 0,
      "x": 750,
      "y": 820
     }
@@ -16356,6 +16388,7 @@
      "passed": [],
      "pierce": 99,
      "r": 7,
+     "skill": 0,
      "ttl": 0.62,
      "vx": 544,
      "vy": -408,
@@ -16621,6 +16654,7 @@
      "amount": 10,
      "crit": false,
      "id": 11,
+     "skill": 0,
      "x": 680,
      "y": 740
     }
@@ -16850,6 +16884,7 @@
      "passed": [],
      "pierce": 99,
      "r": 7,
+     "skill": 0,
      "ttl": 0.62,
      "vx": 680,
      "vy": 0,
@@ -17113,6 +17148,7 @@
      "amount": 10,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -17123,6 +17159,7 @@
      "amount": 14,
      "crit": false,
      "id": 4,
+     "skill": 0,
      "x": 750,
      "y": 820
     }
@@ -21045,6 +21082,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 3,
      "x": 660,
      "y": 800
     }
@@ -21550,6 +21588,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 3,
      "x": 660,
      "y": 800
     }
@@ -22059,6 +22098,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 3,
      "x": 660,
      "y": 800
     }
@@ -25601,6 +25641,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -26085,6 +26126,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -26573,6 +26615,7 @@
      "amount": 6,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -30730,6 +30773,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 4,
      "x": 861.6,
      "y": 800
     }
@@ -31218,6 +31262,7 @@
      "amount": 13,
      "crit": false,
      "id": 11,
+     "skill": 4,
      "x": 841.28,
      "y": 619.04
     }
@@ -31702,6 +31747,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 4,
      "x": 861.6,
      "y": 800
     }
@@ -32192,6 +32238,7 @@
      "amount": 10,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -32213,6 +32260,7 @@
      "amount": 10,
      "crit": false,
      "id": 3,
+     "skill": 5,
      "x": 710,
      "y": 770
     }
@@ -32703,6 +32751,7 @@
      "amount": 10,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -32724,6 +32773,7 @@
      "amount": 10,
      "crit": false,
      "id": 3,
+     "skill": 5,
      "x": 710,
      "y": 770
     }
@@ -33214,6 +33264,7 @@
      "amount": 10,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -33235,6 +33286,7 @@
      "amount": 10,
      "crit": false,
      "id": 3,
+     "skill": 5,
      "x": 710,
      "y": 770
     }
@@ -38272,6 +38324,7 @@
      "hit": [],
      "left": 0.5,
      "rank": 0,
+     "skill": 0,
      "speed": 460
     },
     "roundReadyAt": 0,
@@ -38587,6 +38640,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -38608,6 +38662,7 @@
      "amount": 13,
      "crit": false,
      "id": 3,
+     "skill": 0,
      "x": 710,
      "y": 770
     }
@@ -38618,6 +38673,7 @@
      "amount": 13,
      "crit": false,
      "id": 4,
+     "skill": 0,
      "x": 750,
      "y": 820
     }
@@ -38803,6 +38859,7 @@
      "hit": [],
      "left": 0.5,
      "rank": 0,
+     "skill": 0,
      "speed": 460
     },
     "roundReadyAt": 0,
@@ -39120,6 +39177,7 @@
      "amount": 13,
      "crit": false,
      "id": 11,
+     "skill": 0,
      "x": 680,
      "y": 740
     }
@@ -39314,6 +39372,7 @@
      "hit": [],
      "left": 0.5,
      "rank": 0,
+     "skill": 0,
      "speed": 460
     },
     "roundReadyAt": 0,
@@ -39629,6 +39688,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 660,
      "y": 800
     }
@@ -39650,6 +39710,7 @@
      "amount": 13,
      "crit": false,
      "id": 3,
+     "skill": 0,
      "x": 710,
      "y": 770
     }
@@ -39660,6 +39721,7 @@
      "amount": 13,
      "crit": false,
      "id": 4,
+     "skill": 0,
      "x": 750,
      "y": 820
     }
@@ -43477,6 +43539,7 @@
      "amount": 20,
      "crit": false,
      "id": 2,
+     "skill": 8,
      "x": 660,
      "y": 800
     }
@@ -43487,6 +43550,7 @@
      "amount": 20,
      "crit": false,
      "id": 3,
+     "skill": 8,
      "x": 710,
      "y": 770
     }
@@ -43497,6 +43561,7 @@
      "amount": 20,
      "crit": false,
      "id": 4,
+     "skill": 8,
      "x": 750,
      "y": 820
     }
@@ -43507,6 +43572,7 @@
      "amount": 20,
      "crit": false,
      "id": 6,
+     "skill": 8,
      "x": 640,
      "y": 890
     }
@@ -43517,6 +43583,7 @@
      "amount": 20,
      "crit": false,
      "id": 11,
+     "skill": 8,
      "x": 680,
      "y": 740
     }
@@ -44036,6 +44103,7 @@
      "amount": 20,
      "crit": false,
      "id": 2,
+     "skill": 8,
      "x": 660,
      "y": 800
     }
@@ -44046,6 +44114,7 @@
      "amount": 20,
      "crit": false,
      "id": 3,
+     "skill": 8,
      "x": 710,
      "y": 770
     }
@@ -44056,6 +44125,7 @@
      "amount": 20,
      "crit": false,
      "id": 4,
+     "skill": 8,
      "x": 750,
      "y": 820
     }
@@ -44066,6 +44136,7 @@
      "amount": 20,
      "crit": false,
      "id": 6,
+     "skill": 8,
      "x": 640,
      "y": 890
     }
@@ -44076,6 +44147,7 @@
      "amount": 20,
      "crit": false,
      "id": 11,
+     "skill": 8,
      "x": 680,
      "y": 740
     }
@@ -44599,6 +44671,7 @@
      "amount": 20,
      "crit": false,
      "id": 2,
+     "skill": 8,
      "x": 660,
      "y": 800
     }
@@ -44609,6 +44682,7 @@
      "amount": 20,
      "crit": false,
      "id": 3,
+     "skill": 8,
      "x": 710,
      "y": 770
     }
@@ -44619,6 +44693,7 @@
      "amount": 20,
      "crit": false,
      "id": 4,
+     "skill": 8,
      "x": 750,
      "y": 820
     }
@@ -44629,6 +44704,7 @@
      "amount": 20,
      "crit": false,
      "id": 6,
+     "skill": 8,
      "x": 640,
      "y": 890
     }
@@ -44639,6 +44715,7 @@
      "amount": 20,
      "crit": false,
      "id": 9,
+     "skill": 8,
      "x": 690,
      "y": 940
     }
@@ -63037,6 +63114,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -63047,6 +63125,7 @@
      "amount": 9,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -63068,6 +63147,7 @@
      "amount": 9,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -63625,6 +63705,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -63635,6 +63716,7 @@
      "amount": 9,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -64167,6 +64249,7 @@
      "amount": 9,
      "crit": false,
      "id": 11,
+     "skill": 6,
      "x": 680,
      "y": 740
     }
@@ -64739,6 +64822,7 @@
      "amount": 9,
      "crit": false,
      "id": 11,
+     "skill": 6,
      "x": 680,
      "y": 740
     }
@@ -65267,6 +65351,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -65277,6 +65362,7 @@
      "amount": 9,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -65298,6 +65384,7 @@
      "amount": 9,
      "crit": false,
      "id": 3,
+     "skill": 6,
      "x": 710,
      "y": 770
     }
@@ -65855,6 +65942,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 6,
      "x": 660,
      "y": 800
     }
@@ -65865,6 +65953,7 @@
      "amount": 9,
      "crit": false,
      "id": 4,
+     "skill": 6,
      "x": 750,
      "y": 820
     }
@@ -70095,6 +70184,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 1,
      "x": 660,
      "y": 800
     }
@@ -70105,6 +70195,7 @@
      "amount": 13,
      "crit": false,
      "id": 5,
+     "skill": 1,
      "x": 530,
      "y": 810
     }
@@ -70115,6 +70206,7 @@
      "amount": 13,
      "crit": false,
      "id": 7,
+     "skill": 1,
      "x": 570,
      "y": 680
     }
@@ -70660,6 +70752,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 1,
      "x": 660,
      "y": 800
     }
@@ -70670,6 +70763,7 @@
      "amount": 9,
      "crit": false,
      "id": 5,
+     "skill": 1,
      "x": 530,
      "y": 810
     }
@@ -71186,6 +71280,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 1,
      "x": 660,
      "y": 800
     }
@@ -71196,6 +71291,7 @@
      "amount": 13,
      "crit": false,
      "id": 5,
+     "skill": 1,
      "x": 530,
      "y": 810
     }
@@ -71206,6 +71302,7 @@
      "amount": 13,
      "crit": false,
      "id": 7,
+     "skill": 1,
      "x": 570,
      "y": 680
     }
@@ -71751,6 +71848,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 1,
      "x": 660,
      "y": 800
     }
@@ -71761,6 +71859,7 @@
      "amount": 9,
      "crit": false,
      "id": 5,
+     "skill": 1,
      "x": 530,
      "y": 810
     }
@@ -72277,6 +72376,7 @@
      "amount": 13,
      "crit": false,
      "id": 2,
+     "skill": 1,
      "x": 660,
      "y": 800
     }
@@ -72287,6 +72387,7 @@
      "amount": 13,
      "crit": false,
      "id": 5,
+     "skill": 1,
      "x": 530,
      "y": 810
     }
@@ -72297,6 +72398,7 @@
      "amount": 13,
      "crit": false,
      "id": 7,
+     "skill": 1,
      "x": 570,
      "y": 680
     }
@@ -72842,6 +72944,7 @@
      "amount": 9,
      "crit": false,
      "id": 2,
+     "skill": 1,
      "x": 660,
      "y": 800
     }
@@ -72852,6 +72955,7 @@
      "amount": 9,
      "crit": false,
      "id": 5,
+     "skill": 1,
      "x": 530,
      "y": 810
     }
@@ -76776,6 +76880,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.238,
      "vx": 420,
      "vy": 0,
@@ -76791,6 +76896,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.235,
      "vx": -336.724,
      "vy": 251.032,
@@ -77086,6 +77192,7 @@
      "amount": 11,
      "crit": false,
      "id": 5,
+     "skill": 5,
      "x": 530,
      "y": 810
     }
@@ -77096,6 +77203,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -77395,6 +77503,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.238,
      "vx": 420,
      "vy": 0,
@@ -77652,6 +77761,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -77885,6 +77995,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.238,
      "vx": 420,
      "vy": 0,
@@ -77900,6 +78011,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.235,
      "vx": -336.724,
      "vy": 251.032,
@@ -78195,6 +78307,7 @@
      "amount": 11,
      "crit": false,
      "id": 5,
+     "skill": 5,
      "x": 530,
      "y": 810
     }
@@ -78205,6 +78318,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -78504,6 +78618,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.238,
      "vx": 420,
      "vy": 0,
@@ -78761,6 +78876,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -78994,6 +79110,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.238,
      "vx": 420,
      "vy": 0,
@@ -79009,6 +79126,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.235,
      "vx": -336.724,
      "vy": 251.032,
@@ -79304,6 +79422,7 @@
      "amount": 11,
      "crit": false,
      "id": 5,
+     "skill": 5,
      "x": 530,
      "y": 810
     }
@@ -79314,6 +79433,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -79613,6 +79733,7 @@
      "passed": [],
      "pierce": 0,
      "r": 5,
+     "skill": 5,
      "ttl": 0.238,
      "vx": 420,
      "vy": 0,
@@ -79870,6 +79991,7 @@
      "amount": 11,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -83582,6 +83704,7 @@
      "amount": 16,
      "crit": false,
      "id": 2,
+     "skill": 3,
      "x": 660,
      "y": 800
     }
@@ -83603,6 +83726,7 @@
      "amount": 16,
      "crit": false,
      "id": 3,
+     "skill": 3,
      "x": 710,
      "y": 770
     }
@@ -83624,6 +83748,7 @@
      "amount": 16,
      "crit": false,
      "id": 4,
+     "skill": 3,
      "x": 750,
      "y": 820
     }
@@ -84141,6 +84266,7 @@
      "amount": 16,
      "crit": false,
      "id": 3,
+     "skill": 3,
      "x": 710,
      "y": 770
     }
@@ -84162,6 +84288,7 @@
      "amount": 16,
      "crit": false,
      "id": 11,
+     "skill": 3,
      "x": 680,
      "y": 740
     }
@@ -84687,6 +84814,7 @@
      "amount": 16,
      "crit": false,
      "id": 2,
+     "skill": 3,
      "x": 660,
      "y": 800
     }
@@ -84708,6 +84836,7 @@
      "amount": 16,
      "crit": false,
      "id": 3,
+     "skill": 3,
      "x": 710,
      "y": 770
     }
@@ -84729,6 +84858,7 @@
      "amount": 16,
      "crit": false,
      "id": 4,
+     "skill": 3,
      "x": 750,
      "y": 820
     }
@@ -90825,6 +90955,7 @@
      "amount": 8,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -90846,6 +90977,7 @@
      "amount": 8,
      "crit": false,
      "id": 3,
+     "skill": 5,
      "x": 710,
      "y": 770
     }
@@ -90867,6 +90999,7 @@
      "amount": 8,
      "crit": false,
      "id": 11,
+     "skill": 5,
      "x": 680,
      "y": 740
     }
@@ -91362,6 +91495,7 @@
      "amount": 8,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -91383,6 +91517,7 @@
      "amount": 8,
      "crit": false,
      "id": 3,
+     "skill": 5,
      "x": 710,
      "y": 770
     }
@@ -91404,6 +91539,7 @@
      "amount": 8,
      "crit": false,
      "id": 11,
+     "skill": 5,
      "x": 680,
      "y": 740
     }
@@ -91899,6 +92035,7 @@
      "amount": 8,
      "crit": false,
      "id": 2,
+     "skill": 5,
      "x": 660,
      "y": 800
     }
@@ -91920,6 +92057,7 @@
      "amount": 8,
      "crit": false,
      "id": 3,
+     "skill": 5,
      "x": 710,
      "y": 770
     }
@@ -91941,6 +92079,7 @@
      "amount": 8,
      "crit": false,
      "id": 11,
+     "skill": 5,
      "x": 680,
      "y": 740
     }
@@ -97395,6 +97534,7 @@
      "amount": 14,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 631,
      "y": 800
     }
@@ -97405,6 +97545,7 @@
      "amount": 14,
      "crit": false,
      "id": 5,
+     "skill": 0,
      "x": 563.658,
      "y": 805.192
     }
@@ -97415,6 +97556,7 @@
      "amount": 14,
      "crit": false,
      "id": 6,
+     "skill": 0,
      "x": 626.191,
      "y": 858.93
     }
@@ -97425,6 +97567,7 @@
      "amount": 14,
      "crit": false,
      "id": 11,
+     "skill": 0,
      "x": 652.8,
      "y": 760.4
     }
@@ -97903,6 +98046,7 @@
      "amount": 14,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 631,
      "y": 800
     }
@@ -97913,6 +98057,7 @@
      "amount": 14,
      "crit": false,
      "id": 5,
+     "skill": 0,
      "x": 563.658,
      "y": 805.192
     }
@@ -97923,6 +98068,7 @@
      "amount": 14,
      "crit": false,
      "id": 6,
+     "skill": 0,
      "x": 626.191,
      "y": 858.93
     }
@@ -97933,6 +98079,7 @@
      "amount": 14,
      "crit": false,
      "id": 11,
+     "skill": 0,
      "x": 652.8,
      "y": 760.4
     }
@@ -98411,6 +98558,7 @@
      "amount": 14,
      "crit": false,
      "id": 2,
+     "skill": 0,
      "x": 631,
      "y": 800
     }
@@ -98421,6 +98569,7 @@
      "amount": 14,
      "crit": false,
      "id": 5,
+     "skill": 0,
      "x": 563.658,
      "y": 805.192
     }
@@ -98431,6 +98580,7 @@
      "amount": 14,
      "crit": false,
      "id": 6,
+     "skill": 0,
      "x": 626.191,
      "y": 858.93
     }
@@ -98441,6 +98591,7 @@
      "amount": 14,
      "crit": false,
      "id": 11,
+     "skill": 0,
      "x": 652.8,
      "y": 760.4
     }

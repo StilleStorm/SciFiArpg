@@ -207,19 +207,19 @@ describe('the effects of three pieces', () => {
     const cast = (): void => bus.emit('skill:cast', { slot: 0, skill: 0, free: false });
     s.time = 10;
     s.hero.cd[0] = 5;
-    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: false });
+    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: false, skill: 0 });
     cast();
     expect(s.hero.cd[0]).toBe(5);
-    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: true });
+    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: true, skill: 0 });
     cast();
     expect(s.hero.cd[0]).toBe(0);
     s.hero.cd[0] = 5;
     s.time = 11;
-    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: true });
+    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: true, skill: 0 });
     cast();
     expect(s.hero.cd[0]).toBe(5); // inside the two seconds
     s.time = 12.5;
-    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: true });
+    bus.emit('enemy:hit', { id: 1, x: 0, y: 0, amount: 5, crit: true, skill: 0 });
     cast();
     expect(s.hero.cd[0]).toBe(0);
   });

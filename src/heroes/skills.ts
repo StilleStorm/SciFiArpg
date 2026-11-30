@@ -11,6 +11,7 @@ import type { RunState } from '../world/run';
 import { AUTO_AIM, fitAim, resolveAim, takeQueuedAim, type Aim, type ResolvedAim } from './aim';
 import { heroDef, skillAt, type PadSlot, type SkillIndex } from './defs';
 import { cooldownOf } from './helpers';
+import { withSkill } from './hitSource';
 import { applyParagraph, withCast, type ParagraphPatch } from './paragraphs';
 import { heroById } from './registry';
 import { withCapstone } from './specializations';
@@ -66,7 +67,7 @@ function cast(s: RunState, bus: Bus, skill: SkillIndex, slot: PadSlot, free: boo
   if (!fn) return false;
   const aimed = fitAim(sk, aim ?? AUTO_AIM);
   const resolved = resolveAim(s, sk, aimed);
-  if (withCast(patch, s.player.id, () => fn(s, bus, def, aimed)) === false) return false;
+  if (withSkill(free ? null : skill, () => withCast(patch, s.player.id, () => fn(s, bus, def, aimed))) === false) return false;
   if (patch?.cost) s.player.hp = Math.max(Math.min(1, s.player.hp), s.player.hp - patch.cost); // the price of the paragraph, never fatal
   if (!free) {
     const total = cooldownOf(s, skill, sk.cooldown);

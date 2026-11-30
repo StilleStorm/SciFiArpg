@@ -38,7 +38,8 @@ const sentOn = new WeakMap<RunState, Set<number>>();
 /** Put a parcel on the post: number it, address it, file it with the player. */
 export function issueAwizo(s: Pick<RunState, 'nextItemNumber' | 'player' | 'seed'>, item: Item, page: number, komisja = false): Awizo {
   item.number = s.nextItemNumber++;
-  const awizo: Awizo = { n: item.number, item, page, age: 0, ...(page > 0 ? { seed: s.seed } : {}), ...(komisja ? { komisja: true } : {}) };
+  // a parcel sent to the base during a run is filed there when the run ends, like a page parcel (the Komisja sends from the base itself)
+  const awizo: Awizo = { n: item.number, item, page, age: 0, ...(page > 0 ? { seed: s.seed } : {}), ...(komisja ? { komisja: true } : {}), ...(page === 0 && !komisja ? { fresh: true as const } : {}) };
   (s.player.awizos ??= []).push(awizo);
   return awizo;
 }
@@ -140,8 +141,9 @@ export function settleAwizos(p: Pick<Player, 'awizos'>): Item[] {
   const returned: Item[] = [];
   const keep: Awizo[] = [];
   for (const a of p.awizos ?? []) {
-    if (a.page > 0) {
+    if (a.page > 0 || a.fresh) {
       a.page = 0;
+      delete a.fresh;
       keep.push(a);
     } else if (++a.age >= AWIZO_RUNS_AT_BASE) returned.push(a.item);
     else keep.push(a);
@@ -182,7 +184,12 @@ export function bindDelivery(bus: Bus, getState: () => RunState | null): void {
   });
   // a ticket that was given up (the desk's "Nowe zgłoszenie", another seed starts): its awizos wait at the base instead of at a page that is gone
   bus.on('run:started', (e) => {
-    for (const a of getState()?.player.awizos ?? []) if (a.page > 0 && a.seed !== undefined && a.seed !== e.seed) a.page = 0;
+    for (const a of getState()?.player.awizos ?? []) {
+      if (a.page > 0 && a.seed !== undefined && a.seed !== e.seed) {
+        a.page = 0;
+        a.fresh = true; // it was away during the base visit before this ticket: its stay at the base starts when this one ends
+      }
+    }
   });
   bus.on('base:entered', () => {
     for (const item of sentBack.splice(0)) bus.emit('footnote', { text: t('economy.paczkomat.returned', { n: item.number }) });

@@ -161,6 +161,8 @@ export interface Projectile extends Base {
   passed?: number[];
   /** Id of the enemy that fired it (an enemy shot; S21: the Nalesnik's Pory returns a share of a skimmed blow to it). */
   from?: number;
+  /** The skill whose cast (not free) fired it: its hits count as that skill's (heroes/hitSource.ts, «Serwis»). */
+  skill?: number;
 }
 
 export interface Pickup extends Base {

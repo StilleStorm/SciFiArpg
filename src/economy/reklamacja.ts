@@ -14,7 +14,7 @@ import { actualOverClaim } from '../items/level';
 import { renameItem } from '../items/rename';
 import { SETS_BY_ID } from '../items/sets';
 import { recomputeStats } from '../items/stats';
-import { MOD_MULTIPLIER, STAT_FLOOR, rollModTier } from '../items/tiers';
+import { MOD_MULTIPLIER, STAT_FLOOR, rollModTier, type ModTier } from '../items/tiers';
 import { STAT_KEYS, addStats, emptyStats, mapStats, type Item, type StatBlock } from '../items/types';
 import { RECLAIM_BASE, RECLAIM_STEP, TIER_PRICE_MUL, ZESTAW_PRICE_MUL } from '../balance/loot';
 import { spendStars } from './stars';
@@ -120,7 +120,9 @@ export function reclaim(p: ReclaimPurse, item: Item, planet: number): ReclaimRes
   if (!spendStars(p, cost)) return { ok: false, reason: 'poor', message: t('economy.reklamacja.poor', { price: cost }) };
 
   const mod = rollModTier(rng, item.level);
-  const take = effectAt(old, item, MOD_MULTIPLIER[item.modTier ?? 1]);
+  // the line comes off at the magnitude it was typed at: the latest reclaim that typed it, else the item's own (Q1-41)
+  const typedAt = [...(item.reklamacje ?? [])].reverse().find((r) => r.typed === oldId)?.mod;
+  const take = effectAt(old, item, (typedAt !== undefined ? MOD_MULTIPLIER[typedAt as ModTier] : undefined) ?? MOD_MULTIPLIER[item.modTier ?? 1]);
   const give = effectAt(next, item, MOD_MULTIPLIER[mod]);
   const delta = emptyStats();
   for (const k of STAT_KEYS) delta[k] = give[k] - take[k];

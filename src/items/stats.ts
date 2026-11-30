@@ -68,7 +68,9 @@ export function recomputeStats(p: Player): void {
   p.stats = stats;
 
   const hpMax = Math.max(1, base.hpMax + sum.racja);
+  // racja moves with its maximum both ways, so taking a racja item off and on again neither heals nor hurts (never below 1 while alive)
   if (hpMax > p.hpMax) p.hp += hpMax - p.hpMax;
+  else if (hpMax < p.hpMax && p.hp > 0) p.hp = Math.max(1, p.hp - (p.hpMax - hpMax));
   p.hpMax = hpMax;
   if (p.hp > hpMax) p.hp = hpMax;
 

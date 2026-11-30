@@ -34,6 +34,8 @@ export interface HeroQuirk {
   racjaBracket?(s: RunState): number | null;
   /** S21: a shot of enemy `from` skimmed off the player (heroes/shield.ts projectileDamageMul < 1); read through heroes/quirks.ts `onSkim` by enemies/projectiles.ts (Nalesnik, Pory). */
   onSkim?(s: RunState, bus: Bus, from: number): void;
+  /** Q1-22: true while a blow taken now is booked for later instead of landing (Pętlowiec, Opóźnienie); read through heroes/quirks.ts `blowDeferred` by systems/combat.ts, so a held potwierdzenie is not spent on it. */
+  defersBlow?(s: RunState): boolean;
 }
 
 export interface HeroSounds {

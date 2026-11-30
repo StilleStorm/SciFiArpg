@@ -35,6 +35,11 @@ export function racjaBracket(s: RunState): number | null {
   return heroById(s.player.heroId).quirk?.racjaBracket?.(s) ?? null;
 }
 
+/** A blow taken now is booked for later by the hero's quirk (Pętlowiec, Opóźnienie), not taken: false for every other hero. */
+export function blowDeferred(s: RunState): boolean {
+  return heroById(s.player.heroId).quirk?.defersBlow?.(s) ?? false;
+}
+
 /** A shot of enemy `from` skimmed off the player: the hero's quirk may answer it (Nalesnik, Pory). */
 export function onSkim(s: RunState, bus: Bus, from: number): void {
   heroById(s.player.heroId).quirk?.onSkim?.(s, bus, from);

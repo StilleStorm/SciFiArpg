@@ -3,6 +3,7 @@ import { createSummon, createZone } from '../../entities/factory';
 import type { Projectile, Summon, Zone } from '../../entities/types';
 import { resolveMove } from '../../world/pages';
 import { nextId } from '../../world/run';
+import { hitSkill } from '../hitSource';
 import type { Ctx } from './ctx';
 
 export interface ProjectileOpts {
@@ -37,6 +38,8 @@ export function projectile(c: Ctx, o: ProjectileOpts): Projectile {
     passed: [],
   };
   if (o.bonusPerPass !== undefined) pr.bonusPerPass = o.bonusPerPass;
+  const skill = hitSkill();
+  if (skill !== null) pr.skill = skill; // fired by a cast: its hits are that skill's
   c.s.projectiles.push(pr);
   return pr;
 }

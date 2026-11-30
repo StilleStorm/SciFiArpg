@@ -17,7 +17,7 @@ import type { DropSource, Item, ItemTier } from '../items/types';
 import { nextId, type RunState } from '../world/run';
 import { isRetired } from '../enemies/anomalia/state';
 import { finalUnique } from '../world/finale';
-import { planetDef, type PriorityId } from '../world/campaign';
+import { CAMPAIGN_LAST, PLANET_COUNT, planetDef, type PriorityId } from '../world/campaign';
 import { makeSetPiece } from '../items/setPieces';
 import type { SetId } from '../items/types';
 import { BOSS_SET_CHANCE, BOSS_UNIQUE_CHANCE, DROP_TIER_WEIGHTS, DROPS, NAMED_PERMISSION_CHANCE, PRIORITY_STAR_MUL, PRIORITY_TIER_SHIFT, SHOP_SET_CHANCE } from '../balance/loot';
@@ -71,9 +71,12 @@ export function rollDropTier(rng: Rng, weights: readonly number[], priority: Pri
   return col === 'zestaw' ? 'rzadki' : col;
 }
 
+/** The final ticket's plan points at planet 1 (its page and clause), but its drops are of the planet its bodies are scaled at (`finaleScale`). */
+const FINALE_DROP_PLANET = Math.min(CAMPAIGN_LAST, PLANET_COUNT - 1);
+
 /** Item level of a drop at this moment of the run (items/level.ts; ITEMS 5.1). A run without a ticket plan counts as planet 1 Normalny. */
 export const dropLevel = (s: RunState, boss = false): number =>
-  ilvlFor({ planet: s.plan?.planet ?? 0, priority: priorityOf(s), pageIndex: s.pageIndex, pageCount: s.pageCount, boss });
+  ilvlFor({ planet: s.plan?.kind === 'final' ? FINALE_DROP_PLANET : (s.plan?.planet ?? 0), priority: priorityOf(s), pageIndex: s.pageIndex, pageCount: s.pageCount, boss });
 
 function scatter(s: RunState, x: number, y: number): { x: number; y: number } {
   const rng = s.rngs.loot;

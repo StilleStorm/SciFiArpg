@@ -71,12 +71,12 @@ export function useHeld(s: RunState, bus: Bus, auto = false, incoming = 0): bool
 
 /**
  * A blow of `amount` is about to be subtracted from racja: note the time (regeneration waits) and, if it would leave
- * less than 15% and a slip is held, use one first.
+ * less than 15% and a slip is held, use one first (not for a blow a quirk books for later, `deferred`).
  */
-export function onPlayerBlow(s: RunState, bus: Bus, amount: number): void {
+export function onPlayerBlow(s: RunState, bus: Bus, amount: number, deferred = false): void {
   const p = s.player;
   p.hurtAt = s.time;
-  if (heldOf(p) > 0 && p.hp - amount < p.hpMax * AUTO_FLOOR) useHeld(s, bus, true, amount);
+  if (!deferred && heldOf(p) > 0 && p.hp - amount < p.hpMax * AUTO_FLOOR) useHeld(s, bus, true, amount);
 }
 
 /** Per step: slips within reach are pulled toward the player; racja comes back slowly after 4 s of calm. */

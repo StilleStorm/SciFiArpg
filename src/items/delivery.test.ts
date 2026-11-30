@@ -212,6 +212,7 @@ describe('the base paczkomat', () => {
   it('settleAwizos reports the items sent back', () => {
     const s = planned(10, 1);
     const a = issueAwizo(s, piece(), 0);
+    delete a.fresh; // already filed at the base by an earlier run's end (Q1-3)
     a.age = 1;
     expect(settleAwizos(s.player)).toEqual([a.item]);
   });

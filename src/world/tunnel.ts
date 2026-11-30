@@ -11,7 +11,13 @@
  */
 import type { Bus, TunnelCloseReason } from '../core/events';
 import { t } from '../i18n';
+import { fixPads } from '../heroes/loadout';
+import { ultRun } from '../heroes/ultimate';
 import { recomputeStats } from '../items/stats';
+import { applyParagraphs } from '../progression/paragraphs';
+import { padsFrom } from '../progression/persist';
+import { applyUpgrade } from '../progression/update';
+import { HELD_CAP } from '../systems/recovery';
 import { highestNumber, type Character } from '../save/character';
 import type { Page } from './pages';
 import type { RunState } from './run';
@@ -192,13 +198,40 @@ export function createRunHold<R extends object>(): RunHold<R> {
 }
 
 /**
+ * What the base can change of the hero besides the purse: a side ticket's permission and potwierdzenia, the Konfiguracja at
+ * the desk (pads, paragraphs, ultimate, specialization) and an update form signed from the HUD (the missing ranks go on
+ * through `applyUpgrade`, the queued levels follow). Racja, statuses, cooldowns and the clock of the held run stay as they are.
+ */
+function carryProgress(s: RunState, c: Character): void {
+  const p = s.player;
+  const h = s.hero;
+  p.permissions = c.permissions.filter((x) => typeof x === 'string');
+  const slips = Math.min(HELD_CAP, Math.max(0, Math.floor(c.potwierdzenia ?? 0)));
+  if (slips > 0) p.potwierdzenia = slips;
+  else if (p.potwierdzenia !== undefined) p.potwierdzenia = 0;
+  for (const [id, rank] of Object.entries(c.upgrades)) {
+    for (let r = h.upgrades[id] ?? 0; r < rank; r++) if (!applyUpgrade(s, id)) break;
+  }
+  h.pendingLevels = Math.max(0, Math.min(99, Math.round(c.pendingLevels)));
+  h.pads = padsFrom(c.pads);
+  fixPads(s);
+  applyParagraphs(s, c.paragraphs);
+  if (c.ultimate) h.ultimateId = c.ultimate;
+  if (c.specialization) h.spec = c.specialization;
+  else delete h.spec;
+  if (c.ultParagraph || h.ult) ultRun(s).para = c.ultParagraph ?? 1;
+}
+
+/**
  * The base has a shop: what the player bought or sold there is in the saved character. When he walks back into the held
  * run, his purse, bag and gear are taken from it (stats recomputed, racja kept), so the next save does not undo the trip.
- * Returns false, and touches nothing, when the character holds exactly what the run holds (the usual case).
+ * The hero's progress changed in the base goes along too (`carryProgress`). Returns false, and touches nothing of the purse,
+ * bag and gear, when the character holds exactly what the run holds (the usual case).
  */
 export function carryPurse(s: RunState, c: Character | undefined): boolean {
   const p = s.player;
   if (!c || c.heroId !== p.heroId) return false;
+  carryProgress(s, c);
   const same = p.gwiazdki === c.gwiazdki && JSON.stringify(p.inventory) === JSON.stringify(c.inventory) && JSON.stringify(p.equipment) === JSON.stringify(c.equipment) && JSON.stringify(p.awizos ?? []) === JSON.stringify(c.awizos ?? []);
   if (same) return false;
   const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -230,9 +263,9 @@ export function cutBaseHole(s: RunState): Tunnel | null {
   return tn;
 }
 
-/** Cut a tunnel HOLE_AHEAD units in front of the player. Replaces (and closes) an open one. False when nothing can be cut now (sheet, form, page turn, dead, the base). */
+/** Cut a tunnel HOLE_AHEAD units in front of the player. Replaces (and closes) an open one. False when nothing can be cut now (sheet, form, page turn, dead, the base, the boss fell). */
 export function openTunnel(s: RunState, bus: Bus): boolean {
-  if (s.phase === 'base' || s.status !== 'running' || s.modal || s.turning || s.player.hp <= 0) return false;
+  if (s.phase === 'base' || s.status !== 'running' || s.modal || s.turning || s.player.hp <= 0 || s.victoryAt !== null) return false;
   const plan = planOpen(s.tunnel, holeSpot(s.page, s.player, playerHeading(s.player)), s.pageIndex);
   if (plan.replaced) closeTunnel(s, bus, closeFor('open'));
   s.tunnel = plan.tunnel;
@@ -251,7 +284,7 @@ export function closeTunnel(s: RunState | null, bus: Bus, reason: TunnelCloseRea
 /** Per step (systems/step.ts): arm the hole, and report `tunnel:entered` on the step the player walks onto it. */
 export function tickTunnel(s: RunState, bus: Bus): void {
   const tn = s.tunnel;
-  if (!tn || s.turning || s.modal || s.status !== 'running') return;
+  if (!tn || s.turning || s.modal || s.status !== 'running' || s.victoryAt !== null) return; // the boss fell: the run is won, the hole takes no one
   const r = stepTunnel(tn, s.player, tunnelPageOf(s));
   s.tunnel = r.tunnel;
   if (r.enter) bus.emit('tunnel:entered');

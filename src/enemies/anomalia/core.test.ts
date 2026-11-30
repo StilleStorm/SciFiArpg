@@ -460,7 +460,7 @@ describe('phase 3: existence and the closing stamp', () => {
     const sp = names(c, 'stamp')[0]?.payload as { x: number; y: number; away?: { x: number; y: number } };
     const desk = deskOf(c.s.page);
     expect(desk.y - sp.y).toBeGreaterThanOrEqual(80);
-    expect(sp.away).toEqual(desk);
+    expect(sp.away).toMatchObject(desk); // the desk point, with the reach of its drawing (Q1-60)
     const n = c.notes();
     const tail = n.slice(-3);
     expect(tail).toEqual([t('story.finale.phase3.close'), t('story.finale.hero.konsultant'), t('story.finale.footnote')]);

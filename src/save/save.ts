@@ -3,6 +3,7 @@ import type { Theme } from '../render/stage';
 import type { LawId } from '../world/laws';
 import { toBookmark, type Bookmark } from './bookmark';
 import type { Item } from '../items/types';
+import { toCampaign } from '../world/campaign';
 import { characterFromOldSave, emptyCharacter, isHeroId, toCharacter, type Character } from './character';
 
 export const SAVE_KEY = 'zgloszenie.meta';
@@ -192,7 +193,9 @@ function toRecord(raw: unknown, taken: readonly CharacterRecord[]): CharacterRec
   const id = typeof rawId === 'string' && rawId !== '' && !taken.some((r) => r.id === rawId) ? rawId : nextCharacterId(taken);
   const rawName = typeof raw['name'] === 'string' ? raw['name'].trim().slice(0, NAME_MAX) : '';
   const name = rawName !== '' && !taken.some((r) => r.name === rawName) ? rawName : nextCaseName(taken);
-  const bookmark = toBookmark(raw['bookmark']);
+  let bookmark = toBookmark(raw['bookmark']);
+  // a finale bookmark of a case reopened since (a longer campaign): the campaign has no return ticket to close, so the desk offers a fresh ticket instead
+  if (bookmark?.plan?.kind === 'final' && !toCampaign(character.campaign).finalTicket) bookmark = null;
   return { id, name, character, ...(bookmark ? { bookmark } : {}), history: toHistory(raw['history']), archive: toItems(raw['archive'], ARCHIVE_CAP) };
 }
 
