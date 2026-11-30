@@ -56,14 +56,17 @@ export function attack(s: RunState, bus: Bus, attacker: Fighter, defender: Fight
 /** Subtract racja, emit the hit event, and handle death. Returns true if the defender died. */
 export function applyDamage(s: RunState, bus: Bus, defender: Fighter, amount: number, crit: boolean, type?: DamageType, credit = true): boolean {
   const rebuttal = credit && type !== undefined && defender.kind === 'enemy' && isRebuttal(defender.claim, type);
-  ({ amount, crit } = modifyDamage(bus, defender, amount, crit, type, s)); // claims, existence, zgloszony
   if (credit && defender.kind === 'enemy' && amount > 0) {
     const mul = dealtMul(s, defender); // the hero's quirk (Kartograf, Odleglosc w linii prostej)
     if (mul !== 1) amount = Math.max(1, Math.round(amount * mul));
   }
+  // claims, existence, zgloszony, and the Anomalia's gate as the last word: every factor on the blow goes above this line (Q2-303)
+  ({ amount, crit } = modifyDamage(bus, defender, amount, crit, type, s));
   if (rebuttal) meterGain(s, METER_REBUTTAL); // the Argument meter (combat/meter.ts)
   if (defender.kind === 'enemy' && defender.defect) learnDefect(s, defender.defect);
   if (defender.kind === 'player') amount = absorbShield(defender, amount);
+  // the boss fell (victoryAt set, or -1 once filed): the ticket is won, no blow may turn it into a lost one (Q2-101)
+  if (defender.kind === 'player' && s.victoryAt !== null) amount = Math.min(amount, Math.max(0, defender.hp - 1));
   if (amount <= 0) return false;
   if (defender.kind === 'player') onPlayerBlow(s, bus, amount, blowDeferred(s)); // regen pauses; a held potwierdzenie may be used first (not on a blow booked for later)
   defender.hp -= amount;

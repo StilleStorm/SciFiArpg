@@ -21,9 +21,9 @@ function blowAfter(victory: boolean): { died: boolean; hp: number } {
 describe('Q2 death after the boss fell', () => {
   // Q2-101: nothing in applyDamage / killPlayer (systems/combat.ts:57-100) looks at victoryAt, so the player can still die in
   // the victory window and a Zgłoszenie outcome files the won ticket as lost.
-  it.fails('Q2-101 a lethal blow after the boss fell does not kill the player', () => {
+  it('Q2-101 a lethal blow after the boss fell does not kill the player', () => {
     const r = blowAfter(true);
-    expect(r.died).toBe(false); // actual: true
+    expect(r.died).toBe(false); // was true before the fix
     expect(r.hp).toBeGreaterThan(0);
   });
 

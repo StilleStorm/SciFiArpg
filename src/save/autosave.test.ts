@@ -108,4 +108,24 @@ describe('autosave', () => {
     expect(after.character?.gwiazdki).toBe(15);
     expect(withoutBookmark(r.meta()).bookmark).toBeUndefined();
   });
+
+  // Q2-102: during the 6 s Zgłoszenie form nothing is savable; the bookmark must not outlive the decided death
+  it('Q2-102 a Zgłoszenie tears the bookmark up at once; a respawn (Pętla, Zawieszenie) keeps it', () => {
+    const r = rig();
+    const s = r.state.s;
+    if (!s) throw new Error('no run');
+    enterPage(s, r.bus, 1);
+    expect(r.stored().bookmark).toBeDefined();
+    // Pętla / Zawieszenie: the hero layer has respawned the player before the autosave hears player:died
+    s.player.hp = s.player.hpMax;
+    r.bus.emit('player:died', { x: 0, y: 0 });
+    expect(r.stored().bookmark).toBeDefined();
+    // Zgłoszenie: racja stays at 0, the run is paused for the form
+    s.player.hp = 0;
+    s.status = 'paused';
+    r.bus.emit('player:died', { x: 0, y: 0 });
+    expect(r.stored().bookmark).toBeUndefined();
+    expect(r.auto.save()).toBe(false); // and nothing writes it back while the form is up
+    expect(r.stored().bookmark).toBeUndefined();
+  });
 });

@@ -41,9 +41,9 @@ describe('Q2 finale: no blow ends a stage of the Anomalia', () => {
   // `modifyDamage`, whose last act is the Anomalia's gate (enemies/anomalia/gate.ts:35 clamps the blow to hp - 1). 10 x 1.2 = 12 >= 11:
   // the phase-1 form dies to a blow, `killEnemy` emits `boss:died` (every body is a boss), world/pageTurn.ts:197 sets victoryAt and the
   // ticket is filed 'ukonczono' 2.8 s later with the case never closed (no face, no phase 3, no closing stamp or unique).
-  it.fails('Q2-303 Kartograf\'s distance bonus does not carry a blow past the gate', () => {
+  it('Q2-303 Kartograf\'s distance bonus does not carry a blow past the gate', () => {
     const c = finale(true);
-    expect(c.s.enemies).toContain(c.body); // fails: struck by the blow
+    expect(c.s.enemies).toContain(c.body); // was struck by the blow before the fix
     expect(c.bossDied).toEqual([]);
   });
 });

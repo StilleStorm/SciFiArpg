@@ -63,6 +63,20 @@ export interface Autosave {
   unbind(): void;
 }
 
+/**
+ * A Zgłoszenie shows its form six seconds before `run:ended` files it; in those seconds nothing is savable, so the
+ * bookmark of the last page turn would survive a reload and the closed ticket could be resumed (Q2-102). The bookmark is
+ * torn up the moment the death is decided. This listener must run after the hero layer's `player:died` (heroes/layer.ts,
+ * registered by createGame before main binds the autosave): Pętla and Zawieszenie have respawned the player by then
+ * (racja full) and keep their bookmark; only a Zgłoszenie (or a death with no hero layer) leaves racja at 0 or below.
+ */
+function tearUpOnZgloszenie(deps: AutosaveDeps): void {
+  const s = deps.getState();
+  if (!deps.inRun() || s === null || s.player.hp > 0) return;
+  const meta = deps.getMeta();
+  if (meta.bookmark) deps.commit(withoutBookmark(meta));
+}
+
 export function bindAutosave(deps: AutosaveDeps): Autosave {
   const save = (): boolean => {
     const s = deps.getState();
@@ -76,6 +90,7 @@ export function bindAutosave(deps: AutosaveDeps): Autosave {
     deps.bus.on('game:paused', (e) => {
       if (e.paused) save();
     }),
+    deps.bus.on('player:died', () => tearUpOnZgloszenie(deps)),
   ];
   const doc = deps.doc === undefined ? (typeof document === 'undefined' ? null : document) : deps.doc;
   const onVisibility = (): void => {
