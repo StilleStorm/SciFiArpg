@@ -1,15 +1,15 @@
 {
   "parzystosc": {
     "name": "Parzystość",
-    "text": "Na tej planecie wszystko występuje parami, włącznie z\u00a0nieszczęściem.",
-    "header": "Na {planet} wszystko występuje parami, włącznie z\u00a0nieszczęściem. Korzystając z\u00a0planety, akceptujesz ten stan rzeczy.",
-    "short": "Wrogowie i łupy występują parami."
+    "text": "Na tej planecie wszystko występuje parami, włącznie z nieszczęściem.",
+    "header": "Na {planet} wszystko występuje parami, włącznie z nieszczęściem. Korzystając z planety, akceptujesz ten stan rzeczy.",
+    "short": "Przeciwnicy i łupy występują parami."
   },
   "grawitacja": {
     "name": "Grawitacja doradcza",
     "text": "Grawitacja ma tu charakter zalecenia.",
     "header": "Grawitacja ma tu charakter zalecenia. Użytkownik może się do niej stosować, jeżeli uzna to za stosowne.",
-    "short": "Szybszy ruch, odrzut ×3, wrogowie dryfują."
+    "short": "Szybszy ruch, odrzut ×3, przeciwnicy dryfują."
   },
   "godziny-konsultanta": {
     "name": "Godziny konsultanta",
@@ -21,13 +21,13 @@
     "name": "Czas wsteczny",
     "text": "Po 17:00 czas płynie wstecz.",
     "header": "Po 17:00 czas płynie wstecz. Godzina 17:00 nastąpi po piątej minucie pobytu na {planet}.",
-    "short": "Po 5 minutach wrogowie cofają się, reputacja ujemna."
+    "short": "Po 5 minutach przeciwnicy się cofają, reputacja ujemna."
   },
   "wymagana-aktualizacja": {
     "name": "Wymagana aktualizacja",
     "text": "Twoja broń wymaga aktualizacji.",
-    "header": "Twoja broń wymaga aktualizacji. Do czasu jej zainstalowania działa w\u00a0trybie ograniczonym.",
-    "short": "Broń −50% do aktualizacji, którą upuszcza pierwszy elitarny wróg."
+    "header": "Twoja broń wymaga aktualizacji. Do czasu jej zainstalowania działa w trybie ograniczonym.",
+    "short": "Broń −50% do aktualizacji, którą upuszcza pierwszy elitarny przeciwnik."
   },
   "nie-przeszkadzac": {
     "name": "Nie przeszkadzać",
@@ -38,14 +38,14 @@
   "oplata-serwisowa": {
     "name": "Opłata serwisowa",
     "text": "Każde zwycięstwo podlega opłacie serwisowej.",
-    "header": "Każde zwycięstwo podlega opłacie serwisowej w\u00a0wysokości jednej gwiazdki. Jakość łupów podniesiono w\u00a0ramach rekompensaty.",
+    "header": "Każde zwycięstwo podlega opłacie serwisowej w wysokości jednej gwiazdki. Jakość łupów podniesiono w ramach rekompensaty.",
     "short": "Każde skreślenie kosztuje 1 gwiazdkę, łupy o klasę lepsze."
   },
   "ciasteczka": {
     "name": "Ciasteczka",
     "text": "Ta strona używa ciasteczek.",
     "header": "Ta strona używa ciasteczek. Kontynuując przeglądanie strony, wyrażasz zgodę na personalizację wrogów.",
-    "short": "Na każdej stronie baner: więcej wrogów i łupów albo mniej jednych i drugich."
+    "short": "Na każdej stronie baner: więcej przeciwników i łupów albo mniej jednych i drugich."
   },
   "weryfikacja-dwuetapowa": {
     "name": "Weryfikacja dwuetapowa",
@@ -65,11 +65,11 @@
   },
   "fee": {
     "first": "Pobrano opłatę serwisową: 1 gwiazdka. Opłata nie podlega zwrotowi.",
-    "none": "Opłata serwisowa nie została pobrana, ponieważ nie było z czego."
+    "none": "Opłaty serwisowej nie pobrano. Nie było z czego."
   },
   "update": {
     "title": "Dostępna aktualizacja",
-    "body": "Z pokonanego wroga wypadła aktualizacja uzbrojenia. Instalacja jest zalecana. Brak instalacji jest niezalecany.",
+    "body": "Z pokonanego przeciwnika wypadła aktualizacja uzbrojenia. Instalacja jest zalecana. Brak instalacji jest niezalecany.",
     "install": "Zainstaluj",
     "installed": "Zaktualizowano broń. Przywrócono pełną skuteczność.",
     "featureDefault": "Nowość! Broń jest teraz o 5% wolniejsza. Poprawiono stabilność.",
@@ -85,7 +85,7 @@
     "again": "Przez 30 sekund nie wykryto aktywności. Baner wyświetlono ponownie."
   },
   "code": {
-    "requested": "Kod weryfikacyjny został wysłany. Czas dostarczenia: od 6 do 12 sekund. Nie jest to zobowiązanie.",
+    "requested": "Kod weryfikacyjny wysłano. Czas dostarczenia: od 6 do 12 sekund. Nie jest to zobowiązanie.",
     "sms": "SMS: Twój kod weryfikacyjny to {code}. Nie udostępniaj go nikomu, także nam.",
     "title": "Weryfikacja dwuetapowa",
     "body": "Wpisz kod z SMS-a, aby opuścić stronę.",
