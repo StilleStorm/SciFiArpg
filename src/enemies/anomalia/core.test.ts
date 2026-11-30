@@ -461,9 +461,22 @@ describe('phase 3: existence and the closing stamp', () => {
     const desk = deskOf(c.s.page);
     expect(desk.y - sp.y).toBeGreaterThanOrEqual(80);
     expect(sp.away).toMatchObject(desk); // the desk point, with the reach of its drawing (Q1-60)
-    const n = c.notes();
-    const tail = n.slice(-3);
-    expect(tail).toEqual([t('story.finale.phase3.close'), t('story.finale.hero.konsultant'), t('story.finale.footnote')]);
+    // one at a time on the run clock (story B1): the close at once, the hero's line at 0.9 s, the final footnote at 1.8 s, before the filing
+    const close = t('story.finale.phase3.close');
+    const hero = t('story.finale.hero.konsultant');
+    const last = t('story.finale.footnote');
+    const stampAt = c.s.time;
+    expect(c.notes().slice(-1)).toEqual([close]);
+    const at = new Map<string, number>();
+    c.bus.on('footnote', (p) => {
+      if (!at.has(p.text)) at.set(p.text, c.s.time - stampAt);
+    });
+    c.seconds(2.5);
+    expect(c.notes().slice(-3)).toEqual([close, hero, last]);
+    expect(at.get(hero)).toBeCloseTo(0.9, 1);
+    expect(at.get(last)).toBeCloseTo(1.8, 1);
+    expect(names(c, 'run:ended')).toHaveLength(0); // all three before victoryAt (2.8 s)
+    expect(c.s.victoryAt).toBeCloseTo(stampAt + 2.8, 5);
     expect(names(c, 'boss:died')).toHaveLength(1);
     expect(finaleInfo(c.s)?.stage).toBe('done');
   });
@@ -471,6 +484,7 @@ describe('phase 3: existence and the closing stamp', () => {
     for (const id of HERO_IDS) {
       const c = finale(id, 5);
       skipTo(c.s, c.bus, 'end');
+      c.seconds(1); // the hero's line follows the close by 0.9 s
       expect(c.notes()).toContain(t(`story.finale.hero.${id}`));
       expect(t(`story.finale.hero.${id}`)).not.toBe(`story.finale.hero.${id}`);
     }

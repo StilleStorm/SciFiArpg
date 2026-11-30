@@ -25,6 +25,10 @@ export const WEAR_THINNING = 0.35;
 /** How far above the desk's centre the closing stamp lands: past the desk's top edge (52), the struck stations' "skreślono" and half the stamp. */
 export const STAMP_ABOVE_DESK = 140;
 
+/** After the closing stamp: the hero's line, then the final footnote (run seconds; the run is filed at 2.8 s). */
+export const HERO_LINE_S = 0.9;
+export const FINAL_NOTE_S = 1.8;
+
 const clampE = (v: number): number => Math.min(1, Math.max(EXISTENCE_FLOOR, v));
 
 /** The existence it should have now: the replies' share minus what the wear takes. */
@@ -58,8 +62,9 @@ export function tickLast(s: RunState, bus: Bus, f: Finale, e: Enemy): boolean {
 
 /**
  * The closing stamp falls and the body is struck through the normal death (`boss:died`: the unique, the run ends 2.8 s later). The notes
- * come after the death, so the level-up and loot notes of the kill are older than the Asystent's: the close, the hero's line, and last
- * the final footnote, which is long and must be the one left on the slip.
+ * come after the death, so the level-up and loot notes of the kill are older than the Asystent's: the close at once, the hero's line at
+ * HERO_LINE_S, and last the final footnote at FINAL_NOTE_S, which is long and must be the one left on the slip. The queue is flushed by
+ * `flushFinaleNotes` from the step, as no Anomalia body is left to flush it.
  */
 export function closeCase(s: RunState, bus: Bus, f: Finale, e: Enemy): void {
   f.stage = 'done';
@@ -69,7 +74,8 @@ export function closeCase(s: RunState, bus: Bus, f: Finale, e: Enemy): void {
   bus.emit('stamp', { text: t('story.finale.phase3.stamp'), x: f.desk.x, y: f.desk.y - STAMP_ABOVE_DESK, away: desk });
   silenceSpor(s, e);
   killEnemy(s, bus, e);
-  bus.emit('footnote', { text: t('story.finale.phase3.close') });
-  bus.emit('footnote', { text: t(`story.finale.hero.${f.heroId}`) });
-  bus.emit('footnote', { text: t('story.finale.footnote') });
+  // one at a time on the run clock, all before the run is filed (victoryAt, 2.8 s): each is read before the next replaces it (story B1)
+  note(s, bus, f, t('story.finale.phase3.close'));
+  note(s, bus, f, t(`story.finale.hero.${f.heroId}`), HERO_LINE_S);
+  note(s, bus, f, t('story.finale.footnote'), FINAL_NOTE_S);
 }

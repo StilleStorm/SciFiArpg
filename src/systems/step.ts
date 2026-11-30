@@ -16,6 +16,7 @@ import { movePlayer } from './movement';
 import { collectPickups } from './pickups';
 import { updateLoot } from './loot';
 import { heroBaseStep, heroStep } from '../heroes/system';
+import { flushFinaleNotes } from '../enemies/anomalia/core';
 
 /** The fixed update. Order matters: move, ai, combat, loot. One grid is rebuilt each step. */
 export function createSim(bus: Bus) {
@@ -54,11 +55,15 @@ export function createSim(bus: Bus) {
       heroStep(s, bus, dt);
       collectPickups(s, bus);
       updateLoot(s, bus, dt);
+      flushFinaleNotes(s, bus); // the finale's notes, also after its last body fell
       tickContent(s, bus, dt);
       tickStops(s, bus);
       trickleSpawn(s, dt);
       undoLaw();
       undoContent();
+      // a form, a sheet or a death slip opened inside this step (update form, death): no clause opens a second sheet over it,
+      // the page does not turn under it (Q2-202)
+      if (s.status !== 'running' || s.modal) return;
       tickLaw(s, bus, dt);
       tickPageTurn(s, bus);
       tickTunnel(s, bus);

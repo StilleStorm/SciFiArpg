@@ -189,6 +189,12 @@ export function tickAnomalia(s: RunState, e: Enemy, bus: Bus, dt: number): boole
   }
 }
 
+/** Per step while a finale exists: its queued notes are printed when due, also after the last body fell (phase 3's closing notes). */
+export function flushFinaleNotes(s: RunState, bus: Bus): void {
+  const f = finaleOf(s);
+  if (f) flushNotes(s, bus, f);
+}
+
 /** Plain data for the test hook and the tests. */
 export function finaleInfo(s: RunState): { stage: AnomaliaStage; form: number; correct: number; id: number; hp: number; hpMax: number; existence: number | null; retired: number; heroId: HeroId } | null {
   const f = finaleOf(s);
