@@ -17,3 +17,14 @@
 - Kartograf: at play scale nose and moustache merge into a beak (needs a paper gap); green wash fills the whole coat instead of sitting offset down-right.
 - Naleśnik: edge-on the face is gone and two craters read as eyes; flag pole ends inside the disc; silhouette is a plain ellipse.
 - Shot script: the "nie na temat" caption crosses the chest or face in strike and silhouette frames.
+
+## Round 2
+- ART-3 A+B: Urządzenia (`partsDevices.ts`: six trunks, legs, arms, heads, decorations; worst figure 15 elements / 129 commands of 16 / 130) and Powiadomienia (`partsNotices.ts`: slip with bell, envelope with flap jaw, reaching basket, receipt with megaphone) redrawn. `npm run check` exit 0 (2114 tests), `scripts/shot-enemies.mjs` exit 0 (frames in shots-art3/). Gate by the lead. No look review this round. Builder reports: reports/ART3-builder-{a,b}.md.
+- Not started (budget): `partsGenerated.ts` (the two builders cost about 10.8 of 15 USD), ART-7, ART-6.
+- The four ART-2 look fixes were not folded in: each needs a render-and-look pass, not a few blind lines. They stay listed above.
+
+### Seams and parked questions (round 2)
+- SEAM (partsBase `BodyArt`, assemble): no arm layer for Notices, so bell, reach and megaphone arms are baked into the body and do not swing; exported as `NOTICE_ARMS` with shoulder pivots for the integrator.
+- Devices: head heights and some top anchors moved, so `Assembly.height` and `legLen` (drawing values) shift a few units for some seeds; no rng, radius or stat change. Fridge and paczkomat are still the closest pair in silhouette; only one see-and-fix iteration.
+- Notices, for the look reviewer: mouth lips in the contour pen and the single hatch is the mouth cavity (against the letter of ART-direction 2.3); badge moved to the back top corner; tier 1 lost its megaphone variant. Landscape and night were not re-opened after the last fix.
+- Frame time with 40 enemies unmeasured (gate after ART-3 is the outer session's).
