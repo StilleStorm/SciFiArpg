@@ -1,7 +1,7 @@
-import { createEnemy } from '../entities/factory';
+import { makeEnemy } from '../enemies/make';
 import { t } from '../i18n';
 import { drawIn, stamp } from '../render/ink';
-import { buildEnemy } from '../render/figures';
+import { enemyBuilder } from '../render/enemyFigures';
 import { el } from '../render/svg';
 import { tween } from '../render/tween';
 import { h } from './dom';
@@ -50,8 +50,18 @@ export function createTitle(root: HTMLElement, onStart: () => void): Title {
       cancel();
       art.replaceChildren();
       stampLayer.replaceChildren();
-      const figure = buildEnemy(createEnemy(0, 0, 0, 1957));
+      // the cover device is drawn by the game's own enemy rig (ART-1), so it is in the same hand as the run (player, 2026-11-30)
+      const device = makeEnemy(0, 0, 0, 1957, 'urzadzenia');
+      device.facing = 1; // no view flips the cover, so the rig's counter-flipped label must face the reader
+      const figure = enemyBuilder.create(device);
       art.append(figure);
+      enemyBuilder.patch?.(device, figure, 0);
+      // the rig is drawn at play scale: fit the cover's view to the figure, feet and aerial included
+      const bb = figure.getBBox();
+      if (bb.width > 0 && bb.height > 0) {
+        const pad = Math.max(bb.width, bb.height) * 0.08;
+        art.setAttribute('viewBox', `${bb.x - pad} ${bb.y - pad} ${bb.width + 2 * pad} ${bb.height + 2 * pad}`);
+      }
       drawIn(figure, 1100);
       cancel = tween(1, () => undefined, {
         delay: 1250,
