@@ -43,3 +43,9 @@ and plug, headset with ink ear cup and microphone, spectacles, ticket pad). The 
 "'" for the thin detail pen and "#" for solid ink (`src/ui/pads.ts` `drawGlyph`, `src/heroes/module.ts`). Seen on a
 contact sheet of all twenty and on the real pads in `land-run` and `land-run-night`. Still open in ART-7: the other three
 heroes' glyphs, the pencilled off state, and the fourth to tenth glyphs have only been seen on the contact sheet, not in game.
+
+## After the check: ART-7 pad glyphs (Petlowiec, Kartograf, Nalesnik)
+The other three sets of ten redrawn the same way, in the same three marks: his helmet with aerial, visor eyes, echo, chest
+panel and scribbled remark; the range pole with pennant and marks, the theodolite, the hat; the lying disc with its ink flap,
+craters and face, the disc on its edge, the flag, the pebble. Seen only on a contact sheet of all thirty (180 px, 52 px, and
+52 px on ink), not on the real pads in game. Still open in ART-7: the pencilled off state, and an in-game look at these three.
