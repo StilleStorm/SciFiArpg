@@ -17,14 +17,14 @@ const target = {
 const g = globalThis as unknown as Record<string, unknown>;
 const saved = { window: g['window'], document: g['document'], HTMLElement: g['HTMLElement'] };
 
-function key(type: 'keydown' | 'keyup', code: string, mods: { ctrlKey?: boolean } = {}): { prevented: boolean } {
+function key(type: 'keydown' | 'keyup', code: string, mods: { ctrlKey?: boolean; altKey?: boolean; key?: string } = {}): { prevented: boolean } {
   const out = { prevented: false };
-  const ev = { type, code, repeat: false, ctrlKey: mods.ctrlKey ?? false, metaKey: false, altKey: false, target: null, preventDefault: (): void => void (out.prevented = true) };
+  const ev = { type, code, key: mods.key ?? '', repeat: false, ctrlKey: mods.ctrlKey ?? false, metaKey: false, altKey: mods.altKey ?? false, target: null, preventDefault: (): void => void (out.prevented = true) };
   for (const fn of listeners.get(type) ?? []) fn(ev);
   return out;
 }
 
-describe('Q2 keys with Ctrl held (mysz: Ctrl forces the walk)', () => {
+describe('Q2 keys with Alt held (mysz: Alt forces the walk)', () => {
   let remove: () => void = () => undefined;
   const calls: string[] = [];
   beforeEach(() => {
@@ -51,14 +51,16 @@ describe('Q2 keys with Ctrl held (mysz: Ctrl forces the walk)', () => {
     g['HTMLElement'] = saved.HTMLElement;
   });
 
-  // Q2-401: holding Ctrl (forced walk) and pressing R (ultimate) reloads the page; W closes the tab; 1 switches tabs.
-  it.fails('Q2-401 a game key pressed while Ctrl is held for a forced walk still acts and is kept from the browser', () => {
-    const r = key('keydown', 'KeyR', { ctrlKey: true });
-    key('keyup', 'KeyR', { ctrlKey: true });
-    const one = key('keydown', 'Digit1', { ctrlKey: true });
-    expect(r.prevented).toBe(true); // actual: false -> Ctrl+R reloads the game
-    expect(one.prevented).toBe(true); // actual: false -> Ctrl+1 leaves for tab 1
-    expect(calls).toEqual(['down4', 'up4', 'potw']); // actual: []
+  // Q2-401, decided (player, 2026-11-30): the forced walk moved from Ctrl to Alt, since the browser keeps Ctrl+W and Ctrl+T.
+  it('Q2-401 a game key pressed while Alt is held for a forced walk still acts and is kept from the browser', () => {
+    const alt = key('keydown', 'AltLeft', { altKey: true, key: 'Alt' });
+    const r = key('keydown', 'KeyR', { altKey: true });
+    key('keyup', 'KeyR', { altKey: true });
+    const one = key('keydown', 'Digit1', { altKey: true });
+    expect(alt.prevented).toBe(true); // no menu bar
+    expect(r.prevented).toBe(true);
+    expect(one.prevented).toBe(true);
+    expect(calls).toEqual(['down4', 'up4', 'potw']);
   });
 
   it('contract: without Ctrl, R holds the ultimate pad and 1 uses the potwierdzenie, both kept from the browser', () => {

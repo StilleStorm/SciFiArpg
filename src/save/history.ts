@@ -5,8 +5,8 @@ import { HISTORY_MAX, type MetaState, type RunOutcome, type TicketEntry } from '
  * The number of the next ticket: TICKET_BASE + the tickets filed before. The Historia keeps only the last HISTORY_MAX, so past
  * the cap the count is read from the highest number filed (Q1-1); below it both give the same number.
  */
-export function nextTicketNumber(meta: Pick<MetaState, 'history'>): number {
-  let next = TICKET_BASE + meta.history.length;
+export function nextTicketNumber(meta: Pick<MetaState, 'history'> & Partial<Pick<MetaState, 'ticketFloor'>>): number {
+  let next = Math.max(TICKET_BASE + meta.history.length, meta.ticketFloor ?? 0);
   for (const e of meta.history) next = Math.max(next, e.number + 1);
   return next;
 }

@@ -264,7 +264,7 @@ export function bindLoot(bus: Bus, getState: () => RunState | null): void {
   bus.on('enemy:died', (e) => {
     const s = getState();
     if (!s) return;
-    if (isRetired(s, e.id)) return; // a body of the Anomalia that was struck and left: nothing falls (enemies/anomalia)
+    if (isRetired(s, e.id) || e.callsBack) return; // an oddzwaniajacy's first fall pays nothing; a body of the Anomalia that was struck and left: nothing falls (enemies/anomalia)
     const tier = e.tier ?? 'common';
     const named = claimNamedDrop(s, e.id);
     dropLoot(s, e.x, e.y, named ? 'named' : tier, bus);

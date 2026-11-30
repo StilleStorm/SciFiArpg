@@ -285,7 +285,9 @@ function travelToStop(planet: number, index: number): boolean {
 function newTicket(): void {
   if (screen === 'baza' && meta.bookmark && !hold.peek()) {
     nextSeed = freshSeed(); // the given-up ticket was laid out from nextSeed: another ticket, not the same one again (Q2-100)
-    save(withoutBookmark(meta));
+    // the given-up ticket used its number up: the next one moves on (player, 2026-11-30)
+    const floor = Math.max(meta.ticketFloor ?? 0, meta.bookmark.ticketNumber + 1);
+    save({ ...withoutBookmark(meta), ticketFloor: floor });
     closeSheet();
     enterBase();
   }

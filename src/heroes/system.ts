@@ -101,7 +101,7 @@ function stepDash(s: RunState, bus: Bus, dt: number): void {
   resolveMove(s.page, p, p.r);
   if (d.drag === null) {
     const near = nearestEnemy(s, p.x, p.y, p.r + 18);
-    if (near) d.drag = near.id;
+    if (near && !near.boss) d.drag = near.id;
   }
   const dragged = d.drag === null ? undefined : s.enemies.find((e) => e.id === d.drag);
   if (dragged) {

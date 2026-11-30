@@ -114,7 +114,7 @@ export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
 
   bus.on('enemy:died', (ev) => {
     const s = state();
-    if (!s || isRetired(s, ev.id)) return; // a body the Anomalia left (Q2-306) is not a kill
+    if (!s || isRetired(s, ev.id) || ev.callsBack) return; // a body the Anomalia left (Q2-306) or an oddzwaniajacy's first fall is not a kill
     const p = s.player;
     const tier = ev.tier;
     const h = s.hero;

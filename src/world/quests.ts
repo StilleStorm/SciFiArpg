@@ -336,7 +336,7 @@ export function bindQuests(bus: Bus, getState: () => RunState | null): () => voi
   const offs = [
     bus.on('enemy:died', (e) => {
       const s = live();
-      if (s && !isRetired(s, e.id)) happen(s, bus, { what: 'kill', ...(e.family ? { family: e.family } : {}) }); // a body the Anomalia left is no kill (Q2-306)
+      if (s && !isRetired(s, e.id) && !e.callsBack) happen(s, bus, { what: 'kill', ...(e.family ? { family: e.family } : {}) }); // a body the Anomalia left is no kill (Q2-306)
     }),
     bus.on('pickup:taken', () => {
       const s = live();

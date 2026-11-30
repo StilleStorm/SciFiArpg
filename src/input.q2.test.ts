@@ -71,7 +71,7 @@ describe('Q2 Celowanie: Auto with a mouse on a landscape desk', () => {
   // Q2-405: DESIGN 2 "In *auto* ... mouse clicks keep the tap-mode meaning". A landscape window defaults to joystick steering
   // (layout.ts defaultSteering), and input.ts sends a non-mysz mouse press down the joystick path: a click on the right half
   // walks nowhere (onTap walk=false), a click on the left half draws a stick under the cursor. Reading of the design: a click walks.
-  it.fails('Q2-405 in Auto a mouse click on the page walks there although steering is joystick', () => {
+  it('Q2-405 in Auto a mouse click on the page walks there although steering is joystick', () => {
     const g = globalThis as unknown as Record<string, unknown>;
     const savedWindow = g['window'];
     g['window'] = { innerWidth: 1280, innerHeight: 720 };

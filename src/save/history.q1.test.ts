@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICKET_BASE } from '../world/ticket';
 import { nextTicketNumber, recordRun } from './history';
-import { HISTORY_MAX, defaultMeta, migrate, toStored, type MetaState } from './save';
+import { HISTORY_MAX, defaultMeta, migrate, syncActive, toStored, type MetaState } from './save';
 
 /** The number main.ts prints on the next ticket. */
 const nextNumber = (m: MetaState): number => nextTicketNumber(m);
@@ -36,5 +36,22 @@ describe('Q1 ticket numbers', () => {
     const back = migrate(JSON.parse(JSON.stringify(toStored(m))));
     expect(back.history.map((e) => e.number)).toEqual([0, 1, 2, 3, 4].map((i) => TICKET_BASE + i));
     expect(back.runsCompleted).toBe(5);
+  });
+});
+
+describe('a ticket given up from the desk uses its number up (player, 2026-11-30)', () => {
+  it('the next ticket takes the floor when it is above the history count, and the floor survives a save of the record', () => {
+    const meta = { ...file(defaultMeta()), heroId: 'pralka' as const };
+    expect(nextNumber(meta)).toBe(TICKET_BASE + 1);
+    const gaveUp: MetaState = { ...meta, ticketFloor: TICKET_BASE + 2 };
+    expect(nextNumber(gaveUp)).toBe(TICKET_BASE + 2);
+    const back = migrate(toStored(syncActive(gaveUp)));
+    expect(back.ticketFloor).toBe(TICKET_BASE + 2);
+    expect(nextNumber(back)).toBe(TICKET_BASE + 2);
+  });
+  it('a floor below the history changes nothing', () => {
+    let m: MetaState = defaultMeta();
+    for (let i = 0; i < 3; i++) m = file(m);
+    expect(nextNumber({ ...m, ticketFloor: TICKET_BASE })).toBe(TICKET_BASE + 3);
   });
 });

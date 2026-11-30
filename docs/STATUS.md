@@ -102,6 +102,34 @@ PRODUCTION.md's milestone table: M1 Systems core (S1–S5, done) · M2 Campaign 
 done) · M3 Akt I + finale = MVP (S11–S16) · M4 Depth (S17–S21) · M5 Akt II · M6 Akt III · M7
 Polish and release. Progress lines are below.
 
+## Player answers 2026-11-30 (late) and the plan they leave
+
+**Done (committed with this note, `npm run check` green, smoke NOT run yet):**
+- Odwirowanie spares bosses (Q2-308). The oddzwaniający pays on its second fall only (`callsBack` on `enemy:died`).
+- Obieg keeps amplifying the rebutting blow, now documented in ITEMS §4.1 (Q2-305). A mouse click always walks, in Auto too (Q2-405).
+- A last page with no free spot forces its boss to the centre (Q2-302). A ticket given up from the desk uses its number up (`ticketFloor` per character, no version bump).
+- The forced walk moved from Ctrl to Alt (code, help text, DESIGN §2, Q2-401 test).
+
+**Decided, no code needed:**
+- Akt II difficulty stays; the player plays one ticket on the big pages first. If it is soft, raise `PLANET_DMG_GROWTH`, not hp.
+- Capstones stay flat. Both words stay: "zgłaszający" (service desk) and "wnioskodawca" (Komisja).
+- The P3 boss line "Spór 1" keeps its office-hours joke, and P4 keeps "Przekierowana". Case 48214 keeps its number as the joke.
+
+**To do, in this order (the release first):**
+1. Smoke: the Naleśnik leg (scripts/smoke.mjs ~1689-1730) reads `transform` on the disc part that ART-2 moved. Point it at the new part and the new edge-on scale, then run `npm run smoke` on this commit.
+2. Release: with `npm run check` and `npm run smoke` green, push the work branch, then `git push origin HEAD:main` and confirm the deploy run.
+3. Title page: department line becomes "Komisja ds. Zjawisk Lokalnych" under "Centrum Obsługi Planet" (story review row 29).
+4. Asystent: wrong numbers are always the true one +1 (`narration/asystent.ts` `nearby`, plus its test). After `caseClosed` the correction gets a second variant that no longer blames version 0.9 (new key in narration JSON, through `voice`).
+5. Clerk posts: every planet's clerk uses its list number (23, 24, 26, 27, 28; story review B7). Apply row 26 for case 48214.
+6. The finale's last three texts in order: phase-3 close, then the hero line with the "Uwaga wnioskodawcy" label, then the final footnote alone (story review B1).
+7. Pause sheet: mute the boss tape-motor hum under the hold music (`audio/bindings.ts:287`).
+8. Next rounds, open from tonight:
+   - frame time at 40 enemies (~25 ms; reports/S2-perf-review.md);
+   - the title mascot and item drawings in the new hand (ART-6, the rest of ART-1);
+   - the landscape HUD over a top-left exit fold (REL-look);
+   - reports/S2-game-improvements.md, starting with the damage-type mark on claims and pads;
+   - S30 (release prep) when the player says so.
+
 ## Needs the player
 - **Answered (player, 2026-11-27):** planet 9's body is the Wizualizacja as planned (S27 builds it); the red return card shows once per `CAMPAIGN_LAST` (remember `cards.finale` per LAST in S27; e2e:m5's "not again" assertion flips); planet 9 keeps the epithet Niedostępna.
 - Akt II difficulty (S24 bot, level-14 kits): no hero dies on planets 4-6 Normalny. Raise Akt II enemy numbers, or leave it to the priority levels? Recommendation (M5 story review): a bot data point at the real Akt I exit level (Normalny + Wysoki), then one player ticket; if soft, move `PLANET_DMG_GROWTH`, not hp (S27/S29).

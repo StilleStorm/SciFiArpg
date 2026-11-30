@@ -34,6 +34,8 @@ export interface CharacterRecord {
   history: TicketEntry[];
   /** Personal archive, at most ARCHIVE_CAP. */
   archive: Item[];
+  /** The lowest number this character's next ticket may take (MetaState.ticketFloor); absent until a ticket is given up. */
+  ticketFloor?: number;
 }
 
 export type RunOutcome = 'zgloszenie' | 'petla' | 'zawieszenie' | 'ukonczono';
@@ -97,6 +99,9 @@ export interface MetaState {
   character?: Character;
   /** The ticket in progress, if one was left unfinished (save/bookmark.ts); cleared when the ticket ends. */
   bookmark?: Bookmark;
+  /** The lowest number the next ticket may take: a ticket given up from the desk (Zakończ, then Nowe zgłoszenie) used its number
+   *  up, so the next one moves on (player, 2026-11-30). Absent on older saves: the history alone decides. */
+  ticketFloor?: number;
   settings: Settings;
   /** The roster (SAVE_VERSION 3). The active record is stale until `syncActive`; read the active character through the mirror above. */
   characters: CharacterRecord[];
@@ -196,11 +201,13 @@ function toRecord(raw: unknown, taken: readonly CharacterRecord[]): CharacterRec
   let bookmark = toBookmark(raw['bookmark']);
   // a finale bookmark of a case reopened since (a longer campaign): the campaign has no return ticket to close, so the desk offers a fresh ticket instead
   if (bookmark?.plan?.kind === 'final' && !toCampaign(character.campaign).finalTicket) bookmark = null;
-  return { id, name, character, ...(bookmark ? { bookmark } : {}), history: toHistory(raw['history']), archive: toItems(raw['archive'], ARCHIVE_CAP) };
+  const floor = raw['ticketFloor'];
+  const ticketFloor = typeof floor === 'number' && Number.isInteger(floor) && floor > 0 ? floor : null;
+  return { id, name, character, ...(bookmark ? { bookmark } : {}), history: toHistory(raw['history']), archive: toItems(raw['archive'], ARCHIVE_CAP), ...(ticketFloor ? { ticketFloor } : {}) };
 }
 
 /** Fields that are the roster's or the mirror's, so `migrate` does not carry them over as unknown extras. */
-const MIRRORED = ['heroId', 'character', 'bookmark', 'history', 'stash', 'gwiazdki'] as const;
+const MIRRORED = ['heroId', 'character', 'bookmark', 'history', 'stash', 'gwiazdki', 'ticketFloor'] as const;
 const OWN = ['version', 'stamps', 'runsCompleted', 'settings', 'characters', 'sharedArchive', 'activeCharacterId', ...MIRRORED] as const;
 
 /** Put the active record on the top level (the mirror). The record is the truth for what `migrate` returns. */
@@ -218,6 +225,7 @@ export function withMirror(meta: MetaState): MetaState {
   next.character = rec.character;
   if (rec.bookmark) next.bookmark = rec.bookmark;
   next.history = rec.history;
+  if (rec.ticketFloor) next.ticketFloor = rec.ticketFloor;
   return next;
 }
 
@@ -244,7 +252,7 @@ export function syncActive(meta: MetaState): MetaState {
   const synced: CharacterRecord = { id: rec.id, name: rec.name, character: meta.character ?? rec.character, history: meta.history, archive: rec.archive };
   if (meta.bookmark) synced.bookmark = meta.bookmark;
   // Key order is fixed (id, name, character, bookmark, history, archive) so a file read back writes the same bytes.
-  const ordered: CharacterRecord = { id: synced.id, name: synced.name, character: synced.character, ...(synced.bookmark ? { bookmark: synced.bookmark } : {}), history: synced.history, archive: synced.archive };
+  const ordered: CharacterRecord = { id: synced.id, name: synced.name, character: synced.character, ...(synced.bookmark ? { bookmark: synced.bookmark } : {}), history: synced.history, archive: synced.archive, ...(meta.ticketFloor ? { ticketFloor: meta.ticketFloor } : {}) };
   return { ...meta, characters: meta.characters.map((r) => (r === rec ? ordered : r)) };
 }
 

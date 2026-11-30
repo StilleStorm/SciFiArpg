@@ -113,7 +113,7 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
   is *mysz* (unset = *mysz* once a fine-pointer mouse moved; an explicit choice is saved): a
   click or hold on the ground, left or right button alike, walks there (hold keeps walking
   toward the cursor); a click on an enemy walks to it until it is in reach and the auto-attack takes it first until it
-  dies (another click, the arrows or a stick let it go); Shift held = stand still and attack (the auto-attack takes the enemy in reach nearest the cursor); Ctrl = walk to
+  dies (another click, the arrows or a stick let it go); Shift held = stand still and attack (the auto-attack takes the enemy in reach nearest the cursor); Alt = walk to
   the point even over an enemy. A click still opens a station, the kiosk, a stop or the gate.
   The browser's right-click menu is held back everywhere except in text fields. Keys: *Q W E*
   the three skill pads in slot order, *R* the ultimate, *1* uses the held potwierdzenie (like

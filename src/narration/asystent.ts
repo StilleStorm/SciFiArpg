@@ -174,7 +174,7 @@ export function bindAsystent(bus: Bus, deps: AsystentDeps): Asystent {
   bus.on('enemy:died', (e) => {
     idle = 0;
     const live = deps.getState();
-    if (live && isRetired(live, e.id)) return; // a body the Anomalia left is not a first kill (Q2-306)
+    if ((live && isRetired(live, e.id)) || e.callsBack) return; // a body the Anomalia left is not a first kill (Q2-306)
     const info = enemyInfo(e.id);
     const family = e.family ?? info?.family ?? 'other';
     if (families.has(family)) return;

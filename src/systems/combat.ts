@@ -1,5 +1,6 @@
 import { rollDamage, type DamageType } from '../combat/damage';
-import { learnDefect } from '../enemies/runtime';
+import { learnDefect, rtOf } from '../enemies/runtime';
+import { ownsAffix } from '../enemies/elites';
 import { canMelee, enemyOutgoing, modifyDamage, onEnemyHurt } from '../enemies/hooks';
 import type { Bus } from '../core/events';
 import type { Grid } from '../entities';
@@ -90,9 +91,13 @@ export function killEnemy(s: RunState, bus: Bus, e: Enemy): void {
   const i = s.enemies.indexOf(e);
   if (i < 0) return;
   s.enemies.splice(i, 1);
-  s.kills++;
-  meterGain(s, killFill(e.boss ? 'boss' : e.elite ? 'elite' : 'common'));
-  bus.emit('enemy:died', { id: e.id, x: e.x, y: e.y, tier: e.boss ? 'boss' : e.elite ? 'elite' : 'common', family: e.family });
+  // An oddzwaniajacy that will return is paid on its second fall only (player, 2026-11-30): no kill, meter, drop, xp or quest kill now.
+  const callsBack = ownsAffix(e, 'oddzwaniajacy') && !rtOf(e).returned;
+  if (!callsBack) {
+    s.kills++;
+    meterGain(s, killFill(e.boss ? 'boss' : e.elite ? 'elite' : 'common'));
+  }
+  bus.emit('enemy:died', { id: e.id, x: e.x, y: e.y, tier: e.boss ? 'boss' : e.elite ? 'elite' : 'common', family: e.family, ...(callsBack ? { callsBack: true as const } : {}) });
   if (e.boss) bus.emit('boss:died', { id: e.id, family: e.family, x: e.x, y: e.y });
 }
 

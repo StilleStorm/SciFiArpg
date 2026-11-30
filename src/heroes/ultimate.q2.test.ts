@@ -108,7 +108,7 @@ describe('Q2 skills: Odwirowanie and a boss', () => {
   // spares a boss (:120). Every other move in the kits leaves bosses where they stand (Koniec kolejki, Pełny cykl, Cofnięcie,
   // Zamiana miejsc, Grawitacja, knockbacks). Dragged, the Weryfikacja (speed 0) never walks back to its captcha grid
   // (enemies/bosses.ts:226 grid fixed at the spawn spot), so the grid stands on the floor away from the boss for the rest of the fight.
-  it.fails('Q2-308 Odwirowanie does not drag a boss', () => {
+  it('Q2-308 Odwirowanie does not drag a boss', () => {
     const bus = createBus();
     const s = createRun(5, { heroId: 'pralka' });
     s.enemies.length = 0;

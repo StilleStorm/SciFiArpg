@@ -154,7 +154,14 @@ export function installKeys(h: KeyHandlers): () => void {
   };
 
   const onKeyDown = (ev: KeyboardEvent): void => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.ctrlKey || ev.metaKey) return;
+    // Alt is the forced walk of "mysz" (DESIGN 2; moved from Ctrl, whose W and T the browser keeps, player 2026-11-30): while the
+    // run takes input, Alt itself is swallowed (no menu bar) and a game key with Alt held is still the game's
+    if (ev.altKey && !h.input.enabled()) return;
+    if (ev.key === 'Alt') {
+      ev.preventDefault();
+      return;
+    }
     const dir = DIRECTIONS[ev.code];
     const act = keyAction(ev.code);
     if (!dir && !act) return;

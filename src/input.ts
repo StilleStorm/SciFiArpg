@@ -94,11 +94,11 @@ export function createInput(
       if (mouseId !== null || (ev.button !== 0 && ev.button !== 2)) return;
       mouseId = ev.pointerId;
       capture(ev.pointerId);
-      mouseHold = { x: ev.clientX, y: ev.clientY, stand: ev.shiftKey, force: ev.ctrlKey };
+      mouseHold = { x: ev.clientX, y: ev.clientY, stand: ev.shiftKey, force: ev.altKey };
       onMouse?.(mouseHold);
       return;
     }
-    if (mode === 'joystick') {
+    if (mode === 'joystick' && ev.pointerType !== 'mouse') {
       ev.preventDefault();
       capture(ev.pointerId);
       touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: ev.timeStamp });
@@ -119,7 +119,7 @@ export function createInput(
   svg.addEventListener('pointermove', (ev) => {
     if (ev.pointerId === mouseId) {
       // Shift held now: stand; let go, it walks again
-      mouseHold = { x: ev.clientX, y: ev.clientY, stand: ev.shiftKey, force: ev.ctrlKey };
+      mouseHold = { x: ev.clientX, y: ev.clientY, stand: ev.shiftKey, force: ev.altKey };
     } else if (ev.pointerId === steerId) joystick?.move(ev.clientX, ev.clientY);
     else if (ev.pointerId === pointerId) {
       pos.x = ev.clientX;
@@ -144,7 +144,7 @@ export function createInput(
   svg.addEventListener('pointercancel', release);
   // Shift (stand) and Ctrl (force) change the held click at once, not on the next mouse move (Q2-402). Input is made once at boot.
   const onModifier = (ev: KeyboardEvent): void => {
-    if (mouseId !== null) mouseHold = { ...mouseHold, stand: ev.shiftKey, force: ev.ctrlKey };
+    if (mouseId !== null) mouseHold = { ...mouseHold, stand: ev.shiftKey, force: ev.altKey };
   };
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('keydown', onModifier);

@@ -37,7 +37,7 @@ export interface GameEvents {
     /** The Kartograf's hitscan shot (heroes/auto.ts): a ruled line from the instrument (sx, sy) to (ex, ey), already resolved. */
     laser?: { sx: number; sy: number; ex: number; ey: number; crit: boolean; metres: number; scale?: boolean };
   };
-  'enemy:died': { id: number; x: number; y: number; tier?: 'common' | 'elite' | 'boss'; family?: 'urzadzenia' | 'powiadomienia' | 'wygenerowane' };
+  'enemy:died': { id: number; x: number; y: number; tier?: 'common' | 'elite' | 'boss'; family?: 'urzadzenia' | 'powiadomienia' | 'wygenerowane'; /** An oddzwaniajacy's first fall: it will return, so this fall pays nothing (player, 2026-11-30). */ callsBack?: true };
   'pickup:taken': { id: number; number: number };
   'page:edge': { x: number; y: number; side: Side };
   /** `correction`: the Asystent corrects an earlier note (printed with the carriage-return sound, like the corrections of wrong notes); the finale's phase 1 uses it. */

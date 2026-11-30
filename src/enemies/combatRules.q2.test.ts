@@ -44,10 +44,11 @@ describe('Q2 combat: «Obieg» and the rebutting blow', () => {
   // Q2-305: «Obieg» (ITEMS 4.1: "every rebuttal of a regulaminowy claim also stamps zgłoszony 2 s"). enemies/hooks.ts:64 emits
   // `enemy:rebutted` inside modifyDamage; items/setFx.ts:68-73 applies zgłoszony synchronously; hooks.ts:78 then multiplies the same
   // blow by statusDamageTakenMul (1.3). The rebuttal itself is amplified: 26 instead of 20.
-  it.fails('Q2-305 the rebutting blow itself is not amplified by the zgłoszony it lays', () => {
+  // Decided (player, 2026-11-30): kept as the set working, documented in ITEMS §4.1.
+  it('Q2-305 the rebutting blow itself is amplified by the zgłoszony it lays (×1.3: 26, not 20)', () => {
     const s = obiegRun(3);
     expect(hasEffect(s.player, 'zgloszony-na-odparcie')).toBe(true);
-    expect(rebuttalLoss(s, 10)).toBe(20); // fails: 26
+    expect(rebuttalLoss(s, 10)).toBe(26);
   });
 });
 
@@ -55,7 +56,7 @@ describe('Q2 combat: a last page whose boss cannot be placed', () => {
   // Q2-302: world/pageTurn.ts:111-113 prints "screens.noBoss" ("Strona zostaje zamknięta bez niego") when spawnBoss returns null,
   // but nothing closes the page: the last page has no exit (world/pages.ts generatePage: `exit` only when !last) and no boss can
   // fall, so `victoryAt` stays null forever. The ticket can only be left by Zakończ (a bookmark that replays the same page) or death.
-  it('Q2-302 the run can still be finished when the boss could not be placed', () => {
+  it('Q2-302 a last page with no free spot still gets its boss (forced to the centre)', () => {
     const s = createRun(11, { heroId: 'pralka' });
     const bus = createBus();
     const last = s.pageCount - 1;
@@ -65,7 +66,8 @@ describe('Q2 combat: a last page whose boss cannot be placed', () => {
     page.obstacles.push({ kind: 'blot', x: 600, y: 800, size: 2000, rot: 0, seed: 1, colliders: [{ x: 600, y: 800, r: 2000 }] });
     enterPage(s, bus, last);
     tickPageTurn(s, bus);
-    expect(s.enemies.some((e) => e.boss)).toBe(false); // setup: the boss was not placed
-    expect(s.victoryAt !== null || s.page.exit !== null).toBe(true); // fails: neither
+    // decided (player, 2026-11-30): the boss is forced onto the page instead of the page closing without it
+    expect(s.enemies.some((e) => e.boss)).toBe(true);
+    expect(s.victoryAt).toBe(null);
   });
 });

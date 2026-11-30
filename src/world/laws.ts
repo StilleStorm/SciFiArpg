@@ -496,7 +496,7 @@ export function bindLaws(bus: Bus, getState: () => RunState | null): () => void 
   off.push(
     bus.on('enemy:died', (e) => {
       const s = getState();
-      if (!s || isRetired(s, e.id)) return; // a body the Anomalia left is not a kill (Q2-306)
+      if (!s || isRetired(s, e.id) || e.callsBack) return; // a body the Anomalia left is not a kill (Q2-306), nor an oddzwaniajacy's first fall
       const L = s.law;
       if (L.killCost > 0) {
         const before = s.player.gwiazdki;

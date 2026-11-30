@@ -106,6 +106,21 @@ describe('oddzwaniajacy', () => {
     expect(t(back.claim?.textKey ?? '')).toBe('Oddzwaniam');
     expect(pendingReturns(s)).toBe(0);
   });
+  it('pays on its second fall only: the first counts no kill and is announced as calling back (player, 2026-11-30)', () => {
+    const s = run(3);
+    const bus = createBus();
+    const falls: (true | undefined)[] = [];
+    bus.on('enemy:died', (e) => falls.push(e.callsBack));
+    struck(s, bus);
+    expect(s.kills).toBe(0);
+    s.time += ODDZWANIAJACY_DELAY_S + 0.1;
+    tickReturns(s, bus);
+    const back = s.enemies[0] as Enemy;
+    back.hp = 1;
+    applyDamage(s, bus, back, 50, false);
+    expect(falls).toEqual([true, undefined]);
+    expect(s.kills).toBe(1);
+  });
   it('does not return a second time', () => {
     const s = run(3);
     const bus = createBus();

@@ -206,7 +206,7 @@ as PLAN §3.3 asks; cross-hero where one sentence covers all five.
 
 | Set | Tag | Pieces (base) | 2 pieces | 3 pieces |
 |---|---|---|---|---|
-| «Obieg dokumentów» | papier | segregator, fartuch, upoważnienie | res reg +12, pewność +8 | every rebuttal of a regulaminowy claim also stamps **zgłoszony** 2 s (cross-hero) |
+| «Obieg dokumentów» | papier | segregator, fartuch, upoważnienie | res reg +12, pewność +8 | every rebuttal of a regulaminowy claim also stamps **zgłoszony** 2 s (cross-hero); the stamp lands before the rebutting blow resolves, so that blow itself takes the ×1.3 too (a plain rebuttal ×2 becomes ×2.6; kept as intended, player 2026-11-30) |
 | «Ostatnia mila» | metal | kask, kamizelka, powerbank | upór +10, speed +8% | the lvl 3 mobility gets more: Odwirowanie drags +1, Przerwa techniczna steps 160, Pętla returns to 4 s ago, Korekta's decoy +2 s, Orbita +1 bounce |
 | «Serwis» | porządek | zszywacz, rękawiczki, pilot | tempo −8% | a crit on the podstawowa resets its cooldown (once per 2 s; cross-hero) |
 | «Infolinia» | hałas | słuchawki, koszulka, zegarek | crit +4, res egz +6 | one skill per hero: Wirowanie pull +50%; Muzyka w słuchawce r 180; Uwaga na marginesie copies +1 remark; Pomiar cd 2; Księżyc +1 moon |

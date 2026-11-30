@@ -263,7 +263,17 @@ export function spawnBoss(s: RunState, family: FamilyId | string): Enemy | null 
       return e;
     }
   }
-  return null;
+  // no free spot in three passes: the boss is never given up (player, 2026-11-30); it stands at the page centre, or at the
+  // middle of the half away from the player when the player is near the centre, and the page pushes it out of what it can
+  const cx = s.page.w / 2;
+  const away = Math.hypot(cx - s.player.x, s.page.h / 2 - s.player.y) < 420;
+  const cy = away ? (s.player.y < s.page.h / 2 ? s.page.h * 0.75 : s.page.h * 0.25) : s.page.h / 2;
+  const e = makeBoss(nextId(s), cx, cy, r.int(1, 1e6), fam, r, s.plan?.planet);
+  resolveMove(s.page, e, e.r);
+  e.home = { x: e.x, y: e.y };
+  rtOf(e).sporAt = s.time + SPOR_FIRST_S;
+  s.enemies.push(e);
+  return e;
 }
 
 /** Two of `family` (tier 1) round the boss, cap 6 of them alive: Weryfikacja's and Ankieta's Przypomnienia, Wizualizacja's details. */
