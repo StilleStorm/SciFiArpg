@@ -17,7 +17,7 @@ import { t } from '../i18n';
 import { BOOKMARK_VERSION, type Bookmark } from '../save/bookmark';
 import { TAP_PX, WALK_R } from './base';
 import { CAMPAIGN_LAST, clampPriority, isPlanetIndex, lawForPlanet, newCampaign, nextCampaignPlan, type CampaignState, type PriorityId, type TicketPlan } from './campaign';
-import { PAGE_H, PAGE_W, type Circle, type Page, type PageStop } from './pages';
+import { type Circle, type Page, type PageStop } from './pages';
 import type { RunState } from './run';
 import { ticketForPlan } from './ticket';
 
@@ -120,6 +120,8 @@ function reachableFromEntry(page: Page, colliders: readonly Circle[]): (p: Vec) 
 const EDGE_X = 150;
 const EDGE_TOP = 270;
 const EDGE_BOTTOM = 190;
+/** How far from a zone's centre a post may stand on a page of zones (world units; widened as the clearances shrink). */
+const ZONE_SPREAD = 160;
 
 /**
  * Where the post stands on `page`: clear of the obstacles (the barrier of a gate included), of the entry, of the exit corner
@@ -128,15 +130,25 @@ const EDGE_BOTTOM = 190;
  */
 export function placeStop(page: Page, r: Rng): PageStop | null {
   const solid = page.obstacles.flatMap((o) => o.colliders);
+  // a page of zones (world/zones.ts): the post stands on the route, near the centre of an inner route zone (not the entrance's, not
+  // the exit's), where the walk passes it; a page without inner route zones tries the side zones' centres
+  const inner = page.zones.filter((z) => z.kind === 'route' && z.order > 0 && z.order < page.zones.filter((q) => q.kind === 'route').length - 1);
+  const centres = (page.gen ?? 1) >= 2 ? (inner.length > 0 ? inner : page.zones.filter((z) => z.kind === 'side')) : [];
   let reach: ((p: Vec) => boolean) | null = null; // flooded the first time a candidate is otherwise fit
   for (const shrink of [1, 0.7, 0.5]) {
     const clearOf = (p: Vec): boolean =>
+      p.x >= EDGE_X && p.x <= page.w - EDGE_X && p.y >= EDGE_TOP && p.y <= page.h - EDGE_BOTTOM &&
       solid.every((c) => dist(c, p) > c.r + 58 * shrink) &&
       dist(p, page.entry) > 270 * shrink &&
       (!page.exit || dist(p, page.exit) > 420 * shrink) &&
       (page.content ?? []).every((c) => dist(c, p) > 150 * shrink && (c.kind !== 'zdarzenie' || !c.to || dist(c.to, p) > 150 * shrink));
     for (let tries = 0; tries < 260; tries++) {
-      const p = { x: r.range(EDGE_X, PAGE_W - EDGE_X), y: r.range(EDGE_TOP, PAGE_H - EDGE_BOTTOM) };
+      // a page of zones (world/zones.ts): the post stands in a side zone when it can (first half of the first pass)
+      const z = shrink < 0.6 ? undefined : centres[tries % Math.max(1, centres.length)];
+      const spread = Math.min(ZONE_SPREAD * shrink * 1.5, 0.4 * Math.min(z?.w ?? 0, z?.h ?? 0));
+      const p = z
+        ? { x: z.x + z.w / 2 + r.range(-spread, spread), y: z.y + z.h / 2 + r.range(-spread, spread) }
+        : { x: r.range(EDGE_X, page.w - EDGE_X), y: r.range(EDGE_TOP, page.h - EDGE_BOTTOM) };
       if (!clearOf(p)) continue;
       reach ??= reachableFromEntry(page, solid);
       if (!reach(p)) continue;

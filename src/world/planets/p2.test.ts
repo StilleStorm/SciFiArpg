@@ -112,7 +112,9 @@ describe('planet 2: locations', () => {
         for (const o of page.obstacles) {
           if (o.kind === 'prop' && o.variant) seen.add(o.variant);
           // nothing but the clear middle corridor between x 520 and 680 (racks stand at 450 and 750)
-          if (o.kind === 'prop' && o.variant !== 'siatka' && o.variant !== 'koryto' && o.variant !== 'kurtyna') for (const c of o.colliders) expect(Math.abs(c.x - 600) - c.r, `seed ${seed}`).toBeGreaterThan(80);
+          // the rack rows with their clear middle corridor are the 1200x1600 sheet (gen 1, the boss page); a page of zones (gen 2) uses
+          // the racks as zone walls with doors, and its reachability is the check below (and world/zones.test.ts)
+          if (page.gen === 1 && o.kind === 'prop' && o.variant !== 'siatka' && o.variant !== 'koryto' && o.variant !== 'kurtyna') for (const c of o.colliders) expect(Math.abs(c.x - 600) - c.r, `seed ${seed}`).toBeGreaterThan(80);
         }
         if (!page.exit) continue;
         const cells = reachableCells(page, page.entry, 20);

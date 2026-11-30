@@ -109,6 +109,8 @@ export interface Player extends Fighter {
 
 export interface Enemy extends Fighter {
   kind: 'enemy';
+  /** The pack of a page of zones (world/levelSpawn.ts, 1..n per page): a pack wakes together (systems/dormancy.ts). */
+  pack?: number;
   /** Drives the procedural look (enemies/assemble.ts). */
   seed: number;
   home: Vec;

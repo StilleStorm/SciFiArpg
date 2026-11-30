@@ -1082,3 +1082,38 @@ s.struck-out.fresh::after {
 .sheet-scroll {
   overscroll-behavior: contain;
 }
+
+/* ---------- the plan strony (render/pagePlan.ts): an ink thumbnail of a big page, hung under the HUD form ---------- */
+/* halfway down the left edge in both orientations (the pads, the margin notes and the update line are elsewhere, and the
+   exit's dog-ear is always in a corner); left-handed: the right edge, away from the mirrored pads */
+.page-plan {
+  position: fixed;
+  left: calc(env(safe-area-inset-left) + 10px);
+  top: 42%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+}
+.lefty .page-plan {
+  left: auto;
+  right: calc(env(safe-area-inset-right) + 10px);
+}
+.page-plan .plan-sheet {
+  fill: var(--paper);
+}
+.page-plan .plan-zone {
+  fill: url(#plan-hatch);
+  stroke: none;
+}
+.page-plan .plan-rule {
+  stroke: var(--ink);
+  opacity: 0.55;
+}
+.page-plan .plan-corner {
+  fill: var(--ink);
+}
+.page-plan .plan-dot {
+  fill: var(--ink);
+  stroke: none;
+}

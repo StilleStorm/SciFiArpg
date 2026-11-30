@@ -2,6 +2,7 @@
  * Glue between the bus, the hero state and the hero forms (update, death). Created once by createGame.
  * Owns no rules of its own: skills are in skills.ts, outcomes in death/outcomes.ts, upgrades in progression/update.ts.
  */
+import { levelXpMul } from '../balance/level';
 import { maybeDropAppeal } from '../death/appeal';
 import { applyPetla, applyZawieszenie, chooseOutcome, ghostExpired, takeCopyDrop, type DeathOutcome } from '../death/outcomes';
 import type { Bus } from '../core/events';
@@ -126,7 +127,7 @@ export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
       s.pickups.push(createPickup(nextId(s), ev.x, ev.y, item.number > 0 ? item.number : s.nextItemNumber++, item));
       bus.emit('footnote', { text: t('heroes.copy.killed') });
     }
-    gainXp(s, bus, xpForKill(tier)); // each level gained emits player:levelup, handled below
+    gainXp(s, bus, Math.round(xpForKill(tier) * levelXpMul(s.page.gen, tier))); // a common on a page of zones gives LEVEL_XP_MUL; each level gained emits player:levelup, handled below
   });
 
   // A level up only queues the update (progression/queue.ts): a margin note and the HUD line announce it.

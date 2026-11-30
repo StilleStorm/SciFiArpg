@@ -1,6 +1,7 @@
 /**
  * Q1 bug hunt: bookmarks across a save, an archive file and a raised CAMPAIGN_LAST; stop-post and finale bookmarks.
  */
+import { LEVEL_GEN } from '../balance/level';
 import { describe, expect, it } from 'vitest';
 import { CAMPAIGN_LAST, LEGACY_FINALE_LAST, closeTicket, newCampaign, toCampaign } from '../world/campaign';
 import { createRun } from '../world/run';
@@ -84,7 +85,8 @@ describe('bookmark contracts', () => {
     expect(s.pageIndex).toBe(0);
     const run = createRun(b.seed, { resume: b });
     expect(run.time).toBe(40);
-    expect(bookmarkOf(run)).toEqual({ ...b, planetName: run.ticket.planet, plan: { ...b.plan, lawId: run.ticket.lawId } });
+    // a bookmark now carries the layout generation (balance/level.ts LEVEL_GEN)
+    expect(bookmarkOf(run)).toEqual({ ...b, planetName: run.ticket.planet, plan: { ...b.plan, lawId: run.ticket.lawId }, gen: LEVEL_GEN });
   });
 
   it('a stop-post bookmark leads the base exit to the stop page, and its page count covers the stop', () => {

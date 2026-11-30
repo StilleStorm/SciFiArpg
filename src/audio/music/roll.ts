@@ -52,8 +52,12 @@ export function rollRange(scale: Scale): number {
   return scale.degrees.length * 2;
 }
 
+/** A big page of zones (2400x3000, LEVEL_GEN 2) has walls of props: at most this many pins per step and per loop, the heaviest kept. */
+export const ROLL_PER_STEP = 3;
+export const ROLL_MAX = 160;
+
 export function readRoll(page: RollPage, scale: Scale, loopSteps: number): RollNote[] {
-  const pins: (RollNote & { weight: number })[] = [];
+  const all: (RollNote & { weight: number })[] = [];
   const spanX = Math.max(1, page.w - 2 * page.inset);
   const spanY = Math.max(1, page.h - 2 * page.inset);
   const range = rollRange(scale);
@@ -75,7 +79,7 @@ export function readRoll(page: RollPage, scale: Scale, loopSteps: number): RollN
         if (seen.has(key)) continue;
         seen.add(key);
         const weight = Math.min(1, c.r / 70) * (1 - Math.abs(t) * 0.35);
-        pins.push({
+        all.push({
           step,
           degree,
           steps: 1 + Math.round(weight * 3),
@@ -87,6 +91,16 @@ export function readRoll(page: RollPage, scale: Scale, loopSteps: number): RollN
       }
     }
   }
+  // thin the wall chords and the total: the heaviest pins of each step, then the heaviest of the loop
+  const perStep = new Map<number, number>();
+  const pins = [...all]
+    .sort((a, b) => b.weight - a.weight || a.step - b.step || a.degree - b.degree)
+    .filter((p) => {
+      const n = perStep.get(p.step) ?? 0;
+      perStep.set(p.step, n + 1);
+      return n < ROLL_PER_STEP;
+    })
+    .slice(0, ROLL_MAX);
   // rank within each bar: the biggest pin of a bar always survives, the rest thin out as the density drops,
   // so a calm page is sparse everywhere instead of silent in half of the loop
   const bars = new Map<number, (RollNote & { weight: number })[]>();

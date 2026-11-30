@@ -6,6 +6,7 @@
 import { toPlan, type TicketPlan } from '../world/campaign';
 import { LAWS, type LawId } from '../world/laws';
 import type { RunState } from '../world/run';
+import { LEVEL_GEN } from '../balance/level';
 
 export const BOOKMARK_VERSION = 1;
 
@@ -24,6 +25,8 @@ export interface Bookmark {
   pageCount: number;
   /** The campaign plan of the ticket (planet, priority, clause); absent for the older random tickets and older saves. */
   plan?: TicketPlan;
+  /** Page layout generation the run was made with (balance/level.ts LEVEL_GEN); absent on bookmarks from before the pages of zones. */
+  gen?: number;
 }
 
 const isLaw = (v: unknown): v is LawId => typeof v === 'string' && LAWS.some((l) => l.id === v);
@@ -40,6 +43,7 @@ export function bookmarkOf(s: RunState): Bookmark {
     planetName: s.ticket.planet,
     pageCount: s.pageCount,
     ...(s.plan ? { plan: { ...s.plan } } : {}),
+    gen: LEVEL_GEN,
   };
 }
 
@@ -65,11 +69,13 @@ export function toBookmark(raw: unknown): Bookmark | null {
     planetName: typeof r['planetName'] === 'string' ? r['planetName'] : '',
     pageCount,
     ...(plan ? { plan } : {}),
+    ...(finite(r['gen']) ? { gen: Math.floor(r['gen']) } : {}),
   };
 }
 
 /**
- * Jump a freshly created run to the bookmarked page: the page is the one the seed makes, the player stands at its
+ * Jump a freshly created run to the bookmarked page: the page is the one the seed makes (today's layout generation: a bookmark
+ * of an older `gen`, or none, resumes at the entrance of the same page index on the new layout, nothing else lost), the player stands at its
  * entry, the clock is restored, and the page fills with enemies on the first step (`populate` is already set).
  */
 export function applyBookmark(s: RunState, b: Bookmark): void {

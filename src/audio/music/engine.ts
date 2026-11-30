@@ -177,9 +177,11 @@ export function createMusicEngine(o: EngineOpts): MusicEngine {
   chain.fade.gain.linearRampToValueAtTime(tgt.level * OUT_LEVEL[params.id], clock.now() + (o.fadeInS ?? 1.5));
 
   // ---- voices ----
+  // a note's nodes exist from the moment it is scheduled (up to the lookahead ahead), so every voice not yet ended counts
   const aliveAt = (t: number): number => {
-    voices = voices.filter((v) => v.end > t - 0.05);
-    return voices.filter((v) => v.end > t).length;
+    const now = Math.min(t, clock.now());
+    voices = voices.filter((v) => v.end > now - 0.05);
+    return voices.filter((v) => v.end > now).length;
   };
 
   const layerNode = (layer: 'main' | 'second' | 'reversed'): GainNode => (layer === 'main' ? chain.main : layer === 'second' ? chain.second : chain.reversed);

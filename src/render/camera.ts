@@ -63,6 +63,11 @@ const OVERSCAN_SIDE_LANDSCAPE = 240;
 const padsLeft = (): boolean => typeof document !== 'undefined' && document.getElementById('ui')?.classList.contains('lefty') === true;
 /** Landscape only: the footnote band covers the bottom of the view, so the page may slide this far up past its bottom edge. */
 const OVERSCAN_BOTTOM_LANDSCAPE = 150;
+/**
+ * Landscape only: the HUD is a box in the top corner (~75 units tall at the landscape view height), so the page may slide this far
+ * down past its top edge and an exit in a top corner of a 2400x3000 page of zones comes out from under it.
+ */
+const OVERSCAN_TOP_LANDSCAPE = 170;
 /** Camera lag: bigger = snappier. */
 const FOLLOW_RATE = 5;
 
@@ -118,7 +123,7 @@ export function createCamera(
     },
     apply() {
       const left = axisX(cam.x, cam.w, bounds.w, cam.h);
-      const top = axis(cam.y, cam.h, bounds.h, OVERSCAN, cam.w > cam.h ? OVERSCAN_BOTTOM_LANDSCAPE : OVERSCAN);
+      const top = axis(cam.y, cam.h, bounds.h, cam.w > cam.h ? OVERSCAN_TOP_LANDSCAPE : OVERSCAN, cam.w > cam.h ? OVERSCAN_BOTTOM_LANDSCAPE : OVERSCAN);
       const view = `${left.toFixed(1)} ${top.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`;
       if (view !== lastView) {
         lastView = view;
@@ -218,7 +223,7 @@ export function headerKeepOut(cam: Pick<Camera, 'w' | 'h' | 'viewRect' | 'bounds
 /** The rectangle the camera shows when it is centred on (cx, cy), clamped like `apply()` does. */
 export function viewRect(cx: number, cy: number, w: number, h: number, bounds: { w: number; h: number }): { x0: number; y0: number; x1: number; y1: number } {
   const x0 = axisX(cx, w, bounds.w, h);
-  const y0 = axis(cy, h, bounds.h, OVERSCAN, w > h ? OVERSCAN_BOTTOM_LANDSCAPE : OVERSCAN);
+  const y0 = axis(cy, h, bounds.h, w > h ? OVERSCAN_TOP_LANDSCAPE : OVERSCAN, w > h ? OVERSCAN_BOTTOM_LANDSCAPE : OVERSCAN);
   return { x0, y0, x1: x0 + w, y1: y0 + h };
 }
 

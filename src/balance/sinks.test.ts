@@ -24,6 +24,8 @@ interface Planet {
 function planetRun(seed: number): Planet {
   const base = defaultPlan(newCampaign(), 'normalny', seed);
   const s = createRun(seed, { plan: { ...base, planet: 0 }, pageCount: 5 });
+  // the rows are per kill of the old 1200x1600 page; the pages of zones scale commons by LEVEL_DROP_MUL (pinned in world/levelSpawn.test.ts)
+  s.page.gen = 1;
   const spread = (n: number, rank: 'common' | 'elite' | 'named'): void => {
     for (let i = 0; i < n; i++) {
       s.pageIndex = Math.floor((i * (s.pageCount - 1)) / n);

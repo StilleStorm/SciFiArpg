@@ -259,19 +259,52 @@ export function reachableCells(page: Page, from: Vec, step = 10, r = WALK_R): Ve
   const cols = Math.floor(page.w / step);
   const rows = Math.floor(page.h / step);
   const at = (c: number, rw: number): Vec => ({ x: c * step + step / 2, y: rw * step + step / 2 });
-  const free = (c: number, rw: number): boolean => c >= 0 && rw >= 0 && c < cols && rw < rows && walkableAt(page, at(c, rw), r);
-  const seen = new Set<number>();
+  // the blocked cells are rasterised once from the colliders (same test as walkableAt), so a 2400x3000 page of zones floods fast
+  const open = new Uint8Array(cols * rows);
+  const lo = page.inset + r;
+  for (let rw = 0; rw < rows; rw++)
+    for (let c = 0; c < cols; c++) {
+      const px = c * step + step / 2;
+      const py = rw * step + step / 2;
+      open[rw * cols + c] = px < lo || px > page.w - lo || py < lo || py > page.h - lo ? 0 : 1;
+    }
+  for (const o of page.obstacles)
+    for (const q of o.colliders) {
+      const span = q.r + r;
+      const c0 = Math.max(0, Math.floor((q.x - span) / step) - 1);
+      const c1 = Math.min(cols - 1, Math.floor((q.x + span) / step) + 1);
+      const r0 = Math.max(0, Math.floor((q.y - span) / step) - 1);
+      const r1 = Math.min(rows - 1, Math.floor((q.y + span) / step) + 1);
+      for (let rw = r0; rw <= r1; rw++)
+        for (let c = c0; c <= c1; c++) {
+          const dx = c * step + step / 2 - q.x;
+          const dy = rw * step + step / 2 - q.y;
+          if (dx * dx + dy * dy < span * span) open[rw * cols + c] = 0;
+        }
+    }
+  // depth-first with typed arrays; a cell already seen (or blocked) is not pushed, which keeps the visiting order of the plain version
+  const seen = new Uint8Array(cols * rows);
   const out: Vec[] = [];
-  const queue: [number, number][] = [[Math.floor(from.x / step), Math.floor(from.y / step)]];
-  while (queue.length) {
-    const next = queue.pop();
-    if (!next) break;
-    const [c, rw] = next;
-    const key = rw * cols + c;
-    if (seen.has(key) || !free(c, rw)) continue;
-    seen.add(key);
+  const stack: number[] = [];
+  const fc = Math.floor(from.x / step);
+  const fr = Math.floor(from.y / step);
+  if (fc >= 0 && fr >= 0 && fc < cols && fr < rows) stack.push(fr * cols + fc);
+  while (stack.length) {
+    const key = stack.pop() ?? 0;
+    if (seen[key] || !open[key]) continue;
+    seen[key] = 1;
+    const c = key % cols;
+    const rw = (key - c) / cols;
     out.push(at(c, rw));
-    for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) if (dc || dr) queue.push([c + dc, rw + dr]);
+    for (let dc = -1; dc <= 1; dc++)
+      for (let dr = -1; dr <= 1; dr++) {
+        if (!dc && !dr) continue;
+        const nc = c + dc;
+        const nr = rw + dr;
+        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+        const k = nr * cols + nc;
+        if (!seen[k] && open[k]) stack.push(k);
+      }
   }
   return out;
 }
@@ -387,6 +420,8 @@ export function generateBase(seed: number, planet?: number): Page {
   }
 
   const page: Page = {
+    gen: 1,
+    zones: [{ id: 0, x: 0, y: 0, w: BASE_W, h: BASE_H, kind: 'route', order: 0 }],
     w: BASE_W,
     h: BASE_H,
     inset: PAGE_INSET,

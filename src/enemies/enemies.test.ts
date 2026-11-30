@@ -19,6 +19,8 @@ import { spawnElite, spawnWave } from './spawn';
 const run = (seed = 3): RunState => {
   const s = createRun(seed);
   s.enemies.length = 0;
+  // these are AI and status rules on open ground: a page of zones (LEVEL_GEN 2) has walls across the old 1200x1600 coordinates
+  s.page.obstacles.length = 0;
   return s;
 };
 const put = (s: RunState, family: (typeof FAMILY_IDS)[number], x = 600, y = 600, opts = {}): Enemy => {

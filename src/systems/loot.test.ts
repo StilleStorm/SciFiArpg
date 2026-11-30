@@ -9,6 +9,7 @@ import { createRun } from '../world/run';
 import { DROPS, DROP_TIER_WEIGHTS, bindLoot, dropGuaranteed, dropLevel, dropLoot, dropPermission, rollDropTier, rollPermission, takePickup, updateLoot } from './loot';
 import { POTWIERDZENIE_DROP } from './recovery';
 import { recordNamed } from '../enemies/named';
+import { LEVEL_DENSITY, levelDropMul } from '../balance/level';
 
 describe('loot', () => {
   it('common kills drop an item about one time in eight, and stars 60% of the time', () => {
@@ -22,10 +23,14 @@ describe('loot', () => {
       if (s.pickups.some((k) => k.item)) items++;
       if (s.pickups.some((k) => k.gwiazdki)) stars++;
     }
-    expect(items / n).toBeGreaterThan(DROPS.common.item - 0.04);
-    expect(items / n).toBeLessThan(DROPS.common.item + 0.04);
-    expect(stars / n).toBeGreaterThan(0.54);
-    expect(stars / n).toBeLessThan(0.66);
+    // a common on a page of zones (LEVEL_GEN 2) rolls its item at LEVEL_DROP_MUL: the page holds ~LEVEL_DENSITY times the enemies
+    const rate = DROPS.common.item * levelDropMul(s.page.gen, 'common');
+    expect(items / n).toBeGreaterThan(rate - 0.04);
+    expect(items / n).toBeLessThan(rate + 0.04);
+    // stars are a drop too: 60% x the same multiplier (floored at 0.5 as for the laws)
+    const star = 0.6 * Math.max(0.5, levelDropMul(s.page.gen, 'common'));
+    expect(stars / n).toBeGreaterThan(star - 0.06);
+    expect(stars / n).toBeLessThan(star + 0.06);
   });
   it('bosses always drop three items and a pile of stars, and the first is rzadki or better', () => {
     const s = createRun(2);
@@ -282,7 +287,9 @@ describe('potwierdzenia per page (S5 rates, S9 target)', () => {
         pages++;
       }
     }
+    // slips are per-kill sustain (rate unchanged): a page of zones (LEVEL_GEN 2) holds ~LEVEL_DENSITY times the old page's enemies and
+    // their blows, so the old 1-2 per page scales with it (the balance run checks deaths stay within the direction's band)
     expect(slips / pages).toBeGreaterThanOrEqual(1);
-    expect(slips / pages).toBeLessThanOrEqual(2);
+    expect(slips / pages).toBeLessThanOrEqual(2 * LEVEL_DENSITY);
   });
 });

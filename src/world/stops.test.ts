@@ -101,6 +101,18 @@ describe('which pages carry a stop', () => {
     }
   });
 
+  it('stand near the centre of a zone on a page of zones (on the route when the page has inner route zones)', () => {
+    for (const seed of seeds(10)) {
+      const s = createRun(seed, { plan: plan(0) });
+      for (const page of s.pages) {
+        const stop = page.stop;
+        if (!stop || page.gen < 2) continue;
+        const near = page.zones.filter((z) => Math.abs(z.x + z.w / 2 - stop.x) <= 300 && Math.abs(z.y + z.h / 2 - stop.y) <= 300);
+        expect(near.length, `seed ${seed} page ${page.index}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('do not move anything else on the pages (the same seed gives the same obstacles with or without the plan stops)', () => {
     const a = createRun(41, { plan: plan(1) });
     const b = createRun(41, { plan: plan(1) });

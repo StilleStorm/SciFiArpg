@@ -65,7 +65,7 @@ describe('viewRect', () => {
     const r = viewRect(100, 100, 1800, 700, b);
     expect(r.x1 - r.x0).toBeCloseTo(1800);
     expect(r.x0).toBeCloseTo(600 - 1800 / 2); // wider than the page: centred
-    expect(r.y0).toBeCloseTo(-60);
+    expect(r.y0).toBeCloseTo(-170); // landscape: 170 past the top edge, so a top-corner exit comes out from under the HUD box
     const bottom = viewRect(600, 1590, 1800, 700, b);
     expect(bottom.y1).toBeCloseTo(1750); // landscape: 150 past the bottom edge for the footnote band
   });
@@ -77,7 +77,10 @@ describe('the entry wave uses the real view', () => {
     for (const seed of [1, 2, 3]) {
       const s = createRun(seed, { pageCount: 3 });
       populatePage(s, createBus());
-      expect(countInView(s, entryView(s), 180)).toBeGreaterThanOrEqual(3);
+      // a page of zones (LEVEL_GEN 2) opens on a quiet entrance zone (0-3 stragglers, LEVEL-direction 3); the 1200x1600 sheet keeps the wave
+      if (s.page.gen === 1) expect(countInView(s, entryView(s), 180)).toBeGreaterThanOrEqual(3);
+      else expect(countInView(s, entryView(s))).toBeLessThanOrEqual(3);
+      expect(countInView(s, entryView(s)) - countInView(s, entryView(s), 180)).toBe(0);
     }
   });
   it('has at least three enemies in a landscape view, none closer than 180 units', () => {
@@ -91,7 +94,9 @@ describe('the entry wave uses the real view', () => {
         const view = entryView(s);
         expect(view.x1 - view.x0).toBeCloseTo(viewSizeFor(844, 390).w, 5);
         expect(view.y1 - view.y0).toBeCloseTo(MIN_VIEW_H_LANDSCAPE, 5);
-        expect(countInView(s, view, 180), `seed ${seed} page ${page}`).toBeGreaterThanOrEqual(3);
+        if (s.page.gen === 1) expect(countInView(s, view, 180), `seed ${seed} page ${page}`).toBeGreaterThanOrEqual(3);
+        else expect(countInView(s, view), `seed ${seed} page ${page} (quiet entrance)`).toBeLessThanOrEqual(3);
+        expect(countInView(s, view) - countInView(s, view, 180), `seed ${seed} page ${page}: none closer than 180`).toBe(0);
       }
     }
   });

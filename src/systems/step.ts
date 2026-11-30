@@ -13,6 +13,7 @@ import type { RunState } from '../world/run';
 import { enemiesAttack, playerAttacks } from './combat';
 import { trickleSpawn, updateEnemies } from './enemies';
 import { movePlayer } from './movement';
+import { tickDormancy, withAwake } from './dormancy';
 import { collectPickups } from './pickups';
 import { updateLoot } from './loot';
 import { heroBaseStep, heroStep } from '../heroes/system';
@@ -44,7 +45,8 @@ export function createSim(bus: Bus) {
       movePlayer(s, bus, dt);
       grid.clear();
       for (const e of s.enemies) grid.insert(e);
-      updateEnemies(s, grid, bus, dt);
+      tickDormancy(s); // far enemies sleep: no AI step, no claims, no bubbles (LEVEL decision 4)
+      withAwake(s, () => updateEnemies(s, grid, bus, dt));
       grid.clear();
       for (const e of s.enemies) grid.insert(e);
       if (!s.law.botTime) {

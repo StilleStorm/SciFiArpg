@@ -5,6 +5,9 @@ import type { BasePageInfo, StationId } from './base';
 import type { PageGate } from './gate';
 import type { LocationType } from './campaign';
 import { locationSpec, propColliders, propSpec, type PropSpec } from './planets/locations';
+import { LEVEL_GEN } from '../balance/level';
+import { generateLevelPage, sheetZone } from './levelPage';
+import type { Zone } from './zones';
 import { CONTENT, EVENT_IDS, SEAL_IDS, type EventId, type PageContent } from './contentKinds';
 
 export const PAGE_W = 1200;
@@ -88,6 +91,10 @@ export interface Page {
   content?: PageContent[];
   /** The stop of this page (DESIGN 4.1 Przystanki), set by `installStops` for a campaign ticket; absent on the base page, the finale and plan-less runs. */
   stop?: PageStop;
+  /** Layout generation (balance/level.ts): 1 = the old 1200x1600 sheet (boss page, finale, base, tunnel), 2 = zones on a route. */
+  gen: number;
+  /** The zones of the page (world/zones.ts); a generation-1 page has one route zone covering the sheet. */
+  zones: Zone[];
 }
 
 /** What generatePage needs to know about the page's place in the run. */
@@ -98,6 +105,8 @@ export interface PagePlan {
   entryCorner: Corner | null;
   /** The location type of the page (see `pickLocations`); absent = generic obstacles. */
   location?: LocationType;
+  /** Layout generation (balance/level.ts LEVEL_GEN): 2 = a 2400x3000 page of zones on a route; default LEVEL_GEN for every page but the last (the boss page stays 1). */
+  gen?: number;
 }
 
 /** The player turns the page when this close to the folded corner. */
@@ -175,19 +184,19 @@ export function colliders(o: Pick<Obstacle, 'kind' | 'x' | 'y' | 'size' | 'rot' 
 const OPPOSITE_CORNER: Record<Corner, Corner> = { tl: 'br', tr: 'bl', bl: 'tr', br: 'tl' };
 
 /** The frame corner a dog-ear sits in. */
-export function cornerPoint(c: Corner): Vec {
-  return { x: c[1] === 'l' ? PAGE_INSET : PAGE_W - PAGE_INSET, y: c[0] === 't' ? PAGE_INSET : PAGE_H - PAGE_INSET };
+export function cornerPoint(c: Corner, w = PAGE_W, h = PAGE_H): Vec {
+  return { x: c[1] === 'l' ? PAGE_INSET : w - PAGE_INSET, y: c[0] === 't' ? PAGE_INSET : h - PAGE_INSET };
 }
 
 /** Where the player stands after arriving through `c` (diagonally inward from it). */
-function arrivalPoint(c: Corner | null): Vec {
-  if (c === null) return { x: PAGE_W / 2, y: PAGE_H - 180 };
-  const p = cornerPoint(c);
+export function arrivalPoint(c: Corner | null, w = PAGE_W, h = PAGE_H): Vec {
+  if (c === null) return { x: w / 2, y: h - 180 };
+  const p = cornerPoint(c, w, h);
   return { x: p.x + (c[1] === 'l' ? 210 : -210), y: p.y + (c[0] === 't' ? 210 : -210) };
 }
 
 /** Exit corner for a page entered through `entry`: mostly the far one, never the one we came in by. */
-function pickExitCorner(r: Rng, entry: Corner | null): Corner {
+export function pickExitCorner(r: Rng, entry: Corner | null): Corner {
   if (entry === null) return r.pick(['tl', 'tr'] as const);
   const far = OPPOSITE_CORNER[entry];
   const pool: Corner[] = [far, far, far, ...CORNERS.filter((c) => c !== entry && c !== far)];
@@ -201,8 +210,9 @@ const DEFAULT_PLAN: PagePlan = { index: 0, count: 1, entryCorner: null };
  * an exit drawn as a folded corner at least 700 units from the entry. The kiosk page also carries a paczkomat.
  */
 export function generatePage(rng: Rng, plan: PagePlan = DEFAULT_PLAN): Page {
-  const r = rng.fork(`page:${plan.index}`);
   const last = plan.index >= plan.count - 1;
+  if ((plan.gen ?? (last ? 1 : LEVEL_GEN)) >= 2 && !last) return generateLevelPage(rng, plan);
+  const r = rng.fork(`page:${plan.index}`);
   const entry = arrivalPoint(plan.entryCorner);
   let exit: PageExit | null = null;
   let exitCorner: Corner | null = null;
@@ -401,6 +411,8 @@ export function generatePage(rng: Rng, plan: PagePlan = DEFAULT_PLAN): Page {
   }
   const content = placeContent(r.fork('content'), { index: plan.index, last, obstacles, entry, exit });
   return {
+    gen: 1,
+    zones: [sheetZone(PAGE_W, PAGE_H)],
     w: PAGE_W,
     h: PAGE_H,
     inset: PAGE_INSET,
@@ -437,6 +449,14 @@ interface ContentSite {
   obstacles: Obstacle[];
   entry: Vec;
   exit: PageExit | null;
+  /** Page size (default the generation-1 sheet). */
+  w?: number;
+  h?: number;
+  /** Generation 2: content prefers these zones (the side zones), then `zones`; never outside them. */
+  prefer?: readonly Zone[];
+  zones?: readonly Zone[];
+  /** Generation 2: whether the body can walk to a spot (the page's flood fill). */
+  reach?: (p: Vec) => boolean;
 }
 
 /**
@@ -452,12 +472,21 @@ export function placeContent(r: Rng, site: ContentSite): PageContent[] {
     dist({ x, y }, site.entry) > CONTENT_KEEP + rad &&
     (!site.exit || dist({ x, y }, site.exit) > CONTENT_KEEP + rad) &&
     spots.every((c) => dist(c, { x, y }) > c.r + rad + 50);
+  const W = site.w ?? PAGE_W;
+  const H = site.h ?? PAGE_H;
+  const inZone = (z: Zone): Vec => ({ x: r.range(z.x + CONTENT_EDGE, z.x + z.w - CONTENT_EDGE), y: r.range(z.y + CONTENT_EDGE, z.y + z.h - CONTENT_EDGE) });
   const find = (rad: number, near?: { x: number; y: number; min: number }): Vec | null => {
+    const prefer = site.prefer ?? [];
+    const zones = site.zones ?? [];
     for (let tries = 0; tries < 160; tries++) {
-      const x = r.range(CONTENT_EDGE, PAGE_W - CONTENT_EDGE);
-      const y = r.range(CONTENT_EDGE + 40, PAGE_H - CONTENT_EDGE);
+      const { x, y } =
+        prefer.length > 0 && tries < 80
+          ? inZone(r.pick(prefer))
+          : zones.length > 0
+            ? inZone(r.pick(zones))
+            : { x: r.range(CONTENT_EDGE, W - CONTENT_EDGE), y: r.range(CONTENT_EDGE + 40, H - CONTENT_EDGE) };
       if (near && dist({ x, y }, near) < near.min) continue;
-      if (free(x, y, rad)) return { x, y };
+      if (free(x, y, rad) && (!site.reach || site.reach({ x, y }))) return { x, y };
     }
     return null;
   };

@@ -76,7 +76,10 @@ initDamageNumbers(stage.fx);
 requestPersistence(); // once, guarded: the browser may then keep the save when space runs low
 
 const bus = createBus();
-/** The page the camera clamps to: the base page is smaller than the run's pages, so the game and the page turn keep this in step. */
+/**
+ * The page the camera clamps to. Set from `page.w/h` on every page the game or the page turn enters (base sheet, a 2400x3000 page of
+ * zones, the 1200x1600 boss page); the sheet default only covers the title before the first page exists.
+ */
 const bounds = { w: PAGE_W, h: PAGE_H };
 const camera = createCamera(stage.svg, stage.wobble, bounds);
 camera.resize();
@@ -650,7 +653,7 @@ bus.on('stop:tapped', (e) => {
   bus.emit('footnote', { text: t('ui.note.stopLeft', { page: e.index + 1 }) });
   endTicket();
 });
-const tunnelFx = bindTunnelFx(bus, { page: stage.page, pageWidth: () => game.state?.page.w ?? PAGE_W });
+const tunnelFx = bindTunnelFx(bus, { page: stage.page, pageWidth: () => game.state?.page.w ?? PAGE_W }); // no state = no tunnel; the sheet width is a harmless default
 // The hole in the run takes the player to the base (holding the run); the hole in the base takes him back.
 bus.on('tunnel:entered', () => void (game.state?.phase === 'base' ? returnFromTunnel() : holdRun()));
 // The exit of the base was walked through: the same state goes on as the run proper.

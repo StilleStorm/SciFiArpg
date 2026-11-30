@@ -6,7 +6,7 @@ import type { Enemy, Projectile, Summon } from '../entities/types';
 import { recomputeStats } from '../items/stats';
 import { attack, applyDamage } from '../systems/combat';
 import { canOpenUpdate, tickUpdateQueue } from '../progression/queue';
-import { PAGE_H, PAGE_W, resolveMove } from '../world/pages';
+import { resolveMove } from '../world/pages';
 import type { RunState } from '../world/run';
 import { trackRun } from './aim';
 import { SKILL_INDICES } from './defs';
@@ -277,7 +277,7 @@ function stepProjectiles(s: RunState, bus: Bus, dt: number): void {
     pr.x += pr.vx * dt;
     pr.y += pr.vy * dt;
     pr.ttl -= dt;
-    let done = pr.ttl <= 0 || pr.x < 0 || pr.y < 0 || pr.x > PAGE_W || pr.y > PAGE_H;
+    let done = pr.ttl <= 0 || pr.x < 0 || pr.y < 0 || pr.x > s.page.w || pr.y > s.page.h;
     if (!done && !s.law.botTime) {
       for (const e of enemiesWithin(s, pr.x, pr.y, pr.r)) {
         if (pr.passed?.includes(e.id)) continue;

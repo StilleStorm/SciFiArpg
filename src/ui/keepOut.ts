@@ -39,8 +39,9 @@ export function measureLayout(ui: HTMLElement): ScreenLayout {
     if (footBox.x1 - footBox.x0 >= w * 0.6) bottom = footBox.y0;
     else blocks.push(footBox);
   }
-  // the Spór reply strip (ui/spor.ts) while a boss argues: claim bubbles and stamps keep off its three boxes
-  ui.querySelectorAll('.pad, .upd, .spor-reply').forEach((n) => {
+  // the Spór reply strip (ui/spor.ts) while a boss argues: claim bubbles and stamps keep off its three boxes; and the page plan
+  // thumbnail (render/pagePlan.ts) on a page of zones
+  ui.querySelectorAll('.pad, .upd, .spor-reply, .page-plan:not(.hidden)').forEach((n) => {
     const b = rectOf(n);
     if (b) blocks.push(b);
   });

@@ -587,8 +587,12 @@ try {
     on: [...document.querySelectorAll('.loadout-sheet .lo-pad.on')].map((b) => `${b.closest('.lo-row').getAttribute('data-skill')}:${b.getAttribute('data-pad')}`),
     padButtons: document.querySelectorAll('.loadout-sheet .lo-row:not(.off) .lo-pad').length,
     small: [...document.querySelectorAll('.loadout-sheet .lo-pad')].filter((b) => b.getBoundingClientRect().height < 43).length,
+    ranks: [...window.__game.hero.info().ranks],
   }));
-  check('the pause line "Umiejętności" opens the loadout: ten rows (Pralka, S19), skills 5 to 10 greyed, pad numbers on the four installed', lo.rows === 10 && lo.off.join() === '4,5,6,7,8,9' && !lo.pause && lo.padButtons === 12 && lo.small === 0, JSON.stringify(lo));
+  // the skills not installed are greyed: 1-3 and skill 4 (from the form above) are in, plus whatever the first level-up installed
+  // (the seeded offer depends on the page the run is on, so the expectation reads the ranks instead of a fixed list)
+  const notIn = lo.ranks.flatMap((r, i) => (i >= 3 && r === 0 ? [String(i)] : [])); // 1-3 are the base skills (on the pads)
+  check('the pause line "Umiejętności" opens the loadout: ten rows (Pralka, S19), the skills not installed greyed, pad numbers on the installed', lo.rows === 10 && lo.off.join() === notIn.join() && lo.ranks[3] === 1 && !lo.pause && lo.padButtons === 3 * (10 - notIn.length) && lo.small === 0, JSON.stringify(lo));
   check('the loadout marks the pad each skill occupies', lo.on.join() === '1:2,2:3,3:1', lo.on.join());
   // tap skill 2 onto pad 3: the two swap (skill 3 goes to pad 2)
   await page.locator('.lo-row[data-skill="1"] .lo-pad[data-pad="3"]').click({ timeout: 3000 });
@@ -662,7 +666,7 @@ try {
     await sleep(200);
     await page.locator('.kf-back').click({ timeout: 3000 });
     await sleep(300);
-    const kfBack = await page.evaluate(() => ({ kf: !!document.querySelector('.kf-sheet'), pause: !!document.querySelector('.pause-sheet:not(.hidden)'), status: window.__game.state().status }));
+    const kfBack = await page.evaluate(() => ({ kf: !!document.querySelector('.kf-sheet'), kfs: document.querySelectorAll('.kf-sheet').length, sheets: [...document.querySelectorAll('.sheet:not(.hidden)')].map((n) => n.className), pause: !!document.querySelector('.pause-sheet:not(.hidden)'), status: window.__game.state().status }));
     check('Wróć closes Konfiguracja and shows the pause sheet again', !kfBack.kf && kfBack.pause && kfBack.status === 'paused', JSON.stringify(kfBack));
     await page.locator('[data-pause=resume]').click({ timeout: 3000 });
     await sleep(400);

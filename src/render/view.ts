@@ -20,7 +20,7 @@ export interface Views {
    * Create views for new entities, patch existing ones, remove views of vanished ones. New views are drawn in, unless
    * `opts.drawIn` is false: the entities already existed and their page is only being drawn again (the return from the base).
    */
-  sync(entities: Iterable<Entity>, timeMs: number, opts?: { drawIn?: boolean }): void;
+  sync(entities: Iterable<Entity>, timeMs: number, opts?: { drawIn?: boolean; cull?: CullRect }): void;
   get(id: number): SVGGElement | undefined;
   /** Forget the view but leave its node in the DOM, so a death animation can finish and remove it. */
   detach(id: number): SVGGElement | undefined;
@@ -28,7 +28,29 @@ export interface Views {
   readonly size: number;
 }
 
+/** The camera's view in world units: views of enemies and pickups outside it + CULL_MARGIN are display:none (LEVEL decision 4). */
+export interface CullRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+/** How far beyond the view a figure still stays in the render tree (units). */
+export const CULL_MARGIN = 200;
+
+/** Whether a point lies outside `r` grown by `margin`. Pure. */
+export function outsideView(x: number, y: number, r: CullRect, margin = CULL_MARGIN): boolean {
+  return x < r.x0 - margin || x > r.x1 + margin || y < r.y0 - margin || y > r.y1 + margin;
+}
+
+/** Whether a box lies wholly outside `r` grown by `margin`. Pure. */
+export function boxOutsideView(b: CullRect, r: CullRect, margin = CULL_MARGIN): boolean {
+  return b.x1 < r.x0 - margin || b.x0 > r.x1 + margin || b.y1 < r.y0 - margin || b.y0 > r.y1 + margin;
+}
+
 interface Slot {
+  /** Hidden by the view cull (display:none), toggled only when it changes. */
+  culled: boolean;
   g: SVGGElement;
   /** Position in tenths of a unit and facing as last written to the transform (numbers, so a still figure costs no string). */
   x10: number;
@@ -207,6 +229,7 @@ export function createViews(layer: SVGGElement, builders: Builders): Views {
     sync(entities, timeMs, opts) {
       pass++;
       const animate = opts?.drawIn !== false;
+      const cull = opts?.cull;
       for (const e of entities) {
         let slot = slots.get(e.id);
         if (!slot) {
@@ -216,7 +239,7 @@ export function createViews(layer: SVGGElement, builders: Builders): Views {
           const fig = e.kind === 'player' || e.kind === 'enemy' || e.kind === 'summon';
           const ms = pending.get(g);
           pending.delete(g);
-          slot = { g, x10: NaN, y10: NaN, flip: 0, seen: pass, fig: fig && g.dataset['over'] === undefined, wy: e.y, settle: ms && animate ? timeMs + ms : 0 };
+          slot = { culled: false, g, x10: NaN, y10: NaN, flip: 0, seen: pass, fig: fig && g.dataset['over'] === undefined, wy: e.y, settle: ms && animate ? timeMs + ms : 0 };
           slots.set(e.id, slot);
           byNode.set(g, slot);
           if (g.dataset['over'] !== undefined) {
@@ -234,6 +257,18 @@ export function createViews(layer: SVGGElement, builders: Builders): Views {
         }
         slot.seen = pass;
         slot.wy = e.y;
+        // a boss is never culled: its Spór comment, posts and arena parts are patched from its view wherever the camera is
+        if (cull && ((e.kind === 'enemy' && e.boss !== true) || e.kind === 'pickup')) {
+          const out = outsideView(e.x, e.y, cull);
+          if (out !== slot.culled) {
+            slot.culled = out;
+            slot.g.style.display = out ? 'none' : '';
+          }
+          if (out) continue; // nobody sees it: no transform, no patch until it comes back (the transform is rewritten then)
+        } else if (slot.culled) {
+          slot.culled = false;
+          slot.g.style.display = '';
+        }
         const flip = e.kind === 'player' || e.kind === 'enemy' || e.kind === 'summon' ? (e.facing < 0 ? -1 : 1) : 1;
         const x10 = Math.round(e.x * 10);
         const y10 = Math.round(e.y * 10);

@@ -11,7 +11,7 @@ import { dist } from '../core/vec';
 import { t } from '../i18n';
 import { reachableCells } from './base';
 import { CONTENT } from './contentKinds';
-import { colliders, PAGE_H, PAGE_W, type Obstacle, type Page } from './pages';
+import { colliders, type Obstacle, type Page } from './pages';
 import { questsOf } from './quests';
 import type { RunState } from './run';
 
@@ -63,8 +63,8 @@ export const gateLiftKey = (g: PageGate): string => g.liftKey ?? 'screens.base.g
 export function gateFigureAt(page: Page): { x: number; y: number } | null {
   const e = page.exit;
   if (!e || !page.gate?.figure) return null;
-  const fx = e.x < PAGE_W / 2 ? 1 : -1;
-  const fy = e.y < PAGE_H / 2 ? 1 : -1;
+  const fx = e.x < page.w / 2 ? 1 : -1;
+  const fy = e.y < page.h / 2 ? 1 : -1;
   const k = GATE_RADIUS / Math.SQRT2;
   return { x: e.x + fx * k, y: e.y + fy * k };
 }
@@ -127,8 +127,8 @@ export function placeKeyTeczka(page: Page): { x: number; y: number } | null {
     others.every((c) => dist(c, { x, y }) > 120) &&
     reach.some((c) => dist(c, { x, y }) < 40);
   for (let tries = 0; tries < 800; tries++) {
-    const x = r.range(180, PAGE_W - 180);
-    const y = r.range(220, PAGE_H - 180);
+    const x = r.range(180, page.w - 180);
+    const y = r.range(220, page.h - 180);
     if (!free(x, y, tries < 400 ? 40 : 14)) continue;
     page.content = [...others, { kind: 'teczka', id: page.index * 100 + 90, x, y, seed: r.int(1, 1e6), opened: false, key: true }];
     return { x, y };

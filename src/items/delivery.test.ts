@@ -79,8 +79,11 @@ describe('which drops go by post (ITEMS 6.4)', () => {
   it('a delivered rzadki is the free version exactly when freeVersionOf says so; a drop on the ground never is', () => {
     const rng = createRng(78);
     let free = 0;
+    // one run, a fresh shallow copy per item (the page's one-post rule is keyed on the state object): a run of pages of zones costs
+    // ~10 ms to build, 3000 of them would not fit the test's time
+    const base = planned(5, 0);
     for (let i = 0; i < 3000; i++) {
-      const s = planned(5, 0);
+      const s: RunState = { ...base, player: { ...base.player, awizos: [] } };
       const item = rollItem(rng, { level: 3, tier: 'rzadki' });
       const expected = freeVersionOf(item);
       const a = sendByPost(s, undefined, rng, item);

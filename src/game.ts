@@ -31,6 +31,7 @@ import { createUltFx } from './render/ultFx';
 import { createExitReveal } from './render/exitReveal';
 import { createHeaderYield } from './render/headerYield';
 import { createPropYield } from './render/propYield';
+import { createStaticCull } from './render/staticCull';
 import { updateBubbleFocus } from './render/bubbleFocus';
 
 export interface Game {
@@ -74,6 +75,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
   const exits = createExitReveal(stage.page);
   const headerYield = createHeaderYield(stage.page);
   const propYield = createPropYield(stage.page);
+  const staticCull = createStaticCull(stage.page);
   const sim = createSim(bus);
   installItems(stage.ui, bus, () => state);
   const ents: Entity[] = [];
@@ -219,7 +221,13 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
         propYield.frame(keepOutBlocks(camera));
         updateBubbleFocus(s.enemies, s.player, { view: freeViewRect(camera), blocks: keepOutBlocks(camera), hush: stampsOnPage() > 0 });
       }
-      views.sync(ents, s.phase === 'base' ? animMs : s.time * 1000);
+      if (s.phase === 'base') views.sync(ents, animMs);
+      else {
+        // LEVEL decision 4: what lies beyond the view + 200 units is out of the render tree (display:none, toggled on change)
+        const v = camera.viewRect();
+        if (!s.turning) staticCull.frame(v, s.page);
+        views.sync(ents, s.time * 1000, { cull: v });
+      }
       camera.follow(s.player.x, s.player.y, dtSec);
       camera.apply();
     },

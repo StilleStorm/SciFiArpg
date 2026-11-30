@@ -25,6 +25,8 @@ import { startFinale } from './finale';
 import { gateKey, gateLiftKey, stepGate } from './gate';
 import { canLeave, onPageEntered } from './laws';
 import { atExit } from './pages';
+import { LEVEL_GEN } from '../balance/level';
+import { populateLevel } from './levelSpawn';
 import type { RunState } from './run';
 
 export const SWEEP_MS = 400;
@@ -93,6 +95,10 @@ export function populatePage(s: RunState, bus: Bus): void {
   }
   const r = s.rngs.spawn;
   const waves = planWaves(s);
+  if (s.page.gen >= LEVEL_GEN && s.page.zones.length > 1) {
+    populateLevel(s, waves); // a page of zones (world/levelSpawn.ts): a quiet entrance, packs per zone, points of interest in the side zones
+    return;
+  }
   // an 'elite' gate: its one named elite is put first, in view of the entry and clear of the barrier corner (enemies/spawn.ts)
   spawnGateElite(s, entryView(s));
   // The first wave stands in view of the entry (at least 3 enemies, none closer than 180 units).

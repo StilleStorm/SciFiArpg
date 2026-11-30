@@ -6,6 +6,7 @@ import type { Bus, GameEvents } from '../core/events';
 import type { Vec } from '../core/vec';
 import type { Enemy } from '../entities/types';
 import { t } from '../i18n';
+import { DORMANT_RADIUS, LEVEL_GEN } from '../balance/level';
 import { reachableCells } from '../world/base';
 import { resolveMove } from '../world/pages';
 import { nextId, type RunState } from '../world/run';
@@ -352,10 +353,35 @@ export function countInView(s: RunState, view: Rect, minDist = 0): number {
   return s.enemies.filter((e) => inRect(e, view) && Math.hypot(e.x - s.player.x, e.y - s.player.y) >= minDist).length;
 }
 
-/** One elite of a family near a point (default: somewhere on the page, away from the player). */
+/** Walkable cells (every 40 units) reached from the entry of a page, computed once per page object. */
+const walkCells = new WeakMap<object, Vec[]>();
+function walkableCellsOf(s: RunState): Vec[] {
+  let cells = walkCells.get(s.page);
+  if (!cells) {
+    cells = reachableCells(s.page, s.page.entry, 40).filter((c) => c.x > 80 && c.y > 80 && c.x < s.page.w - 80 && c.y < s.page.h - 80);
+    walkCells.set(s.page, cells);
+  }
+  return cells;
+}
+
+/**
+ * A spot for a spawn without a given point. On a page of zones (gen 2) a walkable cell reached from the entry (never a walled-off
+ * cell), at least `minDistance` from the player and within the dormancy radius (balance/level.ts), so it joins the fight it was made
+ * for; null when none fits. On the 1200x1600 sheet (gen 1) anywhere on the page, as before (same rng draws).
+ */
+export function spawnSpot(s: RunState, minDistance: number, margin = 80): Vec | null {
+  const r = s.rngs.spawn;
+  if ((s.page.gen ?? 1) < LEVEL_GEN) return { x: r.range(margin, s.page.w - margin), y: r.range(margin, s.page.h - margin) };
+  const d = (c: Vec): number => Math.hypot(c.x - s.player.x, c.y - s.player.y);
+  const cells = walkableCellsOf(s).filter((c) => d(c) >= minDistance && d(c) <= DORMANT_RADIUS * 0.9);
+  return cells.length > 0 ? (cells[r.int(0, cells.length - 1)] ?? null) : null;
+}
+
+/** One elite of a family near a point (default: a walkable spot away from the player, spawnSpot). */
 export function spawnElite(s: RunState, family: FamilyId, around?: Vec, affix?: EliteId, extra: Pick<SpawnOpts, 'makeNamed' | 'pack'> = {}): Enemy | null {
   const r = s.rngs.spawn;
-  const at = around ?? { x: r.range(160, s.page.w - 160), y: r.range(160, s.page.h - 160) };
+  const at = around ?? spawnSpot(s, MIN_SPAWN_DISTANCE, 160);
+  if (!at) return null;
   const got = spawnWave(s, family, 1, at, { elite: affix ?? r.pick(eliteIdsFor(s.plan?.planet)), minRadius: 0, maxRadius: 80, ...extra });
   // spawnWave doubles under Parzystosc; the elite is the first one
   return got[0] ?? null;
@@ -366,8 +392,9 @@ export function spawnEnemy(s: RunState, minDistance = MIN_SPAWN_DISTANCE): Enemy
   const r = s.rngs.spawn;
   const family = pickFamily(r, s.mix ?? makeMix(s.ticket.family));
   for (let tries = 0; tries < 40; tries++) {
-    const x = r.range(80, s.page.w - 80);
-    const y = r.range(80, s.page.h - 80);
+    const at = spawnSpot(s, minDistance);
+    if (!at) return null;
+    const { x, y } = at;
     if (Math.hypot(x - s.player.x, y - s.player.y) < minDistance) continue;
     const tier = family === 'powiadomienia' ? 1 : pageTier(s);
     const elite = r.chance(ELITE_CHANCE * planScale(s.plan).eliteMul) ? r.pick(eliteIdsFor(s.plan?.planet)) : undefined;

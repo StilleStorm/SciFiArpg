@@ -1,4 +1,5 @@
 import type { Bus } from '../core/events';
+import { levelDropMul } from '../balance/level';
 import type { Rng } from '../core/rng';
 import { createPermissionPickup, createPickup } from '../entities/factory';
 import type { FamilyId } from '../enemies/ids';
@@ -109,7 +110,7 @@ export function dropLoot(s: RunState, x: number, y: number, source: LootRank, bu
   const rank = itemSource(source);
   const rng = s.rngs.loot;
   const law = s.law;
-  const mul = law.lootMul;
+  const mul = law.lootMul * levelDropMul(s.page.gen, source); // a common on a page of zones: LEVEL_DROP_MUL
   const priority = priorityOf(s);
   const level = dropLevel(s, rank === 'boss');
   let items = table.guaranteed;

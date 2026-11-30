@@ -14,13 +14,14 @@ import type { Views } from './view';
 
 const jitter = createRng(0xb107);
 
-/** The size of the sheet the player walks on: a run page is 1200 x 1600, the base page of a planet is smaller. */
+/** The size of the sheet the player walks on: a page of zones is 2400 x 3000, the boss page 1200 x 1600, a base page smaller (always `page.w/h`). */
 export interface PageBox {
   w: number;
   h: number;
   inset: number;
 }
 
+/** Only the fallback of a call without a page (tests, and the binding before a run exists); the live binding passes the current page. */
 const RUN_PAGE: PageBox = { w: PAGE_W, h: PAGE_H, inset: PAGE_INSET };
 
 /** How far the "margines" note keeps from the hero touching the wall (units): above his head, or to his side. */

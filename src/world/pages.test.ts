@@ -70,8 +70,9 @@ describe('generateRunPages', () => {
         const e = p.exit;
         expect(e).not.toBeNull();
         if (!e) return;
-        expect(e.x === PAGE_INSET || e.x === PAGE_W - PAGE_INSET).toBe(true);
-        expect(e.y === PAGE_INSET || e.y === PAGE_H - PAGE_INSET).toBe(true);
+        // pages of zones (LEVEL_GEN 2) are 2400x3000: the frame is the page's own w/h, not PAGE_W/PAGE_H
+        expect(e.x === PAGE_INSET || e.x === p.w - PAGE_INSET).toBe(true);
+        expect(e.y === PAGE_INSET || e.y === p.h - PAGE_INSET).toBe(true);
         expect(dist(e, p.entry)).toBeGreaterThan(700);
         // the exit is reachable: nothing stands in the way of the corner's flap
         for (const o of p.obstacles) for (const c of o.colliders) expect(dist(c, e)).toBeGreaterThan(c.r + 100);
@@ -86,7 +87,8 @@ describe('generateRunPages', () => {
     for (let s = 1; s < 40; s++) {
       const pages = generateRunPages(createRng(s), 5);
       expect(pages[0]?.entryCorner).toBeNull();
-      expect(pages[0]?.entry).toEqual({ x: PAGE_W / 2, y: PAGE_H - 180 });
+      // the first page is a page of zones (2400x3000): entered at the bottom middle of its own size
+      expect(pages[0]?.entry).toEqual({ x: (pages[0]?.w ?? 0) / 2, y: (pages[0]?.h ?? 0) - 180 });
       for (let i = 1; i < pages.length; i++) {
         const prev = pages[i - 1]?.exit;
         expect(prev).toBeTruthy();

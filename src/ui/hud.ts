@@ -9,6 +9,7 @@ import type { RunState } from '../world/run';
 import { h } from './dom';
 import { meterOf } from './ultimate';
 import { createPauseButton } from './pause';
+import { createPagePlan } from '../render/pagePlan';
 import './tunnel.css';
 import './potw.css';
 
@@ -182,6 +183,7 @@ export function createHud(
   const potw = createPotwButton(onPotw);
   el.append(row1, row2, upd, createPauseButton(onPause), tunnelBtn, potw.btn);
   root.append(el);
+  const plan = createPagePlan(el); // the plan strony under the form (LEVEL decision 5; .page-plan in style.css)
 
   const svg = svgEl('svg', { 'aria-hidden': 'true' });
   const whole = svgEl('path', { class: 'whole' });
@@ -212,6 +214,7 @@ export function createHud(
     },
     update(s) {
       const p = s.player;
+      plan.frame(s);
       setText(racja.value, 'racja', `${Math.max(0, Math.ceil(p.hp))}/${p.hpMax}`);
       racja.value.classList.toggle('long', racja.value.textContent !== null && racja.value.textContent.length > LONG_RACJA);
       potw.show(heldOf(p));

@@ -228,6 +228,17 @@ inspects the PNGs in `shots/`. The lead rejects any screenshot that violates §3
   corner, turns to the next page: page-turn sweep (old sheet slides away, 400 ms), new page
   drawn in. Pages are linear for now; one optional side page ("załącznik") may branch off with
   a paczkomat or the shop.
+- **Pages as levels (2026-11-30 quality pass; numbers in `src/balance/level.ts`, reasoning in
+  reports/LEVEL-direction.md).** A run page is 2400×3000 units (about 2×6 landscape screens);
+  the boss page, the finale page and the base stay 1200×1600. A page is 4–6 zones (rooms, yards,
+  corridors from the location's layout kind) on a winding route from the entrance to an exit
+  that is not in sight of the entrance, with one or two dead-end side zones holding the points
+  of interest (elite pack, guarded teczka cache, seals, events, the stop post). Enemies stand in
+  packs of 4–7, the first zone is quiet, about 2.2× the old page's count in total; enemies
+  farther than 900 units are dormant and nothing outside the view is drawn. A small ink plan of
+  the sheet in the HUD shows visited zones, the hero and the exit once seen. Kill xp ×0.6 and
+  common drops ×0.65 on these pages keep a ticket's rewards near the old ones. Old bookmarks
+  resume at the entrance of their page.
 - **Obstacles** are inked: blots, coffee rings, a stapled-on note, a torn corner, a QR code
   drawn by hand (a grid of hatched squares), a sticky note. Enemies path around them.
 - **Regulamin** is chosen at run start, shown as the "Akceptuję" screen (one button, you cannot

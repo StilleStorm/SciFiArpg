@@ -167,7 +167,8 @@ describe('the entry wave', () => {
           if (page > 0) enterPage(s, bus, page);
           populatePage(s, bus);
           const view = entryView(s);
-          expect(countInView(s, view, 180), `seed ${seed} ${law} page ${page}`).toBeGreaterThanOrEqual(3);
+          // a page of zones (LEVEL_GEN 2) has a quiet entrance zone by design (reports/LEVEL-direction.md 3): the 3-in-view rule holds on the 1200x1600 boss page only
+          if (s.page.gen === 1) expect(countInView(s, view, 180), `seed ${seed} ${law} page ${page}`).toBeGreaterThanOrEqual(3);
           for (const e of s.enemies) {
             expect(Math.hypot(e.x - s.player.x, e.y - s.player.y), `seed ${seed} page ${page}`).toBeGreaterThanOrEqual(150);
           }

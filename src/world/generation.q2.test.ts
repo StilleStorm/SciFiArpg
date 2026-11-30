@@ -1,7 +1,7 @@
 /** Q2 (world generation): every page a campaign ticket can print is walkable from its entry to its exit and to everything on it. */
 import { describe, expect, it } from 'vitest';
 import { dist } from '../core/vec';
-import { walkableAt } from './base';
+import { reachableCells, walkableAt } from './base';
 import { headlineOf, PLANET_COUNT } from './campaign';
 import { CONTENT } from './contentKinds';
 import { atExit, type Page } from './pages';
@@ -12,30 +12,9 @@ import './planets';
 const STEP = 10;
 const R = 13; // the player's radius (entities/factory.ts)
 
-/** Cells a player of radius R can reach from `from` (8-neighbour flood, the same rule as world/base.ts reachableCells). */
+/** Cells a player of radius R can reach from `from`: world/base.ts reachableCells (rasterised since the 2400x3000 pages of zones; the per-cell scan was too slow for them). */
 function reach(page: Page, from: { x: number; y: number }): { x: number; y: number }[] {
-  const cols = Math.floor(page.w / STEP);
-  const rows = Math.floor(page.h / STEP);
-  const seen = new Uint8Array(cols * rows);
-  const out: { x: number; y: number }[] = [];
-  const stack = [Math.floor(from.y / STEP) * cols + Math.floor(from.x / STEP)];
-  while (stack.length) {
-    const k = stack.pop() ?? 0;
-    if (seen[k]) continue;
-    seen[k] = 1;
-    const c = k % cols;
-    const r = (k - c) / cols;
-    const at = { x: c * STEP + STEP / 2, y: r * STEP + STEP / 2 };
-    if (!walkableAt(page, at, R)) continue;
-    out.push(at);
-    for (let dc = -1; dc <= 1; dc++)
-      for (let dr = -1; dr <= 1; dr++) {
-        const nc = c + dc;
-        const nr = r + dr;
-        if ((dc || dr) && nc >= 0 && nr >= 0 && nc < cols && nr < rows) stack.push(nr * cols + nc);
-      }
-  }
-  return out;
+  return reachableCells(page, from, STEP, R);
 }
 
 /** What is wrong with one page: entry inside a collider, exit or an object out of reach. The gate is taken as lifted for the exit. */
