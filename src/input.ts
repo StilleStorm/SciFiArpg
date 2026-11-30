@@ -142,6 +142,14 @@ export function createInput(
   };
   svg.addEventListener('pointerup', release);
   svg.addEventListener('pointercancel', release);
+  // Shift (stand) and Ctrl (force) change the held click at once, not on the next mouse move (Q2-402). Input is made once at boot.
+  const onModifier = (ev: KeyboardEvent): void => {
+    if (mouseId !== null) mouseHold = { ...mouseHold, stand: ev.shiftKey, force: ev.ctrlKey };
+  };
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('keydown', onModifier);
+    window.addEventListener('keyup', onModifier);
+  }
 
   return {
     held: () => (pointerId === null || (enabled && keys) ? null : pos),

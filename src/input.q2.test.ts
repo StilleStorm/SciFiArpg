@@ -24,7 +24,7 @@ function stage(): { svg: SVGSVGElement; fire(type: string, ev: Record<string, un
 }
 
 describe('Q2 mysz: Shift while the button is held', () => {
-  it.fails('Q2-402 Shift pressed during a held click without moving the mouse makes the hero stand', () => {
+  it('Q2-402 Shift pressed during a held click without moving the mouse makes the hero stand', () => {
     // window (and document) stubs that keep the key listeners a fix may add, so the keydown below reaches them
     const g = globalThis as unknown as Record<string, unknown>;
     const saved = { window: g['window'], document: g['document'] };

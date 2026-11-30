@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { createScheduler } from './scheduler';
 
 describe('Q2 scheduler after a short stall', () => {
-  it.fails('Q2-410 a 0.45 s frame gap schedules no step in the past', () => {
+  it('Q2-410 a 0.45 s frame gap schedules no step in the past', () => {
     const s = createScheduler();
     for (let now = 0; now <= 1; now += 0.025) s.run(now, () => 0.26, () => undefined);
     const now = 1 + 0.45; // the next frame comes 450 ms late

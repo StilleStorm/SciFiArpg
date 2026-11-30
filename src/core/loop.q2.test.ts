@@ -5,7 +5,7 @@ import { createTimers } from './loop';
 describe('Q2 loop timers', () => {
   // Q2-204: update() collects every due timer before running any, so a timer cancelled by another one due in the same step
   // still fires. Latent: nothing calls loop.after today.
-  it.fails('Q2-204 a timer cancelled by another timer due in the same step does not fire', () => {
+  it('Q2-204 a timer cancelled by another timer due in the same step does not fire', () => {
     const t = createTimers();
     const hits: string[] = [];
     let cancelB = (): void => undefined;
