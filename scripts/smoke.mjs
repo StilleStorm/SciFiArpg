@@ -3798,6 +3798,9 @@ try {
       const stamped = end.stamp || (await ev(() => [...document.querySelectorAll('text, div, span')].some((x) => x.childElementCount === 0 && /SPRAWĘ ZAMKNIĘTO/.test(x.textContent ?? ''))));
       check(`S15 ${hero}: the closing stamp SPRAWĘ ZAMKNIĘTO falls once`, end.ok && end.info?.stage === 'done' && stamped, JSON.stringify({ ok: end.ok, stage: end.info?.stage, stamped }));
       // the stamp is read on clean paper: no bubble speaks over it, it lies clear of the desk's drawing; the final footnote is alone and whole on the slip
+      // the closing notes are staggered on the run clock (the final one at 1.8 s, the run filed at 2.8 s): read them at 1.9 s
+      await ev(() => window.__game.advance(1.9));
+      await sleep(150);
       const atStamp = await ev(() => {
         const st = [...document.querySelectorAll('#fx text.t-stamp')].find((x) => /SPRAWĘ ZAMKNIĘTO/.test(x.textContent ?? ''))?.parentElement?.querySelector('.stamp-frame rect')?.getBoundingClientRect();
         const desk = document.querySelector('[data-station="biurko"]')?.getBoundingClientRect();
