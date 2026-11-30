@@ -116,16 +116,16 @@ Polish and release. Progress lines are below.
 - The P3 boss line "Spór 1" keeps its office-hours joke, and P4 keeps "Przekierowana". Case 48214 keeps its number as the joke.
 
 **To do, in this order (the release first):**
-1. Smoke: the Naleśnik leg (scripts/smoke.mjs ~1689-1730) reads `transform` on the disc part that ART-2 moved. Point it at the new part and the new edge-on scale, then run `npm run smoke` on this commit.
-2. Release: with `npm run check` and `npm run smoke` green, push the work branch, then `git push origin HEAD:main` and confirm the deploy run.
-3. Title page: department line becomes "Komisja ds. Zjawisk Lokalnych" under "Centrum Obsługi Planet" (story review row 29).
+1. Done: the Naleśnik smoke leg follows the ART-2 figure; released to main (725c4e4, deploy green).
+2. Done: the title page draws its device with the game's enemy rig and names the Komisja; released (a50fcaf, deploy green).
+3. (moved up)
 4. Asystent: wrong numbers are always the true one +1 (`narration/asystent.ts` `nearby`, plus its test). After `caseClosed` the correction gets a second variant that no longer blames version 0.9 (new key in narration JSON, through `voice`).
 5. Clerk posts: every planet's clerk uses its list number (23, 24, 26, 27, 28; story review B7). Apply row 26 for case 48214.
 6. The finale's last three texts in order: phase-3 close, then the hero line with the "Uwaga wnioskodawcy" label, then the final footnote alone (story review B1).
 7. Pause sheet: mute the boss tape-motor hum under the hold music (`audio/bindings.ts:287`).
 8. Next rounds, open from tonight:
    - frame time at 40 enemies (~25 ms; reports/S2-perf-review.md);
-   - the title mascot and item drawings in the new hand (ART-6, the rest of ART-1);
+   - item drawings and cast effects in the new hand (ART-6);
    - the landscape HUD over a top-left exit fold (REL-look);
    - reports/S2-game-improvements.md, starting with the damage-type mark on claims and pads;
    - S30 (release prep) when the player says so.
