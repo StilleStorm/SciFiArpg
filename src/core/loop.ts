@@ -44,7 +44,7 @@ export function createTimers() {
         if (t.left <= 0 && !t.dead) due.push(t);
       }
       timers = timers.filter((t) => t.left > 0 && !t.dead);
-      for (const t of due) t.fn();
+      for (const t of due) if (!t.dead) t.fn(); // a timer cancelled by an earlier one due in the same step stays silent (Q2-204)
     },
     get size(): number {
       return timers.length;

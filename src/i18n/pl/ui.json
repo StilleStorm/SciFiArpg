@@ -24,7 +24,7 @@
     "stamp": "Zgłoszenie przyjęto",
     "start": "Rozpocznij",
     "footer": "Szacowany czas rozpatrzenia: 12 minut.",
-    "done": "Zgłoszeń rozpatrzonych: {count}"
+    "done": "Zgłoszeń zamkniętych: {count}"
   },
   "pads": {
     "skill1": "Zarzut",
@@ -69,7 +69,7 @@
     "aim": "Celowanie",
     "auto": "Auto",
     "mouse": "Mysz",
-    "note": "Mysz: kliknięcie (lewym albo prawym) prowadzi, kliknięcie w przeciwnika atakuje go do skutku. Shift: atak bez ruszania się. Ctrl: idzie się mimo przeciwnika. Q W E: umiejętności, celują w kursor. R: argument ostateczny. 1: potwierdzenie. Auto: mysz działa jak dotknięcie."
+    "note": "Mysz: kliknięcie (lewym albo prawym) wskazuje cel marszu, kliknięcie przeciwnika oznacza atak do skutku. Shift: atak w miejscu. Ctrl: marsz mimo przeciwnika. Q W E: umiejętności, kierowane na kursor. R: argument ostateczny. 1: potwierdzenie. Auto: mysz działa jak dotknięcie."
   },
   "stop": {
     "plate1": "PRZYSTANEK",

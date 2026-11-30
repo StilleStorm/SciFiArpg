@@ -109,7 +109,11 @@ export function populatePage(s: RunState, bus: Bus): void {
   }
   const last = s.pageIndex >= s.pageCount - 1;
   if (last) {
-    if (!spawnBoss(s, s.ticket.family)) bus.emit('footnote', { text: t('screens.noBoss') });
+    if (!spawnBoss(s, s.ticket.family)) {
+      bus.emit('footnote', { text: t('screens.noBoss') });
+      // "the page is closed without it": no boss can fall and the last page has no exit, so the ticket is filed as done
+      if (s.victoryAt === null) s.victoryAt = s.time + 2.8;
+    }
   }
 }
 
@@ -149,6 +153,8 @@ export function enterPage(s: RunState, bus: Bus, index: number): void {
   s.player.y = page.entry.y;
   s.player.target = null;
   s.player.moving = false;
+  s.hero.numer = null; // Numer sprawy stays with its sheet: its marker was a zone, cleared above (Q2-312)
+  s.hero.ring.length = 0; // Pętla returns within this page only (as Cofnięcie): a spot of the last sheet means nothing here
   s.kioskPending = false;
   s.populate = true;
   s.spawnTimer = 10;

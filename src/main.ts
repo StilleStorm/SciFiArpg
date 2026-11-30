@@ -127,6 +127,8 @@ const input = createInput(
 input.setMouseAims(aimsAtMouse);
 initLayout(() => applySettings(meta.settings)); // data-orient on <html> follows the window; steering follows it until the player chooses
 applySettings(meta.settings);
+// createGame binds the hero layer's `player:died` (death outcome, Pętla respawn); it must stay before bindAutosave below,
+// whose `player:died` listener tears up the bookmark only when racja is still at 0 after it (Q2-102)
 const game = createGame(stage, bus, camera, input, bounds);
 const hud = createHud(stage.ui, () => game.hero.requestUpdate(), () => pauseRun(), () => openTunnelNow(), () => void (game.state && useHeld(game.state, bus)), () => openOsobowaFromHud());
 const footnotes = createFootnotes(stage.ui);
@@ -261,7 +263,9 @@ function takePlan(make: (c: CampaignState, seed: number) => TicketPlan | null, p
 function travelToStop(planet: number, index: number): boolean {
   const s = game.state;
   if (screen !== 'baza' || !s || s.phase !== 'base') return false;
-  const trip = planStopTravel(s.campaign ?? newCampaign(), s.stops, planet, index, { priority: ticket.priority(), level: s.player.level, seed: s.seed, number: s.ticket.number });
+  // a bookmark on the desk is given up by the trip: its seed is not reused, so its page parcels go to the base like Nowe zgłoszenie's (Q2-106)
+  const seed = meta.bookmark && meta.bookmark.seed === s.seed ? freshSeed() : s.seed;
+  const trip = planStopTravel(s.campaign ?? newCampaign(), s.stops, planet, index, { priority: ticket.priority(), level: s.player.level, seed, number: s.ticket.number });
   if (!trip) return false;
   if (!hold.peek()) save(withCharacter(meta, s)); // what was done in this base (the bag, the purse, a side ticket) comes along
   closeSheet();
@@ -277,6 +281,7 @@ function travelToStop(planet: number, index: number): boolean {
  */
 function newTicket(): void {
   if (screen === 'baza' && meta.bookmark && !hold.peek()) {
+    nextSeed = freshSeed(); // the given-up ticket was laid out from nextSeed: another ticket, not the same one again (Q2-100)
     save(withoutBookmark(meta));
     closeSheet();
     enterBase();
@@ -522,6 +527,7 @@ function openSheet(kind: SheetKind): void {
   sheetKind = kind;
   switch (kind) {
     case 'biurko':
+      if (meta.character && !hold.peek()) save(withCharacter(meta, s)); // the bag and gear as they are now go into the desk's export (Q2-109)
       baza.open(meta);
       addDeskLine(stage.ui, () => openKonfig('desk'));
       addKartaDeskLine(stage.ui, () => openKartaSheet());
@@ -711,6 +717,7 @@ const loop = createLoop({
 
 // ---------- pause, Zakończ, resume (DESIGN 4.1) ----------
 /** The character and the bookmark are written at every page turn, on pause, on Zakończ and when the app is hidden. */
+// bound after createGame on purpose: see the Q2-102 note there (listener order on `player:died`)
 const autosave = bindAutosave({ bus, getState: () => game.state, getMeta: () => meta, commit: save, inRun: live });
 
 /** Hold the run and put the pause sheet on the page. False when a form or the pause sheet already holds it. */

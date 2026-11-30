@@ -68,7 +68,7 @@ export const ultimateActive = (s: RunState): boolean => (s.hero.ult?.active.leng
  * or wyciszony, none is running already). The meter is spent, the paragraph's cost is paid in racja (never fatal). True when cast.
  */
 export function castUltimate(s: RunState, bus: Bus): boolean {
-  if (s.status !== 'running' || s.phase !== 'run' || s.modal) return false;
+  if (s.status !== 'running' || s.phase !== 'run' || s.modal || s.turning) return false; // a turning page holds the clock (Q2-307)
   const p = s.player;
   if (!ultimateReady(p) || s.law.botTime || isStunned(p) || isSilenced(p) || ultimateActive(s)) return false;
   const def = ultimateOf(s);
@@ -185,11 +185,13 @@ export function stepUltimates(s: RunState, bus: Bus, dt: number): void {
   if (!s.hero.ult && s.player.meter <= 0) return; // nothing to drain, nothing running: the record is made when first needed
   const run = ultRun(s);
   tickMeter(s, run, dt);
-  const def = ultimateOf(s);
+  const all = heroById(s.player.heroId).ultimates ?? [];
   for (let i = run.active.length - 1; i >= 0; i--) {
     const u = run.active[i];
     if (!u) continue;
-    if (!def || def.id !== u.id) {
+    // each record runs and ends with its own definition: a switch in Konfiguracja mid-cast does not drop its `end` (Q2-310)
+    const def = all.find((d) => d.id === u.id);
+    if (!def) {
       run.active.splice(i, 1);
       continue;
     }

@@ -21,7 +21,7 @@
     "number": "nr {number}",
     "planet": "Dotyczy",
     "clause": "Regulamin",
-    "family": "Dominujące zjawisko",
+    "family": "Do usunięcia",
     "pages": "Zakres",
     "pagesValue": {
       "one": "{count} strona",
@@ -70,8 +70,8 @@
     "importConfirm": "Zastąp zapis",
     "importCancel": "Anuluj",
     "importDone": "Archiwum wczytano. Zapis zastąpiono.",
-    "importBadFile": "Plik nie jest archiwum tej gry. Zapis nie został zmieniony.",
-    "importNewer": "Plik sporządzono w nowszej wersji gry. Zapis nie został zmieniony.",
+    "importBadFile": "Plik nie jest archiwum tej gry. Zapisu nie zmieniono.",
+    "importNewer": "Plik sporządzono w nowszej wersji gry. Zapisu nie zmieniono.",
     "exportDone": "Archiwum przygotowano do pobrania.",
     "exportFailed": "Przeglądarka odmówiła zapisania pliku. Odmowy nie uzasadniono."
   },
@@ -80,7 +80,7 @@
     "meta": "Regulamin: {clause} · Skreślono: {kills} · Stron:",
     "result": "Wynik: {outcome}",
     "lost": "Utrata racji. Zgłoszenie zamknięto.",
-    "won": "Rozpatrzono. Planeta zamknięta.",
+    "won": "Zjawisko usunięto. Zgłoszenie przekazano.",
     "petla": "Pętla. Zgłoszenie wznowiono.",
     "zawieszenie": "Zawieszono. Przyczyna: standardy społeczności.",
     "rewrites": "Rozpatrzono pozytywnie.|Zamknięto bez uwag.|Załatwiono w terminie.|Zgłaszający uzyskał rację w całości.|Sprawa nie wymagała rozpatrzenia.",
@@ -159,7 +159,7 @@
   },
   "error": {
     "nameEmpty": "Pole wymagane. Sprawa bez numeru nie istnieje.",
-    "nameLong": "Numer sprawy może mieć najwyżej {max} znaków.",
+    "nameLong": "Numer sprawy może mieć najwyżej {max} znaki.",
     "nameTaken": "Sprawa o tym numerze już istnieje. Drugiej się nie zakłada.",
     "rosterFull": "Wykaz jest pełny.",
     "noCharacter": "Nie odnaleziono teczki.",
@@ -203,7 +203,7 @@
   },
   "pageStamp": "Strona {page}",
   "victoryStamp": "Rozpatrzono",
-  "noBoss": "Przeciwnika ostatniej strony nie przydzielono. Strona zostaje zamknięta bez niego.",
+  "noBoss": "Przeciwnika ostatniej strony nie przydzielono. Stronę zamyka się bez niego.",
   "pause": {
     "title": "Zgłoszenie wstrzymane",
     "sub": "Zgłoszenie nr {number}. {planet}, strona {page} z {total}.",
@@ -238,7 +238,7 @@
   "base": {
     "header": "Zgłoszenie nr {number} · baza",
     "deskTitle": "Biurko Asystenta",
-    "deskNote": "Biurko czynne w godzinach pracy Asystenta. Godzin nie podano.",
+    "deskNote": "Biurko czynne w godzinach, które zna wersja poprzednia.",
     "board": {
       "title": "Tablica ogłoszeń",
       "announcements": "Ogłoszenia",
@@ -271,7 +271,7 @@
     "dropConfirm": "Porzuć i zacznij nowe",
     "dropCancel": "Zostaw otwarte",
     "gate": {
-      "boss": "Przejście zablokowano do rozpatrzenia sprawy z udziałem osoby decyzyjnej. Osoba decyzyjna jest na tej stronie.",
+      "boss": "Przejście zablokowano do czasu rozpatrzenia sprawy z udziałem osoby decyzyjnej. Osoba decyzyjna jest na tej stronie.",
       "teczka": "Przejście zablokowano do czasu dołączenia teczki. Teczki leżą na stronach.",
       "quest": "Przejście zablokowano do czasu wykonania zgłoszenia z tablicy. Tablica jest w bazie.",
       "lifted": "Przejście odblokowano. Warunek uznano za spełniony."
@@ -282,7 +282,7 @@
       "tablica": "Tablica",
       "paczkomat": "Paczkomat",
       "tunel": "Tunel",
-      "urzednik": "Referent",
+      "urzednik": "Urzędnik",
       "przystanek": "Przystanki"
     },
     "plate": {
@@ -296,7 +296,7 @@
         "2": "Lądowisko oznaczono okręgiem. Okrąg jest starszy niż lądowanie."
       },
       "wioska": {
-        "0": "Wioska. Z kominów idzie dym, co uznano za wystarczający dowód istnienia mieszkańców.",
+        "0": "Wioska. Z kominów idzie dym. Mieszkańców uznano za istniejących.",
         "1": "Wioska liczy cztery chaty i paczkomat. Najstarszy jest paczkomat.",
         "2": "Wioska. Drogowskaz przy wjeździe wskazuje drogę do wioski."
       },
@@ -407,7 +407,7 @@
     "progress": "{done} z {n}",
     "page": "strona {done} z {n}",
     "stage0": "Przesyłka czeka na wyniesienie poza bazę.",
-    "stage1": "Przesyłkę wyniesiono. Do doręczenia Referentowi.",
+    "stage1": "Przesyłkę wyniesiono. Do doręczenia w bazie.",
     "stage2": "Doręczono.",
     "planetNote": "Ogłoszenie dotyczy tej planety. Na innych planetach nie obowiązuje.",
     "fromFamily": "z rodziny «{family}»",
@@ -481,7 +481,7 @@
     "reach": {
       "0": {
         "title": "Odbiór na miejscu",
-        "text": "Dotrzeć do strony {count} zgłoszenia i potwierdzić swoją obecność. Obecność potwierdza się obecnością."
+        "text": "Dotrzeć do strony {count} zgłoszenia i potwierdzić obecność. Obecność potwierdza się obecnością."
       },
       "1": {
         "title": "Wizja lokalna",
@@ -495,15 +495,15 @@
     "deliver": {
       "0": {
         "title": "Doręczenie wniosku",
-        "text": "Wynieść przesyłkę poza bazę, na pierwszą stronę zgłoszenia. Po powrocie doręczyć ją Referentowi. Referent jest w bazie. Baza jest tutaj."
+        "text": "Wynieść przesyłkę poza bazę, na pierwszą stronę zgłoszenia. Po powrocie doręczyć ją urzędnikowi. Urzędnik jest w bazie. Baza jest tutaj."
       },
       "1": {
         "title": "Przesyłka zwrotna",
-        "text": "Wynieść przesyłkę poza bazę i zwrócić ją Referentowi. Nadawcą jest Referent. Odbiorcą jest Referent. Przewoźnikiem jest zgłaszający."
+        "text": "Wynieść przesyłkę poza bazę i zwrócić ją urzędnikowi. Nadawcą jest urzędnik. Odbiorcą jest urzędnik. Przewoźnikiem jest zgłaszający."
       },
       "2": {
         "title": "Pokwitowanie",
-        "text": "Odebrać pokwitowanie, którego nie wydano. W tym celu wynieść poza bazę wniosek o pokwitowanie i po powrocie doręczyć go Referentowi."
+        "text": "Odebrać pokwitowanie, którego nie wydano. W tym celu wynieść poza bazę wniosek o pokwitowanie i po powrocie doręczyć go urzędnikowi."
       }
     }
   },
@@ -511,7 +511,7 @@
     "akt1": { "name": "Zaświadczenie o zamknięciu Aktu I", "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu I rozpatrzono. Nie rozstrzyga, na czyją korzyść." },
     "akt2": { "name": "Zaświadczenie o zamknięciu Aktu II", "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu II rozpatrzono. Dwa z nich przekierowano." },
     "akt3": { "name": "Zaświadczenie o zamknięciu Aktu III", "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu III rozpatrzono. Wnioskodawcę odnotowano jako ostatnio widzianego." },
-    "sprawa": { "name": "Zaświadczenie o zamknięciu sprawy", "text": "Sprawę zamknięto. Tego samego dnia wszczęto sprawę nr 48214. Przedmiotem sprawy jest wnioskodawca." },
+    "sprawa": { "name": "Zaświadczenie o zamknięciu sprawy", "text": "Sprawę zamknięto. Błąd zgłoszono pod nr 48214. Przedmiotem sprawy nr 48214 jest wnioskodawca." },
     "pisma1": { "name": "Zaświadczenie o złożeniu pisma", "text": "Złożono pierwsze zgłoszenie dodatkowe. Dołączono je do akt sprawy nr 48214 jako pismo nr 1." },
     "pisma10": { "name": "Zaświadczenie o dziesięciu pismach", "text": "Do akt sprawy nr 48214 dołączono dziesięć pism. Komisja przyjmuje, że ktoś je składał." },
     "pisma25": { "name": "Zaświadczenie o dwudziestu pięciu pismach", "text": "Akta sprawy nr 48214 liczą dwadzieścia pięć pism. Komisja nie wyklucza już istnienia wnioskodawcy." }

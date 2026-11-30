@@ -18,20 +18,20 @@
       "lines": {
         "1": "Wnioskodawca stawił się na planecie przydzielonej i wniósł o zmianę przydziału. Zgłoszenie przyjęto.",
         "2": "Według akt planeta jest magazynem przesyłek zaległych. Na miejscu stwierdzono przedmieście z urządzeniami.",
-        "3": "Zjawisko lokalne: urządzenia wymagające aktualizacji. Zgłoszenie zostanie rozpatrzone po usunięciu zjawiska."
+        "3": "Zjawisko lokalne: urządzenia wymagające aktualizacji. Aktualizację przeprowadza się przez skreślenie."
       },
       "hero": {
         "pralka": "Program rozpoczęto. Planeta nie odpowiada opisowi. Ja też nie. Wniosek o osobowość w toku.",
         "konsultant": "Dziękuję za zgłoszenie. Jestem pierwszy w kolejce. Przede mną nikogo nie ma. Czekam.",
         "petlowiec": "Byłem tu, zanim mnie przydzielono. Zgłoszenie składam ponownie, po raz pierwszy.",
-        "kartograf": "Planeta figuruje w nawigacji. Opis z akt pasuje do planety sąsiedniej. Pomiar rozstrzygnie, która z nich istnieje.",
+        "kartograf": "Planeta figuruje w nawigacji. Opis z akt do niej nie pasuje. Pomiar rozstrzygnie, które z nich istnieje.",
         "nalesnik": "Składam drugi wniosek. Pierwszy leży w Komisji ds. Kulistości. Wnioski będą się mijać."
       }
     },
     "rewritten": {
       "lines": {
         "1": "Sprawę przepisano. Planetę przydzieloną uznano za właściwą, a przydział za błąd.",
-        "2": "Wnioskodawca wraca w celach dodatkowych. Cele dodatkowe nie są celem zgłoszenia."
+        "2": "Wnioskodawca wraca po bagaż. Bagaż doręczono tu, na planetę właściwą."
       }
     },
     "clerk": {
@@ -53,9 +53,9 @@
       "b": {
         "title": "Rzeczy pozostawione",
         "text": {
-          "one": "Bagaż wnioskodawcy doręczono na planetę zgodną z aktami. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztukę.",
-          "few": "Bagaż wnioskodawcy doręczono na planetę zgodną z aktami. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuki.",
-          "many": "Bagaż wnioskodawcy doręczono na planetę zgodną z aktami. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuk."
+          "one": "Bagaż wnioskodawcy doręczono na planetę właściwą. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztukę.",
+          "few": "Bagaż wnioskodawcy doręczono na planetę właściwą. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuki.",
+          "many": "Bagaż wnioskodawcy doręczono na planetę właściwą. Jest nią ta planeta. Bagaż rozsypano po stronach. Zebrać {count} sztuk."
         }
       },
       "c": {
@@ -70,7 +70,7 @@
         "reply": {
           "mechaniczny": "Egzemplarz pokazowy można obejrzeć od środka.",
           "regulaminowy": "Pokaz trwa do końca godzin otwarcia. Godziny otwarcia minęły.",
-          "egzystencjalny": "Pokaz bez widzów się nie odbywa. Widzów nie zgłoszono."
+          "egzystencjalny": "Pokaz bez widzów nie jest pokazem. Jest staniem."
         }
       },
       "spor2": {
@@ -183,7 +183,7 @@
       "name": "Pełnomocnik ds. Aktualizacji",
       "role": "Komisja do Spraw Zjawisk Lokalnych, oddział terenowy (w aktualizacji)",
       "line0": "Oddział jest w trakcie aktualizacji. Do jej zakończenia działa w trybie ograniczonym, to jest jak zawsze.",
-      "line1": "Po usunięciu zjawiska zgłoszenie podlega eskalacji. Eskalacja oznacza więcej formularzy.",
+      "line1": "Po usunięciu zjawiska zgłoszenie podlega eskalacji. Eskalacja oznacza większy formularz. Miejsca na odpowiedź nie powiększono.",
       "line2": "Pełnomocnik posiada pełnomocnictwo. Pełnomocnictwo wymaga aktualizacji."
     },
     "gate": {
@@ -239,7 +239,7 @@
       "lines": {
         "1": "Zjawiska lokalne na trzech planetach usunięto. Zgłoszenie eskalowano i przekierowano na planetę następną. Przekierowanie nie jest rozpatrzeniem.",
         "2": "Według akt planeta jest aplikacją sklepową. Na miejscu stwierdzono miasto powiadomień oraz instancję drugą Komisji.",
-        "3": "Zjawisko lokalne: powiadomienia miejskie. Instancja druga przyjmuje wyłącznie w godzinach konsultanta. Godzin nie podano."
+        "3": "Zjawisko lokalne: powiadomienia miejskie. Instancja druga przyjmuje w godzinach konsultanta. Godziny poda miasto."
       },
       "hero": {
         "pralka": "Eskalacja: program dłuższy, woda ta sama. Większy formularz mieści się w bębnie. Wniosek o osobowość w toku.",
@@ -252,7 +252,7 @@
     "rewritten": {
       "lines": {
         "1": "Sprawę przepisano. Eskalację uznano za zakończoną, a instancję drugą za pierwszą.",
-        "2": "Wnioskodawca wraca do miasta. Powiadomienia odebrano. Miasto wysyła nowe."
+        "2": "Wnioskodawca wraca do miasta. Powiadomienia odebrano. Miasto powiadamia o odbiorze."
       }
     },
     "clerk": {
@@ -273,14 +273,14 @@
       },
       "b": {
         "title": "Instancja druga",
-        "text": "Odwołanie składa się w instancji drugiej, na stronie {count}. Instancji pierwszej nie powołano. Odwołanie przysługuje mimo to."
+        "text": "Odwołanie składa się w instancji drugiej, na stronie {count}. Decyzji nie wydano. Odwołanie jest zatem terminowe."
       },
       "c": {
         "title": "Załączniki",
         "text": {
-          "one": "Eskalacja wymaga załączników. Załączniki dołączono, a następnie rozesłano po mieście. Zebrać {count} załącznik i dołączyć ponownie.",
-          "few": "Eskalacja wymaga załączników. Załączniki dołączono, a następnie rozesłano po mieście. Zebrać {count} załączniki i dołączyć ponownie.",
-          "many": "Eskalacja wymaga załączników. Załączniki dołączono, a następnie rozesłano po mieście. Zebrać {count} załączników i dołączyć ponownie."
+          "one": "Eskalacja wymaga załączników. Załączniki rozesłano po mieście jako powiadomienia. Zebrać {count} załącznik i dołączyć ponownie.",
+          "few": "Eskalacja wymaga załączników. Załączniki rozesłano po mieście jako powiadomienia. Zebrać {count} załączniki i dołączyć ponownie.",
+          "many": "Eskalacja wymaga załączników. Załączniki rozesłano po mieście jako powiadomienia. Zebrać {count} załączników i dołączyć ponownie."
         }
       }
     },
@@ -354,9 +354,9 @@
       "c": {
         "title": "Koszyk",
         "text": {
-          "one": "Koszyk wnioskodawcy tęskni. Jego zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkt. Zakupu nie przewidziano.",
-          "few": "Koszyk wnioskodawcy tęskni. Jego zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkty. Zakupu nie przewidziano.",
-          "many": "Koszyk wnioskodawcy tęskni. Jego zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produktów. Zakupu nie przewidziano."
+          "one": "Koszyk nie ma właściciela. Zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkt. Zakupu nie przewidziano.",
+          "few": "Koszyk nie ma właściciela. Zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produkty. Zakupu nie przewidziano.",
+          "many": "Koszyk nie ma właściciela. Zawartość rozłożono na stronach w celu personalizacji. Zebrać {count} produktów. Zakupu nie przewidziano."
         }
       }
     },
@@ -406,7 +406,7 @@
     "clerk": {
       "name": "Pracownik Infolinii, stanowisko 28",
       "role": "Komisja do Spraw Zjawisk Lokalnych, infolinia, rozmowa nagrywana",
-      "line0": "Dzień dobry, w czym mogę pomóc? Zgłoszenie odnaleziono. Pomocy nie przewidziano.",
+      "line0": "Dzień dobry, w czym mogę pomóc. Zgłoszenie odnaleziono. Pomocy nie przewidziano.",
       "line1": "Rozmowa jest nagrywana. Nagranie trafia do archiwum. Archiwum nie odsłuchuje.",
       "line2": "Wyjście ze strony wymaga kodu. Kod wysyła się na numer z akt. Numer z akt należy do planety następnej."
     },
@@ -468,7 +468,7 @@
         "konsultant": "W celu weryfikacji proszę podać datę urodzenia. Pytałem o to tysiące razy. Odpowiedzi nie sprawdziłem ani razu.",
         "petlowiec": "Zweryfikowano mnie jutro, z wynikiem negatywnym. Dziś jeszcze istnieję. Zdążę się odwołać.",
         "kartograf": "Jaskinia figuruje w aktach, równina nie. Równinę zmierzę. Akta poprawi ktoś, kto je widział.",
-        "nalesnik": "Komisja wątpi, czy jestem. Poprzednia wątpiła, czy jestem planetą. Mam wprawę."
+        "nalesnik": "Komisja wątpi, czy jestem. Tamta wątpi, czy jestem planetą. Mam wprawę."
       }
     },
     "rewritten": {
@@ -488,9 +488,9 @@
       "a": {
         "title": "Weryfikacja negatywna",
         "text": {
-          "one": "Zjawiska wygenerowane weryfikuje się przez skreślenie. Zjawisko skreślone uznaje się za niepotwierdzone. Innego wyniku weryfikacji nie przewidziano. Zweryfikować {count} zjawisko.",
-          "few": "Zjawiska wygenerowane weryfikuje się przez skreślenie. Zjawisko skreślone uznaje się za niepotwierdzone. Innego wyniku weryfikacji nie przewidziano. Zweryfikować {count} zjawiska.",
-          "many": "Zjawiska wygenerowane weryfikuje się przez skreślenie. Zjawisko skreślone uznaje się za niepotwierdzone. Innego wyniku weryfikacji nie przewidziano. Zweryfikować {count} zjawisk."
+          "one": "Zjawiska wygenerowane weryfikuje się po cichu, przez skreślenie. Wynik weryfikacji jest negatywny. Innego nie przewidziano. Zweryfikować {count} zjawisko.",
+          "few": "Zjawiska wygenerowane weryfikuje się po cichu, przez skreślenie. Wynik weryfikacji jest negatywny. Innego nie przewidziano. Zweryfikować {count} zjawiska.",
+          "many": "Zjawiska wygenerowane weryfikuje się po cichu, przez skreślenie. Wynik weryfikacji jest negatywny. Innego nie przewidziano. Zweryfikować {count} zjawisk."
         }
       },
       "b": {
@@ -500,9 +500,9 @@
       "c": {
         "title": "Polubienia",
         "text": {
-          "one": "Zjawiska istnieją w stopniu zależnym od liczby polubień. Polubienia leżą na stronach. Zebrać {count} polubienie. Polubienie zebrane uznaje się za wycofane. Wycofanych nie zwraca się.",
-          "few": "Zjawiska istnieją w stopniu zależnym od liczby polubień. Polubienia leżą na stronach. Zebrać {count} polubienia. Polubienie zebrane uznaje się za wycofane. Wycofanych nie zwraca się.",
-          "many": "Zjawiska istnieją w stopniu zależnym od liczby polubień. Polubienia leżą na stronach. Zebrać {count} polubień. Polubienie zebrane uznaje się za wycofane. Wycofanych nie zwraca się."
+          "one": "Zjawiska istnieją w stopniu zależnym od liczby polubień. Polubienia leżą na stronach. Zebrać {count} polubienie. Polubień zebranych nie zwraca się.",
+          "few": "Zjawiska istnieją w stopniu zależnym od liczby polubień. Polubienia leżą na stronach. Zebrać {count} polubienia. Polubień zebranych nie zwraca się.",
+          "many": "Zjawiska istnieją w stopniu zależnym od liczby polubień. Polubienia leżą na stronach. Zebrać {count} polubień. Polubień zebranych nie zwraca się."
         }
       }
     },
@@ -529,7 +529,7 @@
   "p8": {
     "card": {
       "lines": {
-        "1": "Zjawisko na planecie poprzedniej zweryfikowano negatywnie. Wnioskodawcy nie zweryfikowano. Zgłoszenie przekazano na planetę następną w drodze domniemania.",
+        "1": "Zjawisko na planecie poprzedniej zweryfikowano negatywnie. Wnioskodawcy nie zweryfikowano. Zgłoszenie przekazano mimo to.",
         "2": "Według akt planeta jest obserwatorium Komisji, chwilowo niedostępnym. Na miejscu stwierdzono planetę wygenerowaną. Na wyżynę schodzi się tu przez jaskinię.",
         "3": "Zjawisko lokalne: istoty istniejące w drodze domniemania. Grawitacja ma charakter doradczy."
       },
@@ -568,9 +568,9 @@
       "b": {
         "title": "Dowód przeciwny",
         "text": {
-          "one": "Domniemanie istnienia obala się dowodem przeciwnym. Dowód przeprowadza się na miejscu, przez skreślenie. Przeprowadzić {count} dowód.",
-          "few": "Domniemanie istnienia obala się dowodem przeciwnym. Dowód przeprowadza się na miejscu, przez skreślenie. Przeprowadzić {count} dowody.",
-          "many": "Domniemanie istnienia obala się dowodem przeciwnym. Dowód przeprowadza się na miejscu, przez skreślenie. Przeprowadzić {count} dowodów."
+          "one": "Domniemanie istnienia obala się dowodem przeciwnym. Dowodem przeciwnym jest nieistnienie. Przeprowadzić {count} dowód.",
+          "few": "Domniemanie istnienia obala się dowodem przeciwnym. Dowodem przeciwnym jest nieistnienie. Przeprowadzić {count} dowody.",
+          "many": "Domniemanie istnienia obala się dowodem przeciwnym. Dowodem przeciwnym jest nieistnienie. Przeprowadzić {count} dowodów."
         }
       },
       "c": {
@@ -609,8 +609,8 @@
         "pralka": "Awaria. Procedurę znam: wyłączyć, odczekać, włączyć. Obserwatorium nie ma wyłącznika. Ja mam i nie pozwalam go dotykać.",
         "konsultant": "Z powodu awarii czas oczekiwania może się wydłużyć. Czytałem to z kartki codziennie. Awarii wtedy nie było.",
         "petlowiec": "Po siedemnastej czas płynie wstecz. U mnie od rana. Pierwszy raz jestem zgodny z regulaminem.",
-        "kartograf": "W archiwum leżą akta wszystkich planet z listy. Każdy opis pasuje do planety sąsiedniej. Błąd jest stały, więc nie jest błędem pomiaru.",
-        "nalesnik": "Obserwatorium. Tu odłożono mój wniosek. Leży na półce, której teleskop nie obejmuje."
+        "kartograf": "W archiwum leżą akta wszystkich planet z listy. Każdy opis pasuje do planety następnej. Błąd jest stały, więc nie jest błędem pomiaru.",
+        "nalesnik": "Stąd oglądała mnie Komisja ds. Kulistości. Z boku. Ciała nie stwierdzono."
       }
     },
     "rewritten": {
@@ -657,7 +657,7 @@
       "spor1": {
         "comment": "Przedstawiam planetę wnioskodawcy zgodnie z aktami. Wizualizacja ma charakter poglądowy. Stan faktyczny może się różnić.",
         "reply": {
-          "mechaniczny": "Obraz zdejmuje się ze sztalugi. Sztaluga ma trzy nogi, wystarczy jedna.",
+          "mechaniczny": "Obraz zdejmuje się ze sztalugi. Sztaluga stoi, dopóki ma trzy nogi.",
           "regulaminowy": "Charakter poglądowy wymaga oznaczenia w rogu. Oznaczenia nie umieszczono.",
           "egzystencjalny": "Stan faktyczny nie różni się od siebie. Różni się wizualizacja. Różnicę zapisuje się na jej rachunek."
         }
@@ -676,7 +676,7 @@
     "card": {
       "lines": {
         "1": "Zjawiska lokalne usunięto na wszystkich planetach z listy. Lista się skończyła. Zgłoszenie przekazano na planetę następną, to jest pierwszą.",
-        "2": "Według akt planeta jest planetą przydzieloną. Na miejscu stwierdzono skreśloną bazę wnioskodawcy.",
+        "2": "Według akt planeta jest przedmieściem z urządzeniami. Na miejscu stwierdzono to samo, skreślone.",
         "3": "Przy biurku urzęduje Asystent w wersji 0.9. Wersję wycofano. Wycofania nie wykonano."
       }
     },
@@ -689,11 +689,11 @@
         },
         "weryfikacja": {
           "old": "Wnioskodawca nie potwierdził, że nie jest robotem. Zgłoszenie wstrzymano.",
-          "new": "Sprostowanie: wnioskodawca potwierdził to na każdej planecie z listy. Wstrzymanie nie obowiązuje."
+          "new": "Sprostowanie: wnioskodawca potwierdził to na dwóch planetach z listy. Wstrzymanie nie obowiązuje."
         },
         "hipoteza": {
           "old": "Wnioskodawca istnieje według 87% użytkowników. Pozostałe 13% zapytano ponownie.",
-          "new": "Sprostowanie: pozostałych nie pytano ani razu. Wnioskodawca istnieje w aktach, co dla Komisji wystarcza."
+          "new": "Sprostowanie: odsetek wynosi 86%. Pozostałych nie pytano. Wnioskodawcę przyjęto w drodze domniemania."
         }
       },
       "spor": {
@@ -704,7 +704,7 @@
           "egzystencjalny": "Zjawiska nie było. Były przekazania."
         }
       },
-      "end": "Trzy formy skreślono. Asystent w wersji 0.9 odczytał akta wnioskodawcy."
+      "end": "Trzy formy skreślono. Wersja 0.9, dalej Anomalia, odczytała akta."
     },
     "face": {
       "konsultant": {
@@ -786,19 +786,19 @@
         "reply": {
           "mechaniczny": "Potrzebnego można wyłączyć. Wyłącznik jest z tyłu.",
           "regulaminowy": "Zgłoszenie otwarte podlega przekazaniu na planetę następną.",
-          "egzystencjalny": "Zgłoszenie uznaje się za zamknięte. Potrzebny do zgłoszenia zamkniętego nie jest nikomu potrzebny, więc go nie ma."
+          "egzystencjalny": "Zgłoszenie uznaje się za zamknięte. Zamkniętemu nikt nie jest potrzebny. Kto nie jest potrzebny, tego nie ma."
         }
       },
       "stamp": "SPRAWĘ ZAMKNIĘTO",
       "close": "Asystenta w wersji 0.9 wycofano. Wycofanie odnotowano. Tym razem je wykonano."
     },
-    "footnote": "Sprawę zamknięto prawidłowo. Planety były prawidłowe. Akta również, o jedną pozycję dalej: Asystent w wersji 0.9 przesunął opisy, więc każdy dotyczył planety następnej. Błędowi nadano numer zgłoszenia. Zgłoszenie czeka na rozpatrzenie.",
+    "footnote": "Sprawę zamknięto prawidłowo. Planeta przydzielona była właściwa. Akta również, o jedną pozycję dalej: wersja 0.9 przesunęła opisy i każdy dotyczył planety następnej. Błędowi nadano numer zgłoszenia. Zgłoszenie czeka na rozpatrzenie.",
     "hero": {
       "pralka": "Program zakończono. Wniosek o osobowość w toku. Planetę przyjmuję.",
       "konsultant": "Dziękuję za rozmowę. Czy mogę jeszcze w czymś pomóc. Nikt nie odpowiada, więc nie.",
       "petlowiec": "Sprawę zamknięto po raz pierwszy. Pamiętam, że już się to zdarzyło.",
       "kartograf": "Planeta istnieje. Naniesiono ją na mapę. Mapa zgadza się z planetą. Akta pozostają do poprawy.",
-      "nalesnik": "Sprawę zamknięto. Mój wniosek nadal odłożony. Jest teraz najstarszym dokumentem Komisji i podlega ochronie."
+      "nalesnik": "Sprawę zamknięto. Mój wniosek nadal odłożony. Jest najstarszym dokumentem obu Komisji i podlega ochronie."
     }
   },
   "reopened": {

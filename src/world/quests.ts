@@ -20,6 +20,7 @@ import { shopIlvl } from '../items/level';
 import { sendReward, type RewardItem } from '../items/delivery';
 import { PLANET_COUNT, planetDef } from './campaign';
 import type { RunState } from './run';
+import { isRetired } from '../enemies/anomalia/state';
 
 export type QuestKind = 'kill' | 'fetch' | 'reach' | 'deliver';
 export const QUEST_KINDS: readonly QuestKind[] = ['kill', 'fetch', 'reach', 'deliver'];
@@ -94,8 +95,15 @@ export function toQuests(raw: unknown): QuestState {
     }
   }
   out.done = typeof raw['done'] === 'number' && Number.isFinite(raw['done']) ? Math.min(1e6, Math.max(0, Math.floor(raw['done']))) : 0;
-  if (Array.isArray(raw['log'])) out.log = raw['log'].filter((x): x is string => typeof x === 'string').slice(-LOG_CAP);
+  if (Array.isArray(raw['log'])) out.log = capLog(raw['log'].filter((x): x is string => typeof x === 'string'));
   return out;
+}
+
+/** The last LOG_CAP procedural ids and every hand-written one (`h:`): a story ticket is done once for good (Q2-205). */
+function capLog(log: readonly string[]): string[] {
+  const rest = log.filter((id) => !id.startsWith('h:'));
+  const drop = new Set(rest.slice(0, Math.max(0, rest.length - LOG_CAP)));
+  return log.filter((id) => !drop.has(id));
 }
 
 // ---------- the offers ----------
@@ -272,7 +280,8 @@ export function completeQuest(s: RunState, bus: Bus, id: string): boolean {
   abandonQuest(q, id);
   q.done++;
   q.log.push(id);
-  if (q.log.length > LOG_CAP) q.log.splice(0, q.log.length - LOG_CAP);
+  const kept = capLog(q.log);
+  if (kept.length !== q.log.length) q.log.splice(0, q.log.length, ...kept);
   payReward(s, def.reward);
   if (def.reward.item) {
     const awizo = sendReward(s, createRng(s.seed).fork(`reward:${id}`), def.reward.item, shopIlvl(def.planet));
@@ -327,7 +336,7 @@ export function bindQuests(bus: Bus, getState: () => RunState | null): () => voi
   const offs = [
     bus.on('enemy:died', (e) => {
       const s = live();
-      if (s) happen(s, bus, { what: 'kill', ...(e.family ? { family: e.family } : {}) });
+      if (s && !isRetired(s, e.id)) happen(s, bus, { what: 'kill', ...(e.family ? { family: e.family } : {}) }); // a body the Anomalia left is no kill (Q2-306)
     }),
     bus.on('pickup:taken', () => {
       const s = live();

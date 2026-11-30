@@ -1,9 +1,9 @@
 {
   "start": {
     "ok": [
-      "Zgłoszenie zostało przyjęte. Planu rozpatrzenia nie załączono.",
+      "Zgłoszenie przyjęto. Planu rozpatrzenia nie załączono.",
       "Zgłoszenie nr {number} zarejestrowano. Planeta została przydzielona automatycznie.",
-      "Przyjęto zgłoszenie. Asystent jest do dyspozycji, o ile nie jest zajęty."
+      "Asystent jest do dyspozycji. Wersji poprzedniej nie wyłączono."
     ]
   },
   "clause": {
@@ -62,7 +62,7 @@
   "pickup": {
     "ok": [
       "Przedmiot nr {n} dodano do załączników.",
-      "Przedmiot nr {n} został podniesiony. Jego stan jest zgodny z opisem w zakresie, w jakim opis istnieje.",
+      "Przedmiot nr {n} podniesiono. Stan zgodny z opisem. Opisu nie załączono.",
       "Do załączników dodano przedmiot nr {n}. Pochodzenie nieustalone."
     ],
     "bad": [
@@ -94,11 +94,11 @@
   },
   "idle": {
     "ok": [
-      "Od 40 sekund nie skreślono żadnego urządzenia. Zgłaszający pozostaje bierny.",
+      "Od 40 sekund niczego nie skreślono. Zgłaszający pozostaje bierny.",
       "Brak aktywności. Szacowany czas do jej wznowienia: nieustalony."
     ],
     "bad": [
-      "Od 400 sekund nie skreślono żadnego urządzenia."
+      "Od 400 sekund niczego nie skreślono."
     ],
     "fix": [
       "Przepraszam za nieścisłość w przypisie {ref}. Było to 40 sekund. Pozostałe 360 doliczono z ostrożności."
@@ -148,12 +148,12 @@
   },
   "law_hours_consultant": {
     "ok": [
-      "Konsultant powrócił. Bot został poinformowany, że nie jest już potrzebny."
+      "Konsultant wrócił z przerwy. Bota poinformowano, że nie jest już potrzebny."
     ]
   },
   "law_reverse_start": {
     "ok": [
-      "Godzina 17:00. Czas płynie wstecz. Przeciwnicy zostali o tym poinformowani."
+      "Godzina 17:00. Czas płynie wstecz. Przeciwników poinformowano."
     ],
     "bad": [
       "Czas płynie wstecz od dwudziestu minut."

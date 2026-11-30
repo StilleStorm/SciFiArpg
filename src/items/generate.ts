@@ -101,9 +101,9 @@ export function statsFor(base: BaseItem, affixes: readonly Affix[], level: numbe
 }
 
 /** Price in gwiazdki before the shop's fee. */
-export function itemValue(item: Pick<Item, 'baseId' | 'tier' | 'level'>): number {
+export function itemValue(item: Pick<Item, 'baseId' | 'tier' | 'level'> & Partial<Pick<Item, 'setId'>>): number {
   const base = BASES_BY_ID.get(item.baseId);
-  return listPrice(base?.price ?? 4, item.level, item.tier);
+  return listPrice(base?.price ?? 4, item.level, item.tier, Boolean(item.setId)); // a zestaw piece is priced x10 (Q2-104)
 }
 
 /** The price to buy out a free version. */

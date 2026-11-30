@@ -5,6 +5,7 @@
 import { maybeDropAppeal } from '../death/appeal';
 import { applyPetla, applyZawieszenie, chooseOutcome, ghostExpired, takeCopyDrop, type DeathOutcome } from '../death/outcomes';
 import type { Bus } from '../core/events';
+import { isRetired } from '../enemies/anomalia/state';
 import { createPickup } from '../entities/factory';
 import type { Input } from '../input';
 import { t } from '../i18n';
@@ -78,8 +79,9 @@ export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
       },
       onPick(id) {
         const ranks = [...s.hero.ranks];
+        const version = offerVersion(s); // the version this form installs (the oldest queued), not the player's level
         if (!confirmUpdate(s, id)) return;
-        bus.emit('footnote', { text: t('forms.update.installedNote', { n: s.player.level }) });
+        bus.emit('footnote', { text: t('forms.update.installedNote', { n: version }) });
         s.hero.pendingLevels = Math.max(0, s.hero.pendingLevels - 1);
         const finish = (): void => {
           update.close();
@@ -111,7 +113,7 @@ export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
 
   bus.on('enemy:died', (ev) => {
     const s = state();
-    if (!s) return;
+    if (!s || isRetired(s, ev.id)) return; // a body the Anomalia left (Q2-306) is not a kill
     const p = s.player;
     const tier = ev.tier;
     const h = s.hero;

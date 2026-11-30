@@ -281,7 +281,7 @@
     "newSkill": "Nowa umiejętność: {skill}",
     "assign": {
       "title": "Przypisz do przycisku",
-      "lead": "Zainstalowano umiejętność «{skill}». Przyciski są trzy i wszystkie są zajęte. Wskaż jeden.",
+      "lead": "Zainstalowano umiejętność {skill}. Przyciski są trzy i wszystkie są zajęte. Wskaż jeden.",
       "button": "Przycisk {n}",
       "later": "Później",
       "note": "Dotychczasowa umiejętność zostanie zdjęta z przycisku i pozostanie zainstalowana. Odnawia się nadal."
@@ -318,7 +318,7 @@
     },
     "zawieszenie": {
       "title": "Konto zawieszone",
-      "lead": "Przyczyna: naruszenie standardów społeczności (nie podano których).",
+      "lead": "Przyczyna: naruszenie standardów społeczności (nie podano, których).",
       "body": "Przeciwnicy nie widzą zgłaszającego. Zgłaszający nie może podnosić przedmiotów i zadaje o 30% mniej obrażeń. Odwołanie można złożyć po odnalezieniu formularza.",
       "stamp": "Zawieszono",
       "go": "Rozumiem",
@@ -342,7 +342,7 @@
     "slotUlt": "Argument",
     "slotNone": "puste",
     "slotLocked": "od poz. {level}",
-    "padLabel": "Umieść „{skill}” na padzie {n}",
+    "padLabel": "Umieść umiejętność {skill} na padzie {n}",
     "specTitle": "Specjalizacja",
     "specNote": "Zwieńczenie przysługuje jednej kolumnie naraz i wymaga dwóch jej umiejętności na padach.",
     "specCount": "{have} z {total}",
@@ -354,7 +354,7 @@
     "ultTitle": "Argument ostateczny",
     "ultLocked": "Argument ostateczny otwiera się na poziomie {level}.",
     "ultPick": "Wybierz",
-    "ultPickLabel": "Ustaw „{name}” jako argument ostateczny",
+    "ultPickLabel": "Ustaw umiejętność {name} jako argument ostateczny",
     "adviceMissing": "Zalecenie niewiążące: kategorie na padach się powtarzają. Nieobecne: {missing}.",
     "adviceOk": "Kategorie na padach się nie powtarzają. Uwag brak.",
     "cue": "Dalsza część formularza poniżej",

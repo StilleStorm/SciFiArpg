@@ -4,7 +4,7 @@
  */
 import { ilvlBase, PRIORITIES, type PriorityId } from '../world/campaign';
 import type { ItemTier } from './types';
-import { TIER_BASE_MUL, TIER_BUDGET, TIER_PRICE_MUL } from '../balance/loot';
+import { TIER_BASE_MUL, TIER_BUDGET, TIER_PRICE_MUL, ZESTAW_PRICE_MUL } from '../balance/loot';
 
 export const ILVL_CAP = 40;
 export const ILVL_MIN = 1;
@@ -47,9 +47,9 @@ export const ilvlScale = (ilvl: number): number => 1 + ILVL_STEP * (Math.max(ILV
 // the tier multipliers (base stats ITEMS 5.2, budget, shop price ITEMS 7.1) live in balance/loot.ts (S16)
 export { TIER_BASE_MUL, TIER_BUDGET, TIER_PRICE_MUL };
 
-/** price1 * (1 + 0.1 * ilvl) * tier, before the service fee. */
-export const listPrice = (price1: number, ilvl: number, tier: ItemTier): number =>
-  Math.max(1, Math.round(price1 * (1 + 0.1 * Math.max(ILVL_MIN, ilvl)) * TIER_PRICE_MUL[tier]));
+/** price1 * (1 + 0.1 * ilvl) * tier (a zestaw piece x10, ITEMS 7.1), before the service fee. */
+export const listPrice = (price1: number, ilvl: number, tier: ItemTier, zestaw = false): number =>
+  Math.max(1, Math.round(price1 * (1 + 0.1 * Math.max(ILVL_MIN, ilvl)) * (zestaw ? ZESTAW_PRICE_MUL : TIER_PRICE_MUL[tier])));
 
 /**
  * Review lies (ITEMS 5.3). `bought`: the claim is the actual inflated by this much, so actual = claim / (1 + m).

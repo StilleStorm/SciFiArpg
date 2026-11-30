@@ -38,8 +38,10 @@ export function createScheduler(lookahead = LOOKAHEAD_S, tick = TICK_S): StepSch
     run(now, stepDur, onStep) {
       if (!started) this.reset(now);
       lastRun = now;
-      // After a long stall (tab in the background) do not play the missed steps in a burst.
-      if (nextTime < now - 0.5) nextTime = now;
+      // After a stall (a tab in the background, or a frame gap past the look-ahead) do not hand out steps already in the past:
+      // start(t < currentTime) sounds at once, so they would come late and together. The music picks up at `now`, a step
+      // later than it would have, no note dropped (Q2-410; the long stall did this already).
+      if (nextTime < now) nextTime = now;
       let n = 0;
       while (nextTime < now + lookahead && n < 64) {
         onStep(nextTime, counter);
