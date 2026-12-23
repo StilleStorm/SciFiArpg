@@ -715,7 +715,6 @@ try {
   });
   // rebut until full: every standing claim answered with its own type (one rebuttal per claim; a fresh row each round)
   let rebuttals = 0;
-  let jury = null; // the marks shown for a row of answers
   for (let k = 0; k < 20; k++) {
     const r = await page.evaluate(() => {
       const g = window.__game;
@@ -730,10 +729,8 @@ try {
       return { n, meter: g.ultimateInfo().meter };
     });
     rebuttals += r.n;
-    jury ??= await page.evaluate(() => (document.querySelector('.jury.on') ? { marks: [...document.querySelectorAll('.jury .jr-mark')].map((n) => n.textContent), title: document.querySelector('.jury .jr-title').textContent } : null));
     if (r.meter >= 1) break;
   }
-  check('a row of answers brings up the jury with three marks and its title', jury?.marks.length === 3 && jury.marks.every((m) => m && !m.includes('.jury')) && jury.title.length > 0, JSON.stringify(jury));
   await sleep(300);
   const ultFull = await page.evaluate(() => ({ info: window.__game.ultimateInfo(), pad: window.__game.ultimatePad(), arg: document.querySelector('.hud .arg')?.classList.contains('full') ?? false }));
   check('rebuttals fill the Argument meter, the stamp pad is shown and ready, the HUD underline is full', ultFull.info.ready && ultFull.pad?.ready === true && ultFull.pad.hidden === false && ultFull.arg, JSON.stringify({ rebuttals, ...ultFull }));
@@ -4062,6 +4059,27 @@ try {
   );
   await shot('14-forty-enemies');
   check('40 enemies on the page for the measurement', perf.enemies >= 40, String(perf.enemies));
+
+  // the third answer in a row, given with a pad, brings up the jury
+  await page.evaluate(() => window.__game.start(7));
+  await sleep(600);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.state();
+    g.enemies.clear();
+    s.player.hp = s.player.hpMax = 1e6;
+    for (const id of g.enemies.spawnFamily('urzadzenia', 6)) {
+      const e = s.enemies.find((x) => x.id === id);
+      if (e) Object.assign(e, { x: s.player.x + 90, y: s.player.y - 20, hp: 1e6, hpMax: 1e6 });
+    }
+    s.dispute = { streak: 2, best: 2, until: s.time + 60, total: 2 };
+  });
+  await page.locator('.pad.can').first().waitFor({ timeout: 4000 }).catch(() => undefined);
+  await page.locator('.pad.can').first().click({ timeout: 3000 }).catch(() => undefined);
+  await sleep(700);
+  const jury = await page.evaluate(() => ({ on: document.querySelector('.jury.on') !== null, marks: [...document.querySelectorAll('.jury .jr-mark')].map((n) => n.textContent), title: document.querySelector('.jury .jr-title')?.textContent ?? '' }));
+  await shot('15-jury');
+  check('a row of answers brings up the jury with three marks and its title', jury.on && jury.marks.length === 3 && jury.marks.every((m) => m && !m.includes('jury')) && jury.title.length > 0, JSON.stringify(jury));
 
   // the closing protocol: a won ticket of some length ends on its poster over the base; the button files it
   await page.evaluate(() => window.__game.start(7));
