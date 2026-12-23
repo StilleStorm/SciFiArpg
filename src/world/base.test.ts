@@ -139,7 +139,7 @@ describe('the base page of a planet', () => {
     for (const seed of seeds(60)) {
       const page = generateBase(seed);
       const stations = page.base?.stations ?? [];
-      for (const zoom of [0.75, 1]) {
+      for (const zoom of [0.55, 0.65, 0.75, 1]) {
         const rects = stations.map((st) => {
           const b = labelBox(st.id, zoom);
           return { id: st.id, x0: st.x + b.x0, x1: st.x + b.x1, y0: st.y + b.y0, y1: st.y + b.y1 };

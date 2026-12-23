@@ -187,3 +187,23 @@
     background: var(--egz);
   }
 }
+/* the smallest phones: the longest name still fits its field */
+@media (max-width: 720px) {
+  .base-menu {
+    gap: 6px;
+  }
+  .bm-list {
+    gap: 4px;
+  }
+  .bm-item {
+    padding: 3px 4px;
+  }
+  .bm-name {
+    font-size: 11px;
+    letter-spacing: -0.3px;
+  }
+  .bm-go {
+    min-width: 116px;
+    padding: 4px 6px;
+  }
+}

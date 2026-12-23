@@ -11,7 +11,7 @@ import { createRng, type Rng } from '../core/rng';
 import { type Vec } from '../core/vec';
 import { t } from '../i18n';
 import { FOLD, type Page } from '../world/pages';
-import { BRIEF_ZOOM, LABEL_DY, LABEL_H_PX, STATION_BOX, LABEL_PX, LABEL_SUB_CHAR_PX, LABEL_CHAR_PX, labelSub, labelText, ROAD, type BaseProp, type Station, type TappableStation } from '../world/base';
+import { BRIEF_ZOOM, LABEL_DY, LABEL_H_PX, STATION_BOX, LABEL_PX, LABEL_SUB_CHAR_PX, LABEL_CHAR_PX, labelScale, labelSub, labelText, ROAD, type BaseProp, type Station, type TappableStation } from '../world/base';
 import { npcAt } from '../world/npc';
 import type { RunState } from '../world/run';
 import { viewZoom } from './camera';
@@ -544,7 +544,7 @@ function makeLabel(id: StationId2, x: number, y: number, text: string, sub = '')
 }
 
 const placeLabel = (l: Label, zoom: number): void => {
-  l.g.setAttribute('transform', `translate(${n2(l.x)} ${n2(l.y)}) scale(${n2(1 / Math.max(0.2, zoom))})`);
+  l.g.setAttribute('transform', `translate(${n2(l.x)} ${n2(l.y)}) scale(${n2(labelScale(zoom) / Math.max(0.2, zoom))})`);
   l.g.classList.toggle('brief', zoom < BRIEF_ZOOM);
 };
 

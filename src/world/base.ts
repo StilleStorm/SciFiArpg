@@ -76,6 +76,8 @@ export const LABEL_H_PX = 40;
 /** Below this zoom (a phone) the labels are the names alone: the menu under the street says what each is for. */
 export const BRIEF_ZOOM = 0.9;
 export const LABEL_BRIEF_H_PX = 22;
+/** On the smallest screens the labels are printed smaller, so that the neighbours in the row do not touch; never under 11 px. */
+export const labelScale = (zoom: number): number => Math.min(1, Math.max(0.8, zoom / 0.62));
 /** The line under the name (what one does there), px per character of the serif at 14 px. */
 export const LABEL_SUB_CHAR_PX = 6.6;
 
@@ -133,12 +135,12 @@ const STREET: Omit<LayoutSpec, 'props'> = {
   torn: 'bl',
   hole: { x: 520, y: 505 },
   stations: {
-    tablica: { x: 200, y: 292 },
-    biurko: { x: 370, y: 292 },
-    kiosk: { x: 545, y: 292 },
-    paczkomat: { x: 700, y: 286 },
-    urzednik: { x: 845, y: 286 },
-    przystanek: { x: 985, y: 326 },
+    tablica: { x: 180, y: 292 },
+    biurko: { x: 342, y: 292 },
+    kiosk: { x: 504, y: 292 },
+    paczkomat: { x: 652, y: 286 },
+    urzednik: { x: 803, y: 286 },
+    przystanek: { x: 964, y: 326 },
   },
 };
 /** The road: its far and near edge at the left end; it leads to the exit corner (render/stations.ts draws it). */
@@ -235,7 +237,7 @@ export const labelSub = (id: TappableStation): string => t(`screens.base.what.${
 
 /** The label's rectangle relative to the station's centre, for a view that shows `zoom` css px per unit. */
 export function labelBox(id: TappableStation, zoom: number): Box {
-  const z = Math.max(0.2, zoom);
+  const z = Math.max(0.2, zoom) / labelScale(zoom);
   const brief = zoom < BRIEF_ZOOM;
   const half = ((brief ? labelText(id).length * LABEL_CHAR_PX : Math.max(labelText(id).length * LABEL_CHAR_PX, labelSub(id).length * LABEL_SUB_CHAR_PX)) + (brief ? 12 : 14)) / 2 / z;
   return { x0: -half, y0: LABEL_DY[id], x1: half, y1: LABEL_DY[id] + (brief ? LABEL_BRIEF_H_PX : LABEL_H_PX) / z };
