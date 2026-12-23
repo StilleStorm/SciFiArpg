@@ -650,6 +650,7 @@ Slots: **broń**, **nakrycie głowy**, **odzież**, **przyrząd** (instrument/tr
 
 - **An update is chosen by its picture** (`ui/updateArt.ts`): the skill's pad drawing on its argument's colour, a shield for a resistance, the
   hero for a trait. The picked card has a red edge (not yellow: yellow is an argument).
+- **A station's sheet shows the station** large on its empty side (`stationArt`), and every item's plate is on the paper of its rarity.
 - **The three deaths are drawn** (`ui/deathArt.ts`), the applicant's own figure down the left of the form: torn in two (zgłoszenie), on a
   closed arrow with the previous version (pętla), hung on a line by a peg (konto zawieszone, taken literally).
 

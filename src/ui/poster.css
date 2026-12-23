@@ -1269,3 +1269,36 @@
     animation: none;
   }
 }
+
+/* the station itself, large, on the empty side of its sheet */
+.ps-frame.with-station {
+  position: relative;
+}
+.ps-frame > .station-art .ground-shade {
+  display: none;
+}
+.ps-frame > .station-art {
+  position: absolute;
+  right: 26px;
+  bottom: 14px;
+  width: 30%;
+  height: calc(100% - 96px);
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ps-frame > .sa-biurko {
+  bottom: 40%;
+  height: 32%;
+}
+.ps-frame.with-station:not(:has(.sa-biurko)) .ps-scroll {
+  padding-right: 34%;
+}
+@media (max-height: 480px) {
+  .ps-frame > .sa-biurko {
+    display: none;
+  }
+}

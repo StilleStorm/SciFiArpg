@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { claimIsHearsay, showsApproximately } from '../items/absurd';
 import { capitalize, withRegisterMark } from '../items/grammar';
+import { TIER_PAPER } from '../render/palette';
 import { modTierMark } from '../items/tiers';
 import { effectiveStats } from '../items/stats';
 import { reviewLine } from '../items/reviews';
@@ -32,6 +33,7 @@ export function figure(item: Pick<Item, 'drawing'> & Partial<Pick<Item, 'tier' |
   const f = h('span', 'pfig');
   f.style.width = `${px}px`;
   f.style.height = `${px}px`;
+  if (item.tier) f.style.background = item.freeVersion ? '#e98e7e' : TIER_PAPER[item.tier]; // the paper says how rare it is, as on the pick-up card
   f.append(drawingSvg(item.drawing, item.tier ? { tier: item.tier, affixes: item.affixes ?? [], freeVersion: item.freeVersion, ...(item.setId ? { setId: item.setId } : {}) } : undefined));
   return f;
 }

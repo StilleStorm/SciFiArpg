@@ -15,6 +15,7 @@ import { bindStopFx } from './render/stop';
 import { createCamera, freeViewRect, keepOutBlocks, steadyRect } from './render/camera';
 import { initInk } from './render/ink';
 import { installPaper } from './render/paper';
+import { stationArt } from './render/stations';
 import { createWobble, getStage, setTheme } from './render/stage';
 import { tickTweens } from './render/tween';
 import { bindAutosave, savable, settleRun, withBookmark, withCharacter, withoutBookmark } from './save/autosave';
@@ -623,6 +624,11 @@ function openSheet(kind: SheetKind): void {
         },
       });
       break;
+  }
+  if (kind === 'urzednik' || kind === 'paczkomat' || kind === 'przystanek' || kind === 'biurko') {
+    const frame = [...stage.ui.querySelectorAll('.ps')].at(-1)?.querySelector('.ps-frame');
+    frame?.classList.add('with-station');
+    frame?.append(stationArt(kind, questPlanet(s)));
   }
 }
 

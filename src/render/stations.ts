@@ -392,6 +392,12 @@ const PROP_HUE: Record<BaseProp['kind'], readonly string[]> = {
   square: ['#d8d2bd'],
 };
 
+/** The station large, for the empty side of its own sheet. */
+export function stationArt(id: Station['id'], planet: number): SVGSVGElement {
+  const b = STATION_BOX[id];
+  return el('svg', { class: `station-art sa-${id}`, viewBox: `${b.x0 - 14} ${b.y0 - 14} ${b.x1 - b.x0 + 28} ${b.y1 - b.y0 + 28}`, preserveAspectRatio: 'xMidYMax meet', 'aria-hidden': 'true' }, [drawStation({ id, x: 0, y: 0 }, planet)]);
+}
+
 export function drawStation(st: Station, planet: number): SVGGElement {
   const r = createRng(977 + Math.round(st.x) * 31 + Math.round(st.y)).fork(st.id);
   const body = ((): SVGGElement => {
