@@ -201,6 +201,7 @@ export function bindAudio(bus: Bus, deps: AudioDeps): AudioBindings {
   on('prize:offered', () => play('inventoryOpen'));
   on('prize:taken', () => play('stamp'));
   on('referral:ask', () => play('inventoryOpen'));
+  on('instance:appeal', () => play('tubePost', { when: 0.25 }));
   on('instance:changed', (e) => play(e.up ? 'instanceUp' : 'sentBack', { rate: 0.86 + e.n * 0.1 }));
   on('player:dodge', () => play('paperSlide', { gain: 0.7 }));
   on('player:dodged', () => play('scratches3', { gain: 0.6 }));

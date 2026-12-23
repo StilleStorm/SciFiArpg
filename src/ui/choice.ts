@@ -71,7 +71,7 @@ export function createChoice(root: HTMLElement): { open(a: Ask): void; close(): 
         const g = el('g', {});
         spot.append(g);
         b.append(spot);
-        stamp(a.stamp, 0, 0, { parent: g, ttl: Infinity, rotation: -8, fontSize: 17 });
+        stamp(a.stamp, 0, 0, { parent: g, ttl: Infinity, rotation: -8, fontSize: 14 });
         tween(STAMP_MS, () => undefined, {
           done: () => {
             if (box !== wrap) return;

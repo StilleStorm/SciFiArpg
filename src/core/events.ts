@@ -172,6 +172,8 @@ export interface GameEvents {
   'referral:picked': { id: string; to: number };
   /** The row of answers reached another instance or fell from one (combat/instance.ts); an answer heard by the bystanders. */
   'instance:changed': { n: number; up: boolean };
+  /** The other side came in to contest instance `n`. */
+  'instance:appeal': { n: number; count: number };
   'instance:echo': { x: number; y: number; r: number };
 }
 

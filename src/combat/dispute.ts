@@ -48,6 +48,8 @@ export interface DisputeState {
   /** The instance announced last and the highest reached (combat/instance.ts). */
   instance?: number;
   top?: number;
+  /** Run time of the other side's last appeal (combat/instance.ts). */
+  appealAt?: number;
 }
 
 export function disputeOf(s: RunState): DisputeState {

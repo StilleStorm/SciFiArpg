@@ -136,6 +136,8 @@
     "5": {
       "name": "Ostatnia instancja",
       "perk": "odwołanie nie przysługuje"
-    }
+    },
+    "appeal": "APELACJA",
+    "appealNote": "Strona przeciwna wniosła apelację. Wniosła ją osobiście i nie sama."
   }
 }

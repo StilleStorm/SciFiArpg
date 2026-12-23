@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createBus } from '../core/events';
 import { spawnWave } from '../enemies/spawn';
 import { createRun, type RunState } from '../world/run';
-import { ECHO_R, INSTANCE_AT, instanceAnswer, instanceFor, instanceOf, instancePre, sentBack, tickInstance } from './instance';
+import { APPEAL_FULL, appealOf, ECHO_R, INSTANCE_AT, instanceAnswer, instanceFor, instanceOf, instancePre, sentBack, tickInstance } from './instance';
 
 const court = (streak: number): RunState => {
   const s = createRun(4, { heroId: 'pralka', plan: { kind: 'campaign', planet: 0, priority: 'normalny', lawId: 'czas-wsteczny' } });
@@ -48,6 +48,7 @@ describe('tok instancji', () => {
 
   it('the clock of the row stands while nobody is near, and each change is announced once', () => {
     const s = court(5);
+    if (s.dispute) s.dispute.appealAt = s.time; // no appeal in this test
     const bus = createBus();
     const seen: string[] = [];
     bus.on('instance:changed', (e) => seen.push(`${e.n}${e.up ? '+' : '-'}`));
@@ -63,5 +64,24 @@ describe('tok instancji', () => {
     expect(instanceOf(s)).toBe(0);
     expect(seen).toEqual(['2+', '0-']);
     expect(s.dispute?.top).toBe(2);
+  });
+
+  it('each court won from the second on brings the other side in, fewer when the room is full, none during a narada', () => {
+    expect([0, 1, 2, 3, 4, 5].map((n) => appealOf(n, 0))).toEqual([0, 0, 3, 4, 5, 6].map((heads, n) => ({ heads, elites: Math.max(0, n - 3) })));
+    expect(appealOf(5, APPEAL_FULL)).toEqual({ heads: 0, elites: 0 });
+    const s = court(5);
+    const bus = createBus();
+    let came = 0;
+    bus.on('instance:appeal', (e) => (came += e.count));
+    s.time = 100;
+    if (s.dispute) s.dispute.until = 105;
+    tickInstance(s, bus, 1 / 60);
+    expect(came).toBeGreaterThan(0);
+    expect(s.enemies.length).toBe(came);
+    for (const e of s.enemies) expect(Math.hypot(e.x - s.player.x, e.y - s.player.y)).toBeGreaterThan(200);
+    const before = came;
+    if (s.dispute) s.dispute.streak = 8; // the next court right after: the gap holds the second appeal back
+    tickInstance(s, bus, 1 / 60);
+    expect(came).toBe(before);
   });
 });
