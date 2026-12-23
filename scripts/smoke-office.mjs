@@ -165,7 +165,10 @@ export async function officeLeg({ browser, BASE, UA, check, problems, sleep }) {
       await page.locator('.card-skip').click({ timeout: 3000 }).catch(() => undefined);
       await sleep(400);
       await page.evaluate(() => window.__game.go('run', 11));
-      await sleep(700);
+      const at = await page.waitForFunction(() => {
+        const s = window.__game.state();
+        return s?.phase === 'run' && s.status === 'running' && !s.modal && !s.turning && s.time > 0.5;
+      }, null, { timeout: 8000 }).then(() => 'running', () => page.evaluate(() => { const s = window.__game.state(); return JSON.stringify({ phase: s?.phase, status: s?.status, modal: s?.modal, turning: s?.turning, time: s?.time }); }));
       // one claim answered with a real key, its slip on the balloon, and the page saved
       await page.evaluate(() => {
         const g = window.__game;
@@ -195,7 +198,7 @@ export async function officeLeg({ browser, BASE, UA, check, problems, sleep }) {
       }));
       await page.keyboard.press('Escape');
       const closed = await page.evaluate(() => document.querySelector('.rulings') === null && document.querySelector('.desk-sheet') !== null);
-      check('an answered claim becomes a precedent and says so on the riposte', slip !== null && slip.length > 5 && !slip.includes('rulings.') && book.saved.includes('enemies.claim.urzadzenia.sensors'), JSON.stringify({ slip, saved: book.saved }));
+      check('an answered claim becomes a precedent and says so on the riposte', slip !== null && slip.length > 5 && !slip.includes('rulings.') && book.saved.includes('enemies.claim.urzadzenia.sensors'), JSON.stringify({ at, slip, saved: book.saved }));
       check('the collection opens from the desk: the known in words, the rest blacked out; Esc goes back to the desk', book.known === 1 && book.blank === 23 && !/rulings\.|enemies\./.test(book.text) && closed, JSON.stringify({ ...book, text: book.text.slice(0, 80), closed }));
     } finally {
       await ctx.close();

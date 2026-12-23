@@ -156,7 +156,8 @@ export async function levelLeg({ browser, BASE, UA, check, problems, sleep }) {
     let hatched0 = -1;
     for (let i = 0; i < 90 && wayLen; i++) {
       const r = await lp.evaluate(walkSecond);
-      await sleep(40); // the plan and the view cull are patched on real frames
+      // the plan and the view cull are patched on real frames: wait for two of them, however busy the machine is
+      await lp.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       Object.assign(r, await lp.evaluate(viewNow));
       r.hatchedAfter = r.hatched;
       if (hatched0 < 0) hatched0 = r.hatchedAfter;

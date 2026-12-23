@@ -798,12 +798,14 @@ try {
   const ultCast = await page.evaluate(() => ({ info: window.__game.ultimateInfo(), pad: window.__game.ultimatePad(), area: document.querySelectorAll('#fx .ult-area').length }));
   const stampsAfter = await fxTexts();
   const ultStamp = await page.evaluate(() => {
-    const st = [...document.querySelectorAll('#fx .stamp-frame')].pop()?.getBoundingClientRect();
+    // the ultimate's own stamp: a device or an answer on the page may slam another one after it
+    const all = [...document.querySelectorAll('#fx .stamp-frame')];
+    const st = (all.find((n) => /^CYKL/.test(n.parentElement?.textContent ?? '')) ?? all.at(-1))?.getBoundingClientRect();
     const hero = document.querySelector('#world [data-kind="player"]')?.getBoundingClientRect();
     const bubbles = document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.bubble-off)').length;
     if (!st || !hero) return { missing: true };
     const hy = hero.top + hero.height / 2;
-    return { clear: hy < st.top || hy > st.bottom, inside: st.left >= 0 && st.right <= innerWidth && st.top >= 0 && st.bottom <= innerHeight, bubbles };
+    return { clear: hy < st.top || hy > st.bottom, inside: st.left >= 0 && st.right <= innerWidth && st.top >= 0 && st.bottom <= innerHeight, bubbles, box: [st.left, st.right, st.top, st.bottom].map(Math.round), texts: [...document.querySelectorAll('#fx .stamp-frame')].map((n) => n.parentElement?.textContent ?? '') };
   });
   check('the ultimate stamp lands beside the hero (not across him), inside the screen', ultStamp.clear === true && ultStamp.inside === true, JSON.stringify(ultStamp));
   check('a real tap on the pad casts: a stamp lands, the meter is empty, the pad is off again, the area is outlined', stampsAfter > stampsBefore && ultCast.info.meter === 0 && ultCast.info.active.length === 1 && ultCast.pad?.off === true && ultCast.area === 1, JSON.stringify({ stampsBefore, stampsAfter, ...ultCast }));
