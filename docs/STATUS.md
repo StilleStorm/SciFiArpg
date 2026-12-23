@@ -14,11 +14,11 @@ plugins, connectors), which the player trims in Claude settings, not in the repo
 - Remind them of the rule: `main` is live; work goes to the work branch; release only on their word.
 
 ## Stage: beta (the player's word, 2026-12-23)
-Live since 2026-12-23: `0b47fa6`. Earlier live versions to go back to: `cd30adf`, `fb8b5e4`, `1f7b8f5` (the last alpha).
+Live since 2026-12-23, 22:40 UTC: `fa01304` (released on the player's word). Earlier live versions to go back to: `0b47fa6`, `cd30adf`, `fb8b5e4`, `1f7b8f5` (the last alpha).
 
-## On the work branch, not live: the answer to the first evening on a phone (2026-12-23)
+## Newest release: the answer to the first evening on a phone (2026-12-23)
 The player: "Mrygało okropnie całe menu ... i lagowało", "Skille wyglądają słabo", "W miasteczku nadal się gubię", "ilość rzeczy na start przytłacza", then
-"zoptymalizuj jak chcesz". Done, waits for the word to release:
+"zoptymalizuj jak chcesz". Live in `fa01304`; the player is trying it on the phone, their notes come first:
 - **Flicker and lag**: the easel (ARCHITECTURE "The easel"). On the test phone 13.8 fps -> 59.4, no flicker in the recordings; the work of a frame is about half of what the same
   drawings cost the browser. Checked there: a fight. Not checked by eye on a phone: the lesson sheets, the page turn, a long session, any weaker phone.
 - **Skills**: cut-paper effects (DESIGN 3.4b).
