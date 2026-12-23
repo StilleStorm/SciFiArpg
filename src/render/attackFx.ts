@@ -80,7 +80,7 @@ export function recoilLevel(t: number): 0 | 1 | 2 | 3 {
 /** Share of the full recoil at each level. */
 export const RECOIL_SHARE: readonly number[] = [0, 0.25, 0.55, 1];
 /** Full recoil: units away, degrees of the body, degrees of the head; a crit throws further. */
-export const RECOIL_POSE = { hit: { back: 3, rot: 6, head: 10 }, crit: { back: 5, rot: 10, head: 16 } } as const;
+export const RECOIL_POSE = { hit: { back: 5, rot: 9, head: 14 }, crit: { back: 11, rot: 20, head: 26 } } as const;
 
 interface RecoilRec {
   t0: number | null;

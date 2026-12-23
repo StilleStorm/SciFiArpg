@@ -99,6 +99,8 @@ export interface Motion {
   rot: number;
   arot: number;
   rrot: number;
+  /** The dodge's throw. */
+  drot: number;
   px: number;
   py: number;
   /** What `fig` was last written with (rotation, offset, pivot), so it is written only on a change. */
@@ -118,7 +120,7 @@ export interface Motion {
 }
 
 export function restMotion(): Motion {
-  return { key: -1, seed: -1, moving: false, turnMs: -1e9, rot: 0, arot: 0, rrot: 0, px: 0, py: 0, srot: NaN, sx: NaN, sy: NaN, spx: NaN, ox: 0, oy: 0, recoil: null, tick: null, tickSig: -1, flinching: false, fidgeting: false };
+  return { key: -1, seed: -1, moving: false, turnMs: -1e9, rot: 0, arot: 0, rrot: 0, drot: 0, px: 0, py: 0, srot: NaN, sx: NaN, sy: NaN, spx: NaN, ox: 0, oy: 0, recoil: null, tick: null, tickSig: -1, flinching: false, fidgeting: false };
 }
 
 export interface Parts {
@@ -212,7 +214,7 @@ export const hide = (node: SVGElement, off: boolean): void => {
 /** `inner` (the rig's `fig`) carries the leg bob, the attack lurch and the recoil in front of its scale, and behind it the lean about the feet. */
 export function syncInner(p: Parts): void {
   const m = p.motion;
-  const rot = m.rot + m.arot + m.rrot;
+  const rot = m.rot + m.arot + m.rrot + m.drot;
   let tf = `translate(${n2(p.lx + m.ox)} ${n2(p.ly + p.bob + m.oy)}) scale(${p.scale})`;
   if (rot !== 0) tf += ` rotate(${n2(rot)} ${m.px} ${m.py})`;
   if (p.sig.inner === tf) return;

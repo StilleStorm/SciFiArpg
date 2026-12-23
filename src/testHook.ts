@@ -179,11 +179,6 @@ export interface GameHook {
   gate: GateHook;
   /** The finale (S15, enemies/anomalia/hook.ts): start the final ticket for a hero, read its stage, skip to a phase. */
   finale: FinaleHook;
-  /**
-   * Save the orientation setting and ask for the lock where there is one. The layout itself follows the window:
-   * in a browser test change the viewport (`page.setViewportSize`) to flip `data-orient`.
-   */
-  setOrientation(orient: Orient): void;
   /** Choose joystick or tap as the player would in the settings (it is remembered as his choice). */
   setSteering(steering: Steering): void;
   /** The left-handed mirror, as the settings screen sets it. */
@@ -528,7 +523,6 @@ export function installTestHook(deps: HookDeps): void {
       skHandle = mountSklep(root, deps.getMeta(), player);
     },
     openKiosk: () => openKiosk(),
-    setOrientation: (orient) => deps.changeSettings({ orientation: orient }),
     setLeftHanded: (on) => deps.changeSettings({ leftHanded: on }),
     setSettings: (patch) => deps.changeSettings(patch),
     exportArchive: () => exportText(deps.getMeta()),

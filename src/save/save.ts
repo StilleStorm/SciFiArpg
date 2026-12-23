@@ -63,7 +63,7 @@ export interface Settings {
   musicVolume: number;
   /** SFX volume 0..100 (default 100). */
   sfxVolume: number;
-  /** Layout and lock the player asked for; absent = landscape (DESIGN 2). */
+  /** No longer read (the game is played sideways); kept so an old save reads back whole. */
   orientation?: 'landscape' | 'portrait';
   /** Joystick or tap; only honoured once `steeringTouched`, until then the orientation decides (ui/layout.ts). */
   steering?: 'joystick' | 'tap';

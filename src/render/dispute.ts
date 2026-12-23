@@ -125,7 +125,11 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
   return {
     frame() {
       const s = deps.getState();
-      if (now && s) place(now, s);
+      if (!now || !s) return;
+      place(now, s);
+      // the reply lies over the strokes and stamps it causes
+      const l = now.g.parentNode;
+      if (l && l.lastChild !== now.g) l.append(now.g);
     },
   };
 }

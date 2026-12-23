@@ -139,7 +139,7 @@ export function bindAsystent(bus: Bus, deps: AsystentDeps): Asystent {
   let fromBase = false;
   let idle = 0;
   const families = new Set<string>();
-  const onramp = bindOnramp(bus, { say: (text) => deps.say(text), getState: deps.getState, firstTicket: () => deps.firstTicket?.() ?? false, steering: () => deps.steering?.() ?? 'joystick' });
+  const onramp = bindOnramp(bus, { say: (text) => deps.say(text), getState: deps.getState, firstTicket: () => deps.firstTicket?.() ?? false, steering: () => deps.steering?.() ?? 'joystick', desk: () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches });
 
   const fresh = (seed: number, k: string): void => {
     narrator = createNarrator(createRng(seed).fork('narration'), deps.say);

@@ -163,12 +163,12 @@
   opacity: 0.82;
 }
 .pad.dodge {
-  right: 104px;
-  bottom: calc(var(--band-bottom) + env(safe-area-inset-bottom) + 100px);
+  right: 190px;
+  bottom: calc(var(--band-bottom) + env(safe-area-inset-bottom) + 10px);
 }
 .lefty .pad.dodge {
   right: auto;
-  left: 104px;
+  left: 190px;
 }
 :root:not([data-orient='landscape']) .pad.s3 {
   bottom: calc(var(--band-bottom) + env(safe-area-inset-bottom) + 104px);
@@ -237,8 +237,14 @@
 .foot::before {
   display: none;
 }
-.foot .fn {
+.foot .fn,
+.foot .fn.fresh {
   max-height: none;
+  animation-name: none;
+}
+:root[data-orient='landscape'] .foot .fn-list {
+  flex: none;
+  overflow: visible;
 }
 /* landscape: the newest note alone, whole, on a slip that leaves when it has been read */
 :root[data-orient='landscape'] .foot.paper {
@@ -266,6 +272,18 @@
   .foot.paper {
     font-size: 14px;
     line-height: 17px;
+  }
+  /* clear of the dodge pad and of the strip a thumb rests on */
+  :root[data-orient='landscape'] .foot.paper {
+    left: auto;
+    right: calc(env(safe-area-inset-right) + 262px);
+    width: min(380px, calc(100vw - 420px));
+    min-width: 200px;
+    transform: none;
+  }
+  :root[data-orient='landscape'] .lefty .foot.paper {
+    right: auto;
+    left: calc(env(safe-area-inset-left) + 262px);
   }
   .pad {
     --pad: 58px;
@@ -656,5 +674,329 @@
   }
   .choose {
     padding: 6px 22px 5px !important;
+  }
+}
+
+/* a line cut by the edge of a scrolled form says there is more; nothing is papered over */
+.ps-veil {
+  display: none;
+}
+.ps-close {
+  text-decoration: none !important;
+}
+.desk-sheet .trow .link-btn {
+  align-items: center;
+  min-width: 190px;
+  font-size: 13px;
+}
+.desk-sheet .trow {
+  align-items: center;
+}
+.desk-sheet .archive-row .link-btn {
+  font-size: 13px;
+}
+/* a form with little to say is a short form */
+@media (orientation: portrait) {
+  .paczkomat-sheet > .ps-frame,
+  .stops-sheet > .ps-frame,
+  .npc-sheet > .ps-frame {
+    flex: 0 1 auto;
+    min-height: 46vh;
+  }
+}
+/* a form lies over the street's menu and the slip */
+.screen {
+  z-index: 8;
+}
+
+/* the way out */
+.exit-pointer {
+  transition: opacity 260ms;
+  pointer-events: none;
+}
+.exit-pointer circle {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.exit-pointer-arrow {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-width: 5;
+}
+/* the plan of the page hangs under the form, and shows two things: you, and the way out */
+.page-plan,
+:root .lefty .page-plan {
+  top: calc(env(safe-area-inset-top) + 74px);
+  left: calc(env(safe-area-inset-left) + 10px);
+  right: auto;
+  transform: scale(1.35);
+  transform-origin: 0 0;
+}
+.page-plan .plan-corner {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.page-plan .plan-dot {
+  fill: var(--ink);
+  r: 190px;
+}
+
+/* the banners: the same cut paper; the cookies stand at the very foot, clear of the hero */
+.pop {
+  border: 3px solid var(--ink);
+  outline: 0;
+  border-radius: 4px;
+  background-color: var(--sheet);
+}
+.pop-title {
+  font-size: 17px;
+  letter-spacing: 0.03em;
+}
+.pop.cookie,
+:root[data-orient='landscape'] .pop.cookie {
+  margin-bottom: 0;
+}
+.pop-wrap:has(.pop.cookie) {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 10px);
+}
+
+/* held upright: the one notice (ui/turnNote.ts) */
+.turn-note {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5vh;
+  padding: 24px;
+  background: #9ecbd8;
+  pointer-events: auto;
+}
+.turn-note[hidden] {
+  display: none;
+}
+.turn-note svg {
+  width: min(60vw, 300px);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.turn-phone rect {
+  fill: var(--sheet);
+}
+.turn-phone path:first-of-type {
+  fill: var(--egz);
+}
+.turn-phone .turn-eye {
+  fill: var(--ink);
+}
+.turn-phone {
+  animation: turn-over 3.2s infinite;
+}
+@keyframes turn-over {
+  0%, 35% { transform: rotate(0); }
+  55%, 90% { transform: rotate(-90deg); }
+  100% { transform: rotate(0); }
+}
+.turn-plate {
+  max-width: 420px;
+  padding: 20px 22px;
+  background: var(--sheet);
+  border: 3px solid var(--ink);
+}
+.turn-plate h1 {
+  margin: 0 0 12px;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.turn-plate p {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.turn-plate .turn-foot {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+  font-size: 16px;
+  font-style: italic;
+}
+
+/* the file of a hero, held sideways: the photo, beside it who that is, then what they do */
+:root[data-orient='landscape'] .profile .pscroll {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  column-gap: 26px;
+}
+:root[data-orient='landscape'] .profile .pcol:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 20px;
+}
+:root[data-orient='landscape'] .profile .top {
+  display: contents;
+}
+:root[data-orient='landscape'] .profile .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+:root[data-orient='landscape'] .profile .side {
+  grid-column: 1;
+  grid-row: 3;
+  margin-top: 8px;
+}
+:root[data-orient='landscape'] .profile .name {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 0 8px;
+}
+:root[data-orient='landscape'] .profile .desc {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  font-size: 17px;
+  line-height: 1.3;
+}
+@media (max-height: 480px) {
+  .profile .side > :not(.verified) {
+    display: none;
+  }
+  :root[data-orient='landscape'] .profile .avatar {
+    width: 150px;
+    height: 142px;
+  }
+  .profile .name {
+    font-size: 19px !important;
+    line-height: 1.1;
+  }
+  :root[data-orient='landscape'] .profile .desc {
+    font-size: 15.5px;
+    line-height: 1.25;
+  }
+  .profile .pf-roster {
+    position: absolute;
+    top: 0;
+    right: 150px;
+    margin: 0;
+  }
+  .profile .frame {
+    position: relative;
+  }
+}
+#ui .ps-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+/* the plan hangs below the line of the update, which can be there */
+.page-plan,
+:root .lefty .page-plan {
+  top: calc(env(safe-area-inset-top) + 112px);
+}
+.ps [data-pause='resume'] {
+  background: var(--accent);
+  color: var(--sheet);
+}
+/* the update waits: the one thing on the form that asks to be pressed */
+.hud .upd {
+  background: var(--egz);
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 3px 12px 2px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- the boss argues: three replies along the foot, in the colours of the pads ---------- */
+:root[data-orient='landscape'] .spor {
+  left: calc(env(safe-area-inset-left) + 10px);
+  right: calc(env(safe-area-inset-right) + 262px);
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  width: auto;
+  max-width: 980px;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+}
+:root[data-orient='landscape'] .lefty .spor {
+  left: calc(env(safe-area-inset-left) + 262px);
+  right: calc(env(safe-area-inset-right) + 10px);
+}
+:root[data-orient='landscape'] .spor-reply,
+.spor-reply:active,
+.spor-reply.picked {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 74px;
+  padding: 7px 9px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--arg, var(--sheet));
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.12;
+}
+.spor-reply .sp-badge {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+.spor-reply .sp-badge .arg-disc {
+  fill: var(--sheet);
+}
+.spor-reply .sp-type {
+  display: none;
+}
+.spor.done .spor-reply:not(.picked, .wrong) {
+  background: var(--struck);
+}
+.spor-reply.wrong::after {
+  border-top-width: 5px;
+}
+/* one thing is read at a time: the replies stand where the notes stand */
+#ui:has(.spor:not(:empty)) .foot,
+#ui:has(.spor:not(:empty)) .protocol {
+  visibility: hidden;
+}
+/* what the boss has just said is what is being answered */
+.bubble.comment > path:first-of-type {
+  fill: var(--ink);
+}
+.bubble.comment text {
+  stroke: none;
+  fill: var(--sheet);
+}
+@media (orientation: landscape) and (min-height: 481px) {
+  :root[data-orient='landscape'] .spor {
+    left: 24px;
+    right: 410px;
+    bottom: 20px;
+    gap: 14px;
+  }
+  :root[data-orient='landscape'] .lefty .spor {
+    left: 410px;
+    right: 24px;
+  }
+  :root[data-orient='landscape'] .spor-reply {
+    min-height: 98px;
+    padding: 12px 14px;
+    gap: 13px;
+    font-size: 21px;
+  }
+  .spor-reply .sp-badge {
+    width: 42px;
+    height: 42px;
   }
 }

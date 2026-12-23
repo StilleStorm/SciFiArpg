@@ -39,7 +39,7 @@ try {
   await waitForServer(BASE);
   browser = await chromium.launch({ executablePath: chromiumPath(), args: launchArgs });
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 844, height: 390 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
@@ -83,7 +83,7 @@ try {
 
   // tap-to-move: a real pointer tap, then capture the x mark and the walking figure
   await wait(900);
-  await page.touchscreen.tap(300, 330);
+  await page.touchscreen.tap(300, 200);
   await wait(250);
   await shot('tap');
 

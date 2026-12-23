@@ -3,9 +3,8 @@ import './landscape.css';
 
 /**
  * Orientation and steering (DESIGN 2). The layout follows the viewport as it really is: `data-orient` on <html>
- * is "landscape" when the window is wider than tall. The setting "Orientacja" asks the Screen Orientation API for
- * a lock where the platform has one (an installed app on Android); everywhere else, iOS included, the phone
- * decides and the setting is only remembered.
+ * is "landscape" when the window is wider than tall. The game is played sideways only: the Screen Orientation API is asked for
+ * a lock where the platform has one; everywhere else, iOS included, an upright window gets the notice of ui/turnNote.ts.
  */
 export type Orient = 'landscape' | 'portrait';
 export type Steering = 'joystick' | 'tap';
@@ -25,11 +24,6 @@ type SteeringSettings = Pick<Settings, 'steering' | 'steeringTouched'>;
 /** The player's choice once he has made one; before that the orientation decides. */
 export function effectiveSteering(settings: SteeringSettings, orient: Orient): Steering {
   return settings.steeringTouched === true && settings.steering ? settings.steering : defaultSteering(orient);
-}
-
-/** The orientation the player asked for; landscape unless he changed it. */
-export function orientationSetting(settings: Pick<Settings, 'orientation'>): Orient {
-  return settings.orientation ?? 'landscape';
 }
 
 let current: Orient = 'portrait';

@@ -119,18 +119,39 @@ export interface WalkPose {
 }
 export const REST_WALK: WalkPose = { legL: 0, legR: 0, liftL: 0, liftR: 0, bob: 0, lean: 0, arm: 0, rock: 0, plant: 1 };
 const STALK: readonly WalkPose[] = [
-  { legL: 22, legR: -22, liftL: 0, liftR: 0, bob: 1.5, lean: 4, arm: -14, rock: 0, plant: 1 },
-  { legL: 0, legR: 0, liftL: 2, liftR: 0, bob: -1, lean: 4, arm: 0, rock: 0, plant: 1 },
-  { legL: -22, legR: 22, liftL: 0, liftR: 0, bob: 1.5, lean: 4, arm: 14, rock: 0, plant: 0 },
-  { legL: 0, legR: 0, liftL: 0, liftR: 2, bob: -1, lean: 4, arm: 0, rock: 0, plant: 0 },
+  { legL: 30, legR: -30, liftL: 0, liftR: 0, bob: 2.4, lean: 8, arm: -22, rock: 0, plant: 1 },
+  { legL: 0, legR: 0, liftL: 4, liftR: 0, bob: -3, lean: 6, arm: 0, rock: 0, plant: 1 },
+  { legL: -30, legR: 30, liftL: 0, liftR: 0, bob: 2.4, lean: 8, arm: 22, rock: 0, plant: 0 },
+  { legL: 0, legR: 0, liftL: 0, liftR: 4, bob: -3, lean: 6, arm: 0, rock: 0, plant: 0 },
 ];
 /** The waddle: the body rocks 5 degrees onto the planted foot, the free foot swings through; the arm keeps the prop level. */
 const WADDLE: readonly WalkPose[] = [
-  { legL: -16, legR: -5, liftL: 1.6, liftR: 0, bob: 0.6, lean: 0, arm: -9, rock: 5, plant: 1 },
-  { legL: 6, legR: 0, liftL: 0.6, liftR: 0, bob: -1.2, lean: 0, arm: 0, rock: 0, plant: 1 },
-  { legL: 5, legR: 16, liftL: 0, liftR: 1.6, bob: 0.6, lean: 0, arm: 9, rock: -5, plant: 0 },
-  { legL: 0, legR: -6, liftL: 0, liftR: 0.6, bob: -1.2, lean: 0, arm: 0, rock: 0, plant: 0 },
+  { legL: -16, legR: -5, liftL: 1.6, liftR: 0, bob: 1, lean: 2, arm: -15, rock: 9, plant: 1 },
+  { legL: 6, legR: 0, liftL: 0.6, liftR: 0, bob: -3.4, lean: 2, arm: 0, rock: 0, plant: 1 },
+  { legL: 5, legR: 16, liftL: 0, liftR: 1.6, bob: 1, lean: 2, arm: 15, rock: -9, plant: 0 },
+  { legL: 0, legR: -6, liftL: 0, liftR: 0.6, bob: -3.4, lean: 2, arm: 0, rock: 0, plant: 0 },
 ];
+/** In-between frames per held key: the walk is a paper puppet's, swung through and not switched. */
+export const WALK_TWEENS = 4;
+/** The walk `u` keys into the cycle (fractional): the two neighbouring keys mixed, soft at the ends. */
+export function walkBetween(gait: HeroGait, u: number): WalkPose {
+  const i = Math.floor(u);
+  const a = walkPose(gait, i);
+  const b = walkPose(gait, i + 1);
+  const k = smooth(u - i);
+  const mix = (x: number, y: number): number => x + (y - x) * k;
+  return {
+    legL: mix(a.legL, b.legL),
+    legR: mix(a.legR, b.legR),
+    liftL: mix(a.liftL, b.liftL),
+    liftR: mix(a.liftR, b.liftR),
+    bob: mix(a.bob, b.bob),
+    lean: mix(a.lean, b.lean),
+    arm: mix(a.arm, b.arm),
+    rock: mix(a.rock, b.rock),
+    plant: k < 0.5 ? a.plant : b.plant,
+  };
+}
 export const walkPose = (gait: HeroGait, i: number): WalkPose => (gait === 'waddle' ? WADDLE : STALK)[((i % 4) + 4) % 4] ?? REST_WALK;
 
 /** The weight of an attack, in held poses: lean of the figure toward the target (degrees) and the torso's squash about the feet. */

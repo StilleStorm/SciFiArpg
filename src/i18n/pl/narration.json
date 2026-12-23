@@ -172,8 +172,13 @@
     "walk": "Przemieszczanie: przytrzymaj kciuk na stronie i przesuń go w kierunku celu. Miejsca, do których nie dotarto, nie są objęte zgłoszeniem.",
     "walkTap": "Przemieszczanie: dotknij miejsca na stronie, do którego należy się udać. Miejsca, do których nie dotarto, nie są objęte zgłoszeniem.",
     "attack": "Najbliższe urządzenie atakuje się z urzędu. Wskazywać go nie trzeba.",
-    "rebut": "Tezę przekreślono. Tezę przekreśla się odpowiedzią tego samego rodzaju. Odpowiedź innego rodzaju jest nie na temat i liczy się zwyczajnie.",
+    "rebut": "Tezę przekreślono. Na każdą istnieje odpowiedź, a pole po trafnej odpowiedzi wraca prawie od razu. Odpowiedź nie na temat też wraca, ale się zastanawia.",
     "update": "Aktualizacja czeka. Dotknij napisu „aktualizacja dostępna” i wybierz jedną nowość. Pozostałe zostaną usunięte w przyszłej wersji.",
-    "potw": "Potwierdzenie przyjęto. Przy pełnej racji trafia do akt. Wykorzystuje się je dotknięciem notatki „Potw.” na marginesie."
+    "potw": "Potwierdzenie przyjęto. Przy pełnej racji trafia do akt. Wykorzystuje się je dotknięciem notatki „Potw.” na marginesie.",
+    "walkDesk": "Przemieszczanie: kliknij miejsce na stronie, do którego należy się udać. Miejsca, do których nie dotarto, nie są objęte zgłoszeniem.",
+    "claim": "Zjawisko stawia tezę. Znak przy tezie wskazuje pole, z którego udziela się odpowiedzi. Właściwe pole pulsuje z niecierpliwości.",
+    "claimDesk": "Zjawisko stawia tezę. Znak przy tezie wskazuje pole, z którego udziela się odpowiedzi: Q, W albo E. Właściwe pole pulsuje z niecierpliwości.",
+    "dodge": "Czerwona plama pod zjawiskiem oznacza, że argument będzie siłowy. Pole „Unik” pozwala odejść od tematu, zanim temat dojdzie.",
+    "dodgeDesk": "Czerwona plama pod zjawiskiem oznacza, że argument będzie siłowy. Spacja pozwala odejść od tematu, zanim temat dojdzie."
   }
 }

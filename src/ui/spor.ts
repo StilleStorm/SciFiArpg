@@ -1,6 +1,6 @@
 /**
- * The reply strip of a boss argument (DESIGN 5.4): three boxed Space Mono buttons in the margin, each with the reply and,
- * beneath it in small type, the kind of damage it argues with. Built on `spor:posted`; a wrong reply is struck in red where
+ * The reply strip of a boss argument (DESIGN 5.4): three cards along the foot of the screen, each in the colour and
+ * with the sign of the argument it makes, like the pads. Built on `spor:posted`; a wrong reply is struck in red where
  * it stands; the strip stays 600 ms after an answer and is removed; it goes at once when the comment runs out or the boss falls.
  * The strip lives in `#ui`, a sibling of the stage, so a tap on a button never reaches the joystick or the walking input;
  * the strip itself lets pointers through everywhere between the buttons.
@@ -8,6 +8,8 @@
 import { answerSpor } from '../combat/spor';
 import type { Bus } from '../core/events';
 import { invalidateLayout } from '../render/keepOut';
+import { ARG_CLASS, ARG_SIGN } from '../render/palette';
+import { el as el2 } from '../render/svg';
 import { t } from '../i18n';
 import type { RunState } from '../world/run';
 import { h } from './dom';
@@ -124,9 +126,18 @@ export function createSpor(root: HTMLElement, bus: Bus, state: () => RunState | 
       const b = h('button', 'spor-reply');
       b.type = 'button';
       b.dataset['reply'] = String(i);
-      b.append(h('span', 'sp-text', t(key)));
       const type = types?.[i]?.type;
-      if (type) b.append(h('span', 'sp-type', t(`combat.type.${type}`)));
+      if (type) {
+        // the same colour and sign as the pads: which argument this is, seen before it is read
+        b.classList.add(ARG_CLASS[type]);
+        const badge = el2('svg', { viewBox: '-16 -16 32 32', 'aria-hidden': 'true', class: 'sp-badge' });
+        badge.append(el2('circle', { r: 13, class: 'arg-disc' }), el2('path', { d: ARG_SIGN[type], class: 'arg-sign' }));
+        b.append(badge);
+      }
+      const words = h('span', 'sp-words');
+      words.append(h('span', 'sp-text', t(key)));
+      if (type) words.append(h('span', 'sp-type', t(`combat.type.${type}`)));
+      b.append(words);
       // stopPropagation: nothing under the strip may see the press as a steering touch
       b.addEventListener('pointerdown', (e) => e.stopPropagation());
       b.addEventListener('click', () => {

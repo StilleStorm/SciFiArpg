@@ -16,7 +16,7 @@ const one = async (name, o) => {
   await p.goto(URL); await p.waitForFunction(() => window.__game);
   await p.evaluate((seed) => window.__game.start(seed), Number(process.argv[3] ?? 11)); await sleep(700);
   await p.evaluate(() => { const g = window.__game, s = g.state(); const e = s.enemies.find((q) => !q.boss) ?? s.enemies[0]; g.placePlayer(e.x - 120, e.y + 40); s.player.hp = s.player.hpMax = 400; });
-  await sleep(1300);
+  await sleep(1100);
   const shot = (n) => p.screenshot({ path: `shots-rework/${PRE}-${name}-${n}.png` });
   await shot('1');
   for (let k = 0; k < 8; k++) {

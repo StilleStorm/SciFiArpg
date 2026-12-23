@@ -73,11 +73,16 @@
     "aim": "Celowanie",
     "auto": "Auto",
     "mouse": "Mysz",
-    "note": "Mysz: kliknięcie (lewym albo prawym) wskazuje cel marszu, kliknięcie przeciwnika oznacza atak do skutku. Shift: atak w miejscu. Alt: marsz mimo przeciwnika. Q W E: umiejętności, kierowane na kursor. R: argument ostateczny. 1: potwierdzenie. Auto: mysz działa jak dotknięcie."
+    "note": "Mysz: kliknięcie (lewym albo prawym) wskazuje cel marszu, kliknięcie przeciwnika oznacza atak do skutku. Shift: atak w miejscu. Alt: marsz mimo przeciwnika. Q W E: umiejętności, kierowane na kursor. Spacja: unik od tematu. R: argument ostateczny. 1: potwierdzenie. W bazie: 1–6 otwiera stanowiska, Enter wysyła w drogę. Auto: mysz działa jak dotknięcie."
   },
   "stop": {
     "plate1": "PRZYSTANEK",
     "plate2": "NA ŻĄDANIE",
     "stamp": "Zapisano"
+  },
+  "turn": {
+    "title": "Zgłoszenia rozpatruje się w poziomie",
+    "body": "Urządzenie ustawiono pionowo. Należy obrócić je o 90 stopni, w dowolną stronę. Planeta dostosuje się sama.",
+    "foot": "Czasu obracania nie wlicza się do czasu rozpatrzenia."
   }
 }

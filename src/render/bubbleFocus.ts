@@ -106,7 +106,10 @@ export function updateBubbleFocus(
   p: Pick<Player, 'x' | 'y'>,
   opts: { view?: ViewBox; blocks?: readonly Box[]; hush?: boolean } = {},
 ): void {
-  shown = new Set(pickBubbles(enemies, p, BUBBLE_CAP, shown));
+  // an upright phone is narrow: two at once there
+  const v = opts.view;
+  const cap = v && v.x1 - v.x0 < v.y1 - v.y0 ? BUBBLE_CAP - 1 : BUBBLE_CAP;
+  shown = new Set(pickBubbles(enemies, p, cap, shown));
   hushed = opts.hush === true;
   rect = opts.view ?? null;
   // the hero's own figure is kept clear too, but as a soft block: where no place clears it and the buttons, the buttons win

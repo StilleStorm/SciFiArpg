@@ -258,7 +258,7 @@ function drawKiosk(o: Obstacle, r: Rng): SVGGElement {
 
 /**
  * The exit: the page's corner folded over (a dog-ear). The cut-off corner shows the table; the flap is
- * the back of the sheet, hatched, with an arrow into the corner. Drawn for the top-left corner, mirrored for the rest.
+ * the back of the sheet, red (the one red thing on the page that is a place), with an arrow into the corner. Drawn for the top-left corner, mirrored for the rest.
  */
 function drawExit(page: Page, exit: PageExit, seed: number): SVGGElement {
   const r = createRng(seed);
@@ -274,17 +274,17 @@ function drawExit(page: Page, exit: PageExit, seed: number): SVGGElement {
   // the flap: reflection of the cut-off corner across the fold line
   const flapPts: Vec[] = [{ x: a + pad, y: -pad }, { x: a * 0.5 + j(), y: a * 0.5 + j() }, { x: -pad, y: a + pad }, { x: a + pad + j(), y: a + pad + j() }];
   const flap = el('path', { d: polyline([flapPts[0] as Vec, flapPts[2] as Vec, flapPts[3] as Vec], true), 'stroke-width': 1.9 });
-  flap.style.fill = 'var(--paper)';
-  const back = el('path', { d: polyline([flapPts[0] as Vec, flapPts[2] as Vec, flapPts[3] as Vec], true), fill: 'url(#hatch-wide)', stroke: 'none' });
+  flap.style.fill = 'var(--accent)';
+  flap.setAttribute('stroke-width', '3');
   const crease = el('path', { d: `M${n2(a + pad - 6)} ${n2(-pad + 2)}Q${n2(a * 0.5)} ${n2(a * 0.5 - 6)} ${n2(-pad + 2)} ${n2(a + pad - 6)}`, 'stroke-width': 0.9 });
-  g.append(hole, flap, back, crease);
-  // a pen arrow on the flap pointing at the corner
+  g.append(hole, flap, crease);
+  // a paper arrow on the flap pointing at the corner
   const arrow = el('g', { transform: `translate(${n2(a * 0.62)} ${n2(a * 0.62)}) rotate(-135)` });
-  arrow.append(el('path', { d: 'M-16 0H16M6-7L17 0L6 7', 'stroke-width': 2.2 }));
+  arrow.append(el('path', { d: 'M-20 0H18M6-13L20 0L6 13', 'stroke-width': 6, style: 'stroke: var(--sheet)' }));
   g.append(arrow);
   const cx = exit.x + fx * (a + pad - 14);
   const cy = exit.y + fy * (a + pad + 22);
-  const word = el('text', { class: 't-note', x: n2(cx), y: n2(cy), 'text-anchor': 'middle', 'font-size': 13 }, [t('ui.exit.next')]);
+  const word = el('text', { class: 't-note', x: n2(cx), y: n2(cy), 'text-anchor': 'middle', style: 'font-size: 22px' }, [t('ui.exit.next')]);
   // Not on the paper until the player is close (or is the Kartograf): render/exitReveal.ts draws it in.
   const wrap = el('g', { 'data-exit': '1' }, [g, word]);
   wrap.style.opacity = '0';

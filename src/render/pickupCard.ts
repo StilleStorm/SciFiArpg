@@ -1,11 +1,10 @@
-import { createRng } from '../core/rng';
 import type { Pickup } from '../entities';
 import { t } from '../i18n';
 import { buildDrawing, starPath } from './itemDrawings';
 import { buildAffixMarks, buildTierMark, groundMark, numberSuffix } from './itemMarks';
 import { plateSize, plateWidth } from './plates';
 import { el, n2 } from './svg';
-import { TIER_HUE, washGroup } from './wash';
+import { TIER_PAPER } from './palette';
 
 /** Cards on the ground are drawn this much larger than the 34 x 24 sketch below. */
 export const CARD_SCALE = 1.3;
@@ -34,7 +33,6 @@ function potwierdzenieCard(e: Pickup): SVGGElement {
 /** A permission: a checkbox with a tick in it and the family word under it. */
 function permissionCard(e: Pickup): SVGGElement {
   const g = el('g', { class: 'pickup permission' });
-  g.append(washGroup(createRng(e.id).fork('wash'), 'indigo', 34, { opacity: 0.25 }));
   const plate = el('g', { transform: `scale(${CARD_SCALE}) rotate(-2)` });
   const family = e.permission ?? 'urzadzenia';
   // the family word reads 11 css px at the zoom now (the card is scaled by CARD_SCALE); the plate is cut to it (S28b)
@@ -58,25 +56,22 @@ export function buildPickupCard(e: Pickup): SVGGElement {
   const g = el('g', { class: 'pickup' });
   const item = e.item;
   if (!item) {
-    // DESIGN 3.4: a wet yellow stain about 2.2 star radii wide, and the star filled with the same yellow, so a
-    // gwiazdka reads at a glance; the stain is offset, the ink stays on top
+    // a gwiazdka is a flat yellow star
     g.append(
-      washGroup(createRng(e.id).fork('wash'), 'yellow', 9.5 * 1.2 * 2.4, { opacity: 0.36 }),
-      el('path', { d: starPath(9.5), class: 'star', transform: 'scale(1.2)', fill: 'var(--wash-yellow)', 'fill-opacity': 0.7 }),
+      el('path', { d: starPath(9.5), class: 'star', transform: 'scale(1.45)', style: 'fill: var(--egz)', 'stroke-width': 2 }),
       el('path', { d: 'M-5 12Q0 14 5 12', 'stroke-width': 0.9, transform: 'scale(1.2)' }),
     );
     return g;
   }
-  // a stain under the plate in the rarity's hue; a wariant or a free version is brick
-  const hue = item.variant || item.freeVersion ? 'brick' : TIER_HUE[item.tier];
-  g.append(washGroup(createRng(item.uid).fork('wash'), hue, 25, { opacity: 0.25 }));
+  // the plate is cut from the rarity's paper; a wariant or a free version from brick
+  const paper = item.variant || item.freeVersion ? '#e98e7e' : TIER_PAPER[item.tier];
   const tilt = (e.number % 5) - 2;
   const plate = el('g', { transform: `scale(${CARD_SCALE}) rotate(${tilt})` });
   // the number reads 11 css px at the zoom now; the plate grows to the right to hold it (S28b)
   const numSize = plateSize(7, CARD_SCALE);
   const numW = String(e.number).length * numSize * 0.6;
   const right = Math.max(17, 7 + numW + 3);
-  plate.append(el('rect', { x: -17, y: -12, width: right + 17, height: 24 }));
+  plate.append(el('rect', { x: -17, y: -12, width: right + 17, height: 24, style: `fill: ${paper}` }));
   // the art, then the tier mark (never omitted) and one affix mark, in the art's own coordinates
   const kind = groundMark(item);
   const art = buildDrawing(item.drawing, kind === 'dotted');

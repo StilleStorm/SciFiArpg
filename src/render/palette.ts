@@ -4,6 +4,7 @@
  * claim it stands on, so the colour of an enemy is the colour of the pad that answers it. The colours are CSS variables
  * (style.css); a group is recoloured by setting `--paper` on it, because every drawing fills its bodies with `var(--paper)`.
  */
+import type { ItemTier } from '../items/types';
 import type { DamageType } from '../combat/damage';
 import type { LocationType } from '../world/campaign';
 
@@ -65,3 +66,6 @@ export function tint(node: SVGElement, hue: string): void {
   node.style.setProperty('--hue', hue);
   node.classList.add('tinted');
 }
+
+/** The paper an item is cut from, by tier: plain, greenish, blue, gold. */
+export const TIER_PAPER: Readonly<Record<ItemTier, string>> = { zwykly: 'var(--sheet)', nietypowy: '#cfe3a6', rzadki: '#9ecbec', unikatowy: '#f7c04a' };

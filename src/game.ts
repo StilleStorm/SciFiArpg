@@ -18,7 +18,7 @@ import { onPageEntered } from './world/laws';
 import { baseHeaderFor, headerFor, tapKiosk } from './world/pageTurn';
 import { tapGateFigure } from './world/gate';
 import { tapStop } from './world/stops';
-import { stampsOnPage, tapMark } from './render/ink';
+import { tapMark } from './render/ink';
 import type { Stage } from './render/stage';
 import { createSim } from './systems/step';
 import { installItems } from './items/install';
@@ -225,7 +225,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
         exits.frame(s);
         headerYield.frame([s.player, ...s.enemies]);
         propYield.frame(keepOutBlocks(camera));
-        updateBubbleFocus(s.enemies, s.player, { view: freeViewRect(camera), blocks: keepOutBlocks(camera), hush: stampsOnPage() > 0 });
+        updateBubbleFocus(s.enemies, s.player, { view: freeViewRect(camera), blocks: keepOutBlocks(camera) });
       }
       if (s.phase === 'base') views.sync(ents, animMs);
       else {

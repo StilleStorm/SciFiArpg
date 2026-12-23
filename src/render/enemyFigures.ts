@@ -1203,20 +1203,21 @@ function applyGait(st: FigState, tick: number): void {
     case 'roll':
       // the spokes turn 45 degrees per pose (the two drawn frames), the trunk rocks, no bob
       legFrame(st, (tick & 1) as 0 | 1);
-      st.gLean = tick & 1 ? 2 : -2;
+      st.gLean = tick & 1 ? 5 : -5;
       return;
     case 'crawl':
       legFrame(st, (tick & 1) as 0 | 1);
-      st.gX = (tick & 1 ? 0.6 : -0.6) * k;
+      st.gX = (tick & 1 ? 1.4 : -1.4) * k;
+      st.gLean = tick & 1 ? 3 : -3;
       return;
     case 'pogo': {
       const contact = (tick & 1) === 0;
       const len = st.asm.legLen;
       // contact: the spring is pressed to 0.8 against the ground and the trunk sinks with it; pass: stretched, the figure in the air
-      const tf = contact ? `translate(0 ${n2(len)}) scale(1 0.8) translate(0 ${n2(-len)})` : 'scale(1 1.12)';
+      const tf = contact ? `translate(0 ${n2(len)}) scale(1 0.7) translate(0 ${n2(-len)})` : 'scale(1 1.2)';
       for (let i = 0; i < st.legPaths.length; i++) setLeg(st, i, tf);
-      st.gY = contact ? 0.2 * len : 0;
-      st.gBob = contact ? 0 : -5;
+      st.gY = contact ? 0.3 * len : 0;
+      st.gBob = contact ? 0 : -11;
       st.gLean = contact ? 0 : 3;
       return;
     }
@@ -1227,15 +1228,15 @@ function applyGait(st: FigState, tick: number): void {
         const s = i % 2 === 0 ? 1 : -1;
         const pv = st.pivots[i];
         let tf = '';
-        if (pv && (p === 0 || p === 2)) tf = `rotate(${(p === 0 ? 22 : -22) * s} ${pv.x} ${pv.y})`;
-        else if ((p === 1) === s < 0) tf = `translate(0 ${n2(-2 * k)})`; // the leg that passes is lifted
+        if (pv && (p === 0 || p === 2)) tf = `rotate(${(p === 0 ? 30 : -30) * s} ${pv.x} ${pv.y})`;
+        else if ((p === 1) === s < 0) tf = `translate(0 ${n2(-5 * k)})`; // the leg that passes is lifted
         setLeg(st, i, tf);
       }
       const p = (st.drift ? tick >> 1 : tick) & 3;
       const contact = (p & 1) === 0;
-      st.gBob = contact ? 1.5 : -1;
-      st.gLean = 4;
-      st.gArm = p === 0 ? -14 : p === 2 ? 14 : 0;
+      st.gBob = contact ? 2 : -3;
+      st.gLean = contact ? 8 : 4;
+      st.gArm = p === 0 ? -22 : p === 2 ? 22 : 0;
       // the head repeats the bob one pose late
       st.gHeadY = (contact ? -2.5 : 2.5) * k;
     }
@@ -1391,9 +1392,9 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     g.classList.toggle('raising', raised);
   }
   if (raised) {
-    ax = -9;
-    ay = -3;
-    arot = -9;
+    ax = -12;
+    ay = -4;
+    arot = -15;
     atkPose = 1;
   } else if (live) {
     const off = enemyOffset(live.t, live.a.ranged);
@@ -1648,6 +1649,7 @@ let lastOffTopic = -OFF_TOPIC_EVERY_MS;
 export function bindEnemyFx(bus: Bus): () => void {
   const rng = createRng(0xe4e);
   const offs = [
+    bus.on('dispute:answer', () => (lastOffTopic = performance.now())), // one of them was answered: that is the news
     bus.on('enemy:offTopic', (ev) => {
       const now = performance.now();
       if (now - lastOffTopic < OFF_TOPIC_EVERY_MS) return;

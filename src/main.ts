@@ -22,7 +22,6 @@ import { markRewritten, nextTicketNumber } from './save/history';
 import { bugDump, copyText, deviceInfo, requestPersistence } from './save/export';
 import { loadMeta, saveMeta, type Settings } from './save/save';
 import { installTestHook } from './testHook';
-import './ui/poster.css'; // last: it dresses what the other sheets lay out
 import './world/planets'; // planet modules register clerks, tickets, locations and boss variants
 import { createBaza } from './ui/baza';
 import { createBoard, type BoardQuests } from './ui/board';
@@ -31,7 +30,8 @@ import { createHud } from './ui/hud';
 import { watchLayout } from './ui/keepOut';
 import { useHeld } from './systems/recovery';
 import { createJoystick } from './ui/joystick';
-import { applySteering, currentOrient, effectiveSteering, initLayout, lockOrientation, orientationSetting } from './ui/layout';
+import { applySteering, currentOrient, effectiveSteering, initLayout, lockOrientation } from './ui/layout';
+import { createTurnNote, takeScreen } from './ui/turnNote';
 import { bindLawSheets } from './ui/lawSheets';
 import { openLoadout, type LoadoutSheet } from './ui/loadout';
 import { addKartaDeskLine, kartaInputFromRun, openKarta, type KartaSheet } from './ui/karta';
@@ -60,6 +60,7 @@ import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
 import { createBaseMenu } from './ui/baseMenu';
 import { createProtocol } from './ui/protocol';
 import { bindDispute } from './render/dispute';
+import { createExitPointer } from './render/exitPointer';
 import { startDodge } from './systems/dodge';
 import { npcAt } from './world/npc';
 import { bindContent } from './world/content';
@@ -72,6 +73,7 @@ import { planStopTravel } from './world/stops';
 import type { Bookmark } from './save/bookmark';
 import type { RunOptions, RunState } from './world/run';
 import { bindTunnel, carryPurse, closeFor, closeTunnel, createRunHold, cutBaseHole, fateOfHeldRun, openTunnel, type LeaveAction } from './world/tunnel';
+import './ui/poster.css'; // last: it dresses what the other sheets lay out
 
 const stage = getStage();
 guardGhostClicks(); // a tap that opens a sheet on pointerdown must not click the sheet's button under the finger
@@ -96,8 +98,7 @@ const hold = createRunHold<RunState>();
 /** The ticket (seed and number) the printed footnotes belong to: the numbering runs on from its base page through its run. */
 let notesFor = '';
 
-/** Day / night / by device, the left-handed mirror, steering and the orientation lock. */
-let lockedFor: string | null = null;
+/** Day / night / by device, the left-handed mirror and steering. */
 function applySettings(s: Settings): void {
   setTheme(s.theme);
   stage.ui.classList.toggle('lefty', s.leftHanded);
@@ -108,11 +109,6 @@ function applySettings(s: Settings): void {
   input.setMode(steering);
   input.setLeftHanded(s.leftHanded);
   setAimMode(s.aim);
-  const wanted = orientationSetting(s);
-  if (wanted !== lockedFor) {
-    lockedFor = wanted;
-    void lockOrientation(wanted); // a no-op where the platform has no lock (iOS, a desktop tab)
-  }
 }
 
 const save = (next: typeof meta): void => {
@@ -133,7 +129,12 @@ const input = createInput(
   (hold) => game.onMouse(hold),
 );
 input.setMouseAims(aimsAtMouse);
-initLayout(() => applySettings(meta.settings)); // data-orient on <html> follows the window; steering follows it until the player chooses
+const turnNote = createTurnNote(stage.ui, () => void pauseRun());
+void lockOrientation('landscape'); // a no-op where the platform has no lock (iOS, a desktop tab)
+initLayout((orient) => {
+  applySettings(meta.settings);
+  turnNote(orient);
+}); // data-orient on <html> follows the window; steering follows it until the player chooses
 applySettings(meta.settings);
 // createGame binds the hero layer's `player:died` (death outcome, Pętla respawn); it must stay before bindAutosave below,
 // whose `player:died` listener tears up the bookmark only when racja is still at 0 after it (Q2-102)
@@ -145,6 +146,7 @@ watchLayout(stage.ui); // what the HUD, pads and notes cover: bubbles, stamps an
 const sporStrip = createSpor(stage.ui, bus, () => game.state); // the reply strip of a boss argument (hidden with the footnotes)
 // The cover leads to the roster (the creation form when there is no case file yet); a file opens the base.
 const title = createTitle(stage.ui, () => {
+  takeScreen();
   rosterFrom = 'title';
   go('profile');
 });
@@ -661,6 +663,7 @@ bindFx(
   () => keepOutBlocks(camera),
   () => game.state?.player ?? null,
 );
+const exitPointer = createExitPointer(() => stage.fx, camera);
 const dispute = bindDispute(bus, { layer: () => stage.fx, camera, views: game.views, getState: () => game.state });
 createProtocol(stage.ui, bus);
 bus.on('dodge', () => void (game.state && startDodge(game.state, bus)));
@@ -749,6 +752,7 @@ const loop = createLoop({
     wobble.tick(dt * 1000);
     game.render(dt);
     dispute.frame();
+    if (game.state) exitPointer.frame(game.state);
     audio.frame();
     if (live() && game.state) hud.update(game.state);
     syncBaseMenu();

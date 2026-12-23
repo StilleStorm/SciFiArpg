@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSteering, effectiveSteering, orientationOf, orientationSetting } from './layout';
+import { defaultSteering, effectiveSteering, orientationOf } from './layout';
 
 describe('orientationOf', () => {
   it('is landscape when the window is wider than tall', () => {
@@ -26,12 +26,5 @@ describe('steering default', () => {
   it('is remembered once the player changed it, in either orientation', () => {
     expect(effectiveSteering({ steering: 'tap', steeringTouched: true }, 'landscape')).toBe('tap');
     expect(effectiveSteering({ steering: 'joystick', steeringTouched: true }, 'portrait')).toBe('joystick');
-  });
-});
-
-describe('orientation setting', () => {
-  it('is landscape unless the player asked for portrait', () => {
-    expect(orientationSetting({})).toBe('landscape');
-    expect(orientationSetting({ orientation: 'portrait' })).toBe('portrait');
   });
 });

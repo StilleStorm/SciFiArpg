@@ -7,9 +7,10 @@
 import { createRng } from '../core/rng';
 import type { Enemy, Player, Projectile, Summon } from '../entities/types';
 import { circlePath, hide, restMotion, setPart, syncInner, type DriveFx, type FigureDef, type HeroFigure, type Parts, type PartDef, type PartName, type RigDef, type Walker } from '../heroes/figureKit';
-import { BREATH_POSE_MS, breathScale, FIDGET_POSE_MS, recoilAt, REST_WALK, START_LEAN, STOP_LEAN, WALK_POSE_MS, walkPose, type HeroPose } from '../heroes/poseKit';
+import { BREATH_POSE_MS, breathScale, FIDGET_POSE_MS, recoilAt, REST_WALK, START_LEAN, STOP_LEAN, WALK_POSE_MS, WALK_TWEENS, walkBetween, type HeroPose } from '../heroes/poseKit';
 import { heroById, type HeroId } from '../heroes/registry';
 import { t } from '../i18n';
+import { DODGE_S } from '../systems/dodge';
 import { attackAt, type AttackAnim, driveHeroStroke, driveLash, driveLaser, scribblePath, setStroke, trackRemark } from './attackFx';
 import { appendParts, buildMoon, patchMoon } from './heroFx';
 import { el, n2 } from './svg';
@@ -206,12 +207,12 @@ function attackPose(g: SVGGElement, p: Parts, figure: HeroFigure, timeMs: number
 }
 
 const legTf = (deg: number, lift: number, hip: readonly [number, number]): string =>
-  deg === 0 && lift === 0 ? '' : `${lift === 0 ? '' : `translate(0 ${n2(-lift)}) `}rotate(${deg} ${hip[0]} ${hip[1]})`;
+  deg === 0 && lift === 0 ? '' : `${lift === 0 ? '' : `translate(0 ${n2(-lift)}) `}rotate(${n2(deg)} ${hip[0]} ${hip[1]})`;
 
 /** The torso: a sideways shudder, the walk's lean about the hips, the breath or the attack's squash about the feet. */
 function torsoTf(rig: RigDef, shake: number, lean: number, sx: number, sy: number): string {
   let tf = shake === 0 ? '' : `translate(${n2(shake)} 0)`;
-  if (lean !== 0) tf += `rotate(${lean} 0 ${rig.hips[1][1]})`;
+  if (lean !== 0) tf += `rotate(${n2(lean)} 0 ${rig.hips[1][1]})`;
   if (sx !== 1 || sy !== 1) tf += `translate(0 ${rig.feet}) scale(${n2(sx)} ${n2(sy)}) translate(0 ${-rig.feet})`;
   return tf;
 }
@@ -230,7 +231,7 @@ function poseRig(e: Walker, p: Parts, figure: HeroFigure, rig: RigDef, timeMs: n
   const now = timeMs + m.seed;
   const poseMs = rig.poseMs ?? WALK_POSE_MS;
   const turn = timeMs - m.turnMs < poseMs ? 1 : 0;
-  const walk = e.moving ? Math.floor(now / poseMs) % 4 : 4;
+  const walk = e.moving ? Math.floor((now * WALK_TWEENS) / poseMs) % (4 * WALK_TWEENS) : -1;
   let breath = 0;
   let fid = -1;
   const fd = figure.fidget;
@@ -247,10 +248,10 @@ function poseRig(e: Walker, p: Parts, figure: HeroFigure, rig: RigDef, timeMs: n
     m.arot = atk.lean * side;
     setPart(p, 'torso', p.torso, torsoTf(rig, 0, 0, atk.squashX, atk.squashY));
   }
-  const key = walk + 8 * breath + 64 * (fid + 1) + 1024 * turn + 2048 * (atk ? 1 : 0);
+  const key = walk + 1 + 64 * breath + 512 * (fid + 1) + 65536 * turn + 131072 * (atk ? 1 : 0);
   if (key === m.key) return;
   m.key = key;
-  const w = walk < 4 ? walkPose(rig.gait ?? 'stalk', walk) : REST_WALK;
+  const w = walk >= 0 ? walkBetween(rig.gait ?? 'stalk', walk / WALK_TWEENS) : REST_WALK;
   setPart(p, 'legL', p.legs[0], legTf(w.legL, w.liftL, rig.hips[0]));
   setPart(p, 'legR', p.legs[1], legTf(w.legR, w.liftR, rig.hips[1]));
   if (p.legDetail.length > 0) {
@@ -274,11 +275,11 @@ function poseRig(e: Walker, p: Parts, figure: HeroFigure, rig: RigDef, timeMs: n
     const sh = rig.shoulder;
     if (sh) {
       const rise = (sh[1] - rig.feet) * (sy - 1);
-      setPart(p, 'arm', p.named.arm, rise === 0 && w.arm === 0 ? '' : `translate(${n2(shake)} ${n2(rise)}) rotate(${w.arm} ${sh[0]} ${sh[1]})`);
+      setPart(p, 'arm', p.named.arm, rise === 0 && w.arm === 0 ? '' : `translate(${n2(shake)} ${n2(rise)}) rotate(${n2(w.arm)} ${sh[0]} ${sh[1]})`);
     }
     const neck = rig.neck;
     if (neck) {
-      const late = e.moving ? (walkPose(rig.gait ?? 'stalk', walk + 3).bob - w.bob) * 0.5 : (neck[1] - rig.feet) * (breathScale(breath + 7) - 1);
+      const late = e.moving ? (walkBetween(rig.gait ?? 'stalk', walk / WALK_TWEENS + 3).bob - w.bob) * 0.5 : (neck[1] - rig.feet) * (breathScale(breath + 7) - 1);
       setPart(p, 'head', p.named.head, late === 0 ? '' : `translate(0 ${n2(late)})`);
     }
   } else {
@@ -382,8 +383,16 @@ export function patchFigure(e: Walker, g: SVGGElement, timeMs: number): void {
     figure.drive?.({ e, p, pose, a, t: liveCtx.t, lux, side, fx: DRIVE_FX });
     driveHeroStroke(a, figure.stroke, pose.draw, pose.erase);
   }
-  if (m.srot !== m.rot + m.arot + m.rrot || m.sx !== p.lx + m.ox || m.sy !== p.ly + p.bob + m.oy || m.spx !== m.px) {
-    m.srot = m.rot + m.arot + m.rrot;
+  // the side-step: a low leap, the whole figure thrown over in its direction (systems/dodge.ts)
+  const dg = (e as Partial<Player>).dodge;
+  const du = dg && dg.t < DODGE_S ? dg.t / DODGE_S : -1;
+  if (du >= 0 || m.drot !== 0) {
+    const arc = du >= 0 ? Math.sin(Math.PI * du) : 0;
+    m.drot = du >= 0 && dg ? 26 * arc * (dg.dx * (e.facing ?? 1) >= 0 ? 1 : -1) : 0;
+    p.ly = du >= 0 ? -16 * arc : 0;
+  }
+  if (m.srot !== m.rot + m.arot + m.rrot + m.drot || m.sx !== p.lx + m.ox || m.sy !== p.ly + p.bob + m.oy || m.spx !== m.px) {
+    m.srot = m.rot + m.arot + m.rrot + m.drot;
     m.sx = p.lx + m.ox;
     m.sy = p.ly + p.bob + m.oy;
     m.spx = m.px;

@@ -3,7 +3,7 @@ import { el } from '../render/svg';
 import type { Settings } from '../save/save';
 import { h } from './dom';
 import { aimsAtMouse, keysSeen } from './keys';
-import { currentOrient, effectiveSteering, orientationSetting } from './layout';
+import { currentOrient, effectiveSteering } from './layout';
 import { cutEdge, lineBoxes, runsOn } from './sheet';
 import './textsize.css';
 
@@ -59,7 +59,7 @@ function group(title: string, ...children: HTMLElement[]): HTMLElement {
   return g;
 }
 
-/** Wydanie (day / night / by device), the left-handed mirror, orientation, steering and the two volumes. All are saved by the caller. */
+/** Wydanie (day / night / by device), the left-handed mirror, steering and the two volumes. All are saved by the caller. */
 export function createSettings(
   root: HTMLElement,
   onChange: (next: Settings) => void,
@@ -97,12 +97,6 @@ export function createSettings(
       current = { ...current, ...patch };
       onChange(current);
     };
-    const orient = h('div', 'opts row');
-    const chosenOrient = orientationSetting(current);
-    orient.append(
-      option(t('screens.settings.landscape'), chosenOrient === 'landscape', () => set({ orientation: 'landscape' })),
-      option(t('screens.settings.portrait'), chosenOrient === 'portrait', () => set({ orientation: 'portrait' })),
-    );
     const steer = h('div', 'opts row');
     const chosenSteer = effectiveSteering(current, currentOrient());
     steer.append(
@@ -148,7 +142,6 @@ export function createSettings(
     grid.append(
       group(t('screens.settings.theme'), theme),
       group(t('screens.settings.hand'), hand),
-      group(t('screens.settings.orientation'), orient, h('p', 'eta', t('screens.settings.orientationNote'))),
       group(t('screens.settings.steering'), steer, h('p', 'eta', t('screens.settings.steeringNote'))),
       ...(keysSeen() ? [group(t('ui.keys.aim'), aim, h('p', 'eta', t('ui.keys.note')))] : []),
       group(t('screens.settings.textSize'), size, h('p', 'eta', t('screens.settings.textNote'))),
