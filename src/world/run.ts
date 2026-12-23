@@ -4,13 +4,15 @@ import { createRng, type Rng } from '../core/rng';
 import type { Enemy, Pickup, Player, Projectile, Summon, Zone } from '../entities';
 import { applyHero, createHeroRun, DEFAULT_HERO_ID, heroDef, type HeroId, type HeroRun } from '../heroes';
 import { createPlayer } from '../entities/factory';
-import { createBaseState, generateBase, layoutForSeed, type BaseState } from './base';
+import { createBaseState, generateBase, layoutForSeed, shutStands, type BaseState } from './base';
+import { isOpen, isTown, type Feature, type TownFeature } from './features';
+import { closedOf, newStands, openedAtStart } from './opening';
 import { generateRunPages, type Page } from './pages';
 import { applyLaw, neutralLaw, type LawFlags, type LawId } from './laws';
 import type { Tunnel } from './tunnel';
 import { ticketForPlan, ticketForSeed, type TicketInfo } from './ticket';
 import { applyPlanetGates } from './gate';
-import { installStops, syncStops, ticketHasStops, type Stops } from './stops';
+import { hasAnyStop, installStops, syncStops, ticketHasStops, type Stops } from './stops';
 import { finalePage } from './finale';
 import { mixForPlanet, planetDef, type CampaignState, type TicketPlan } from './campaign';
 import type { QuestState } from './quests';
@@ -109,6 +111,12 @@ export interface RunState {
   daily?: { key: string };
   /** The collection of rulings the hero argues with (world/rulings.ts); absent in a daily ticket, where nobody has an advantage. */
   rulings?: Rulings;
+  /** What the player has been shown so far (world/opening.ts); absent = everything is open. */
+  opened?: Feature[];
+  /** Run time of the last argument granted. */
+  openedAt?: number;
+  /** Stands of the base opened but not looked at yet. */
+  unseen?: TownFeature[];
   /** Devices whose note has been printed on this ticket. */
   devicesTold?: string[];
 }
@@ -150,10 +158,14 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
   if (final) ticket.pageCount = 1;
   const pages = final ? [finalePage(seed)] : generateRunPages(rng, ticket.pageCount, plan ? planetDef(plan.planet).locations : undefined, plan ? planetDef(plan.planet).locationSplit : undefined);
   if (plan) applyPlanetGates(pages, planetDef(plan.planet).gates);
-  if (ticketHasStops(plan) && !opts.daily) installStops(pages, rng); // after the gates: the post keeps clear of a barrier (world/stops.ts)
+  const had = opts.daily ? undefined : opts.character?.opened;
+  const start = opts.character && had ? openedAtStart(had, { closed: closedOf(opts.character.campaign), level: opts.character.level, parcels: (opts.character.awizos ?? []).some((a) => a.page === 0), stops: hasAnyStop(opts.character.stops) }) : undefined;
+  // the stands are opened by a visit to the base, so that the visit can say so
+  const opened = start?.filter((f) => opts.phase === 'base' || had?.includes(f) || !isTown(f));
+  if (ticketHasStops(plan) && !opts.daily && isOpen({ opened }, 'stops')) installStops(pages, rng); // after the gates: the post keeps clear of a barrier (world/stops.ts)
   if (opts.office && !final) {
-    installMeetings(pages, rng);
-    installDevices(pages, rng);
+    if (isOpen({ opened }, 'office')) installMeetings(pages, rng);
+    if (isOpen({ opened }, 'devices')) installDevices(pages, rng);
   }
   const runPage = pages[0] ?? generateRunPages(rng, 1)[0];
   if (!runPage) throw new Error('no page');
@@ -190,7 +202,7 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
     summons: [],
     zones: [],
     phase,
-    ...(opts.office && !final ? { routing: true as const } : {}),
+    ...(opts.office && !final && isOpen({ opened }, 'office') ? { routing: true as const } : {}),
     ...(opts.daily ? { daily: { key: opts.daily.key } } : opts.rulings ? { rulings: { ...opts.rulings } } : {}),
     ...(plan ? { plan: { ...plan, lawId: ticket.lawId }, mix: mixForPlanet(plan.planet) } : {}),
   };
@@ -201,6 +213,14 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
   applyHero(state.player, heroDef(opts.heroId ?? DEFAULT_HERO_ID));
   applyLaw(state, ticket.lawId);
   if (opts.character) applyCharacter(state, opts.character);
+  if (opened) {
+    state.opened = opened;
+    state.unseen = [...(opts.character?.unseen ?? []), ...newStands(had ?? [], opened)];
+    if (state.base) shutStands(state.page, opened);
+  } else {
+    delete state.opened; // the ticket of the day is the whole game for everybody
+    delete state.unseen;
+  }
   syncStops(state); // the posts the character has walked over are drawn as registered
   if (opts.resume && phase === 'run') applyBookmark(state, opts.resume);
   return state;

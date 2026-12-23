@@ -11,7 +11,8 @@ import { createRng, type Rng } from '../core/rng';
 import { type Vec } from '../core/vec';
 import { t } from '../i18n';
 import { FOLD, type Page } from '../world/pages';
-import { BRIEF_ZOOM, LABEL_DY, LABEL_H_PX, STATION_BOX, LABEL_PX, LABEL_SUB_CHAR_PX, LABEL_CHAR_PX, labelScale, labelSub, labelText, ROAD, type BaseProp, type Station, type TappableStation } from '../world/base';
+import { LABEL_DY, LABEL_H2_PX, LABEL_H_PX, STATION_BOX, LABEL_PX, labelScale, labelSub, labelText, plateWidthPx, ROAD, subLines, TWO_LINES_ZOOM, type BaseProp, type Station, type TappableStation } from '../world/base';
+import { errandOf } from '../world/errand';
 import { npcAt } from '../world/npc';
 import type { RunState } from '../world/run';
 import { viewZoom } from './camera';
@@ -520,6 +521,12 @@ interface Label {
   /** Where the label hangs now (world units; the Tunel label follows the hole). */
   x: number;
   y: number;
+  text: string;
+  sub: string;
+  /** The stand has just been opened: a red slip on its plate. */
+  fresh: boolean;
+  /** What is drawn on the plate now. */
+  drawn: string;
   shown: boolean;
 }
 type StationId2 = TappableStation | 'tunel';
@@ -528,25 +535,54 @@ type StationId2 = TappableStation | 'tunel';
 const TUNEL_DY = 24;
 
 /**
- * A margin-note label: the word in Space Mono capitals, `LABEL_PX` on the screen, with a hand-drawn underline. The group is
- * drawn in screen pixels and scaled by 1 / zoom, so the type keeps its size when the camera zoom changes.
+ * The plate of a station: its name in capitals, `LABEL_PX` on the screen, and what one does there. The group is drawn in screen
+ * pixels and scaled by 1 / zoom, so the type keeps its size when the camera zoom changes.
  */
 function makeLabel(id: StationId2, x: number, y: number, text: string, sub = ''): Label {
-  const g = el('g', { class: 'base-label', 'data-label': id });
-  const w = Math.max(text.length * LABEL_CHAR_PX, sub.length * LABEL_SUB_CHAR_PX) + 14;
-  const h = sub ? LABEL_H_PX - 2 : 22;
-  const wb = text.length * LABEL_CHAR_PX + 12;
-  g.append(el('rect', { class: 'label-brief', x: n2(-wb / 2), y: 0, width: n2(wb), height: 22, rx: 3, style: 'fill: var(--ink); stroke: var(--sheet)', 'stroke-width': 2 }));
-  g.append(el('rect', { class: 'label-full', x: n2(-w / 2), y: 0, width: n2(w), height: h, rx: 3, style: 'fill: var(--ink); stroke: var(--sheet)', 'stroke-width': 2 }));
-  g.append(el('text', { x: 0, y: 16, 'text-anchor': 'middle', 'font-size': LABEL_PX, style: 'fill: var(--sheet); stroke: none; font-family: var(--mono); font-weight: 700' }, [text]));
-  if (sub) g.append(el('text', { class: 'label-sub', x: 0, y: 31, 'text-anchor': 'middle', 'font-size': 14.5, style: 'fill: var(--sheet); stroke: none; font-family: var(--serif); font-style: italic' }, [sub]));
-  return { id, g, x, y, shown: true };
+  return { id, g: el('g', { class: 'base-label', 'data-label': id }), x, y, text, sub, fresh: false, drawn: '', shown: true };
+}
+
+/** The plate itself: the name and, under it, what one does there, in one line or two (a phone). Drawn again only when it changes. */
+function drawPlate(l: Label, two: boolean): void {
+  const lines = l.sub ? subLines(l.sub, two) : [];
+  const key = `${lines.join('|')}|${l.fresh}`;
+  if (l.drawn === key) return;
+  l.drawn = key;
+  const w = plateWidthPx(l.text, lines);
+  const h = lines.length > 1 ? LABEL_H2_PX : lines.length === 1 ? LABEL_H_PX : 22;
+  const ink = 'fill: var(--sheet); stroke: none;';
+  l.g.replaceChildren(
+    el('rect', { x: n2(-w / 2), y: 0, width: n2(w), height: h, rx: 3, style: 'fill: var(--ink); stroke: var(--sheet)', 'stroke-width': 2 }),
+    el('text', { x: 0, y: 16, 'text-anchor': 'middle', 'font-size': LABEL_PX, style: `${ink} font-family: var(--mono); font-weight: 700` }, [l.text]),
+    ...lines.map((line, i) => el('text', { class: 'label-sub', x: 0, y: 31 + i * 15, 'text-anchor': 'middle', 'font-size': 14.5, style: `${ink} font-family: var(--serif); font-style: italic` }, [line])),
+  );
+  if (!l.fresh) return;
+  // a stand opened since the last visit: a red slip stuck across the corner of the plate
+  const word = t('screens.base.fresh');
+  const fw = word.length * 7.6 + 10;
+  l.g.append(
+    el('g', { class: 'label-fresh', transform: `translate(${n2(w / 2 - 8)} -5) rotate(5)` }, [
+      el('rect', { x: n2(-fw / 2), y: -11, width: n2(fw), height: 18, rx: 2, style: 'fill: var(--accent); stroke: var(--sheet)', 'stroke-width': 2 }),
+      el('text', { x: 0, y: 3, 'text-anchor': 'middle', 'font-size': 12, style: `${ink} font-family: var(--mono); font-weight: 700` }, [word]),
+    ]),
+  );
 }
 
 const placeLabel = (l: Label, zoom: number): void => {
   l.g.setAttribute('transform', `translate(${n2(l.x)} ${n2(l.y)}) scale(${n2(labelScale(zoom) / Math.max(0.2, zoom))})`);
-  l.g.classList.toggle('brief', zoom < BRIEF_ZOOM);
+  drawPlate(l, zoom < TWO_LINES_ZOOM);
 };
+
+/** The lot of a stand that is not open yet: marked out on the ground with a peg at each corner. */
+function drawLot(st: Station): SVGGElement {
+  const g = at(st.x, st.y + LABEL_DY[st.id] - 34);
+  g.setAttribute('class', 'base-lot');
+  g.append(
+    el('path', { d: 'M-46 -16H40L52 16H-56Z', 'stroke-width': 2, 'stroke-dasharray': '9 7', opacity: 0.45 }),
+    stroke('M-46 -16v-9M40 -16v-9M52 16v-10M-56 16v-10', 3, { opacity: 0.45 }),
+  );
+  return g;
+}
 
 /**
  * Draw the base page into the #page layer: paper, frame, the decor, then the props and stations, the open exit, the clause
@@ -563,7 +599,8 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
   const stations = el('g', { class: 'base-stations' });
   for (const st of [...info.stations].sort((a, b) => a.y - b.y)) stations.append(drawStation(st, opts.planet ?? 0));
   const folk = createTownsfolk(977 + (opts.planet ?? 0));
-  ink.append(drawRoad(page), props, stations, folk.g);
+  const lots = el('g', { class: 'base-lots' }, (info.shut ?? []).map(drawLot));
+  ink.append(drawRoad(page), lots, props, stations, folk.g);
 
   const exit = exitShapes(page, 977 + page.w);
   const word = t('screens.base.exitSign');
@@ -581,7 +618,12 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
   labels.push(tunel);
   const labelLayer = el('g', { class: 'base-labels' });
   for (const l of labels) labelLayer.append(l.g);
-  labelLayer.append(folk.words);
+  // the pointer: an arrow of red paper over the one thing worth doing now (world/errand.ts)
+  const pointer = el('g', { class: 'base-pointer' }, [el('path', { d: 'M-8 -34H8V-17H18L0 0L-18 -17H-8Z', 'stroke-width': 3, 'stroke-linejoin': 'round', style: 'fill: var(--accent); stroke: var(--ink)' })]);
+  let target: Vec | null = null;
+  let looked = -1;
+  let pointed = '';
+  labelLayer.append(pointer, folk.words);
   // the labels are margin notes written over the page: they hang above the figures (the hero must not cover a clerk's label),
   // in a group beside the world layer that drawPage clears again when the next page is drawn (S28c)
   const worldLayer = layer.ownerDocument.getElementById('world');
@@ -613,6 +655,24 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
     frame(s, now) {
       place();
       folk.frame(now, s.player);
+      if (s.phase === 'base' && Math.abs(now - looked) >= 0.3) {
+        looked = now;
+        const { to } = errandOf(s);
+        const st = info.stations.find((q) => q.id === to);
+        target = st ? { x: st.x - (st.id === 'paczkomat' ? 9 : 0), y: st.y + (st.id === 'paczkomat' ? -53 : STATION_BOX[st.id].y0 - 3) } : { x: page.w - 108, y: page.h - 248 };
+        for (const l of labels) {
+          const fresh = s.unseen?.some((f) => f === l.id) === true;
+          if (fresh === l.fresh) continue;
+          l.fresh = fresh;
+          placeLabel(l, lastZoom);
+        }
+      }
+      if (target) {
+        // it hops in four held poses, moved here and not by a style sheet (a style's animation would lift it onto a layer of its own)
+        const hop = [0, 7, 11, 7][Math.floor(now * 7) % 4] ?? 0;
+        const at = `translate(${n2(target.x)} ${n2(target.y - hop)})`;
+        if (at !== pointed) pointer.setAttribute('transform', (pointed = at));
+      }
       // the Tunel label hangs under the hole while one is open on the base (the way back into the held run)
       const hole = s.phase === 'base' ? s.tunnel : undefined;
       if (hole) {

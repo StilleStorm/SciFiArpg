@@ -9,6 +9,7 @@ import { tickMeeting } from '../world/meeting';
 import { instancePre, tickInstance } from '../combat/instance';
 import { trackEnemies } from '../world/enemyInfo';
 import { lawPre, tickLaw } from '../world/laws';
+import { tickOpening } from '../world/opening';
 import { tickPageTurn } from '../world/pageTurn';
 import { tickStops } from '../world/stops';
 import { tickTunnel } from '../world/tunnel';
@@ -20,6 +21,7 @@ import { movePlayer } from './movement';
 import { tickDormancy, withAwake } from './dormancy';
 import { collectPickups } from './pickups';
 import { updateLoot } from './loot';
+import { padType } from '../heroes/skills';
 import { heroBaseStep, heroStep } from '../heroes/system';
 import { flushFinaleNotes } from '../enemies/anomalia/core';
 
@@ -41,6 +43,7 @@ export function createSim(bus: Bus) {
       }
       s.time += dt;
       trackEnemies(s.enemies);
+      tickOpening(s, bus, (slot) => padType(s, slot));
       const undoContent = contentPre(s); // seals lay their numbers on the step, outside the clause's
       const undoLaw = lawPre(s);
       const undoInstance = instancePre(s);

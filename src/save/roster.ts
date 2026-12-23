@@ -7,6 +7,7 @@
  */
 import type { HeroId } from '../heroes';
 import { INVENTORY_CAP } from '../items/inventory';
+import { FEATURES, isTown } from '../world/features';
 import { SLOTS, type Item } from '../items/types';
 import { emptyCharacter, isHeroId } from './character';
 import {
@@ -68,16 +69,19 @@ export function cleanName(name: string): string {
  * A new case file for a hero, made the active character. An empty name is generated (the next free case number as
  * "0003"). Errors: `hero` (not a hero id), `full` (MAX_CHARACTERS reached), `duplicate` (the name is taken).
  */
-export function createCharacter(meta: MetaState, heroId: HeroId, name = ''): CreateResult {
+export function createCharacter(meta: MetaState, heroId: HeroId, name = '', staged = false): CreateResult {
   if (!isHeroId(heroId)) return { ok: false, error: 'hero' };
   const m = syncActive(meta);
   if (m.characters.length >= MAX_CHARACTERS) return { ok: false, error: 'full' };
   const typed = cleanName(name);
   if (typed !== '' && m.characters.some((r) => r.name === typed)) return { ok: false, error: 'duplicate' };
+  // the first file is shown the game one thing at a time (world/opening.ts); what another file has seen is known already
+  const seen = m.characters.map((r) => r.character.opened);
+  const opened = staged && seen.every((o) => o !== undefined) ? FEATURES.filter((f) => !isTown(f) && seen.some((o) => o?.includes(f))) : undefined;
   const rec: CharacterRecord = {
     id: nextCharacterId(m.characters),
     name: typed !== '' ? typed : nextCaseName(m.characters),
-    character: emptyCharacter(heroId),
+    character: { ...emptyCharacter(heroId), ...(opened ? { opened } : {}) },
     history: [],
     archive: [],
   };

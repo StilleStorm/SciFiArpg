@@ -17,7 +17,8 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 210px);
   gap: 8px;
 }
 .bm-item {
@@ -32,6 +33,15 @@
   border: 2px solid var(--ink);
   border-radius: 4px;
   background: var(--sheet);
+}
+.bm-item[hidden] {
+  display: none;
+}
+/* the one thing worth doing now */
+.bm-item.now {
+  border-color: var(--accent);
+  border-width: 4px;
+  padding: 4px 6px;
 }
 .bm-item:focus-visible {
   background: var(--ink);
@@ -60,9 +70,6 @@
   font-style: italic;
   font-size: 15px;
   line-height: 17px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .bm-badge {
   position: absolute;
@@ -80,6 +87,11 @@
   font-size: 13px;
   line-height: 18px;
   text-align: center;
+}
+.bm-badge.word {
+  top: -14px;
+  border-radius: 3px;
+  font-size: 12px;
 }
 .bm-badge[hidden] {
   display: none;
@@ -112,7 +124,36 @@
   font-size: 15px;
   line-height: 17px;
 }
-/* a phone held sideways: names only, one line each */
+/* "Teraz": a slip of paper on the edge of the bar */
+.bm-now {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 12px);
+  bottom: 100%;
+  margin: 0;
+  max-width: min(640px, 62vw);
+  display: flex;
+  align-items: stretch;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  background: var(--sheet);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 22px;
+}
+.bm-now-tag {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  background: var(--accent);
+  color: var(--sheet);
+  font-family: var(--mono);
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.bm-now-text {
+  padding: 4px 11px;
+}
+/* a phone held sideways */
 @media (max-height: 480px) {
   .base-menu {
     gap: 8px;
@@ -122,17 +163,33 @@
   .bm-list {
     gap: 6px;
   }
+  .bm-list {
+    grid-auto-columns: minmax(0, 170px);
+  }
   .bm-item {
-    min-height: 46px;
-    padding: 3px 6px;
+    min-height: 56px;
+    padding: 2px 6px;
+  }
+  .bm-item.now {
+    padding: 0 4px;
   }
   .bm-name {
-    font-size: 12px;
-    line-height: 15px;
+    font-size: 13px;
+    line-height: 17px;
   }
   .bm-what {
+    font-size: 14px;
+    line-height: 14px;
+  }
+  .bm-now {
+    font-size: 15.5px;
+    line-height: 18px;
+  }
+  .bm-now-tag {
     font-size: 12px;
-    line-height: 13px;
+  }
+  .bm-now-text {
+    padding: 3px 9px;
   }
   .bm-go {
     min-width: 132px;
@@ -154,7 +211,11 @@
     flex-direction: column-reverse;
   }
   .bm-list {
+    grid-auto-flow: row;
     grid-template-columns: repeat(3, 1fr);
+  }
+  .bm-now {
+    max-width: 92vw;
   }
   .bm-name {
     font-size: 13px;
@@ -199,11 +260,23 @@
     padding: 3px 4px;
   }
   .bm-name {
-    font-size: 11px;
+    font-size: 11.5px;
     letter-spacing: -0.3px;
+  }
+  .bm-what {
+    font-size: 13px;
   }
   .bm-go {
     min-width: 116px;
     padding: 4px 6px;
   }
+}
+
+/* the street needs the room: in the base the form is one line, what can be spent and how far one has come */
+.in-base .hud .hud-row:first-child {
+  display: none;
+}
+.in-base .hud .hud-row + .hud-row {
+  margin-top: 0;
+  border-top: 0;
 }

@@ -1,4 +1,5 @@
 import type { DamageType } from '../combat/damage';
+import type { Feature } from '../world/features';
 
 export type Side = 'l' | 'r' | 't' | 'b';
 /** Why a service tunnel closed (world/tunnel.ts): the player came back, a second one was cut, he died, the run ended, or the page turned. */
@@ -130,6 +131,8 @@ export interface GameEvents {
    */
   'base:entered': { layout: 'ladowisko' | 'wioska' | 'miasteczko'; seed: number; number: number };
   /** The player tapped a station of the base and reached it: main.ts opens its sheet (biurko, kiosk, tablica, paczkomat). */
+  /** Something a new file did not have yet has been opened (world/opening.ts). */
+  'feature:opened': { feature: Feature };
   'station:opened': { station: 'biurko' | 'kiosk' | 'tablica' | 'paczkomat' | 'urzednik' | 'przystanek' };
   /** The player walked over a stop of a campaign page and it was entered on the character (world/stops.ts); main.ts saves the character at once. */
   'stop:registered': { planet: number; index: number };

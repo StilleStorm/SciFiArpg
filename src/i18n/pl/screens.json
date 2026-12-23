@@ -285,12 +285,12 @@
       "przystanek": "Przystanki"
     },
     "what": {
-      "tablica": "zlecenia do wzięcia",
-      "biurko": "akta i orzeczenia",
-      "kiosk": "zakupy",
+      "tablica": "zlecenia za gwiazdki",
+      "biurko": "umiejętności i akta",
+      "kiosk": "kupno i sprzedaż",
       "paczkomat": "odbiór przesyłek",
-      "urzednik": "rozmowa",
-      "przystanek": "podróż"
+      "urzednik": "wie, co tu zaszło",
+      "przystanek": "powrót na znane strony"
     },
     "menu": {
       "title": "Co można załatwić",
@@ -345,6 +345,30 @@
         "2": "Dzień dobry. Proszę to gdzieś zapisać.",
         "3": "Byle do poprzedniego piątku.",
         "4": "Wracam z urzędu. Urząd został."
+      }
+    },
+    "fresh": "NOWE",
+    "errand": {
+      "tag": "Teraz",
+      "first": "Zgłoszenie czeka na planecie. Prowadzi tam czerwony przycisk.",
+      "go": "Tu nic już nie czeka. Można ruszać w drogę.",
+      "resume": "Zgłoszenie jest otwarte. Droga prowadzi z powrotem na stronę {page}.",
+      "ready": {
+        "one": "Zlecenie wykonano. Gwiazdki wypłaca tablica.",
+        "few": "Wykonano {count} zlecenia. Gwiazdki wypłaca tablica.",
+        "many": "Wykonano {count} zleceń. Gwiazdki wypłaca tablica."
+      },
+      "parcels": {
+        "one": "W paczkomacie czeka {count} przesyłka.",
+        "few": "W paczkomacie czekają {count} przesyłki.",
+        "many": "W paczkomacie czeka {count} przesyłek."
+      },
+      "open": {
+        "kiosk": "Otwarto kiosk. Kupuje się tu za gwiazdki, a zbędne rzeczy można sprzedać.",
+        "biurko": "Otwarto biurko. Tu wybiera się umiejętności i przegląda własne akta.",
+        "tablica": "Wywieszono tablicę. Wiszą na niej zlecenia dodatkowe, płatne w gwiazdkach.",
+        "paczkomat": "Postawiono paczkomat. Czekają w nim przesyłki nadane w terenie.",
+        "przystanek": "Otwarto przystanki. Stąd wraca się na strony, na których stał słupek."
       }
     }
   },

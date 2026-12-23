@@ -9,6 +9,7 @@ import { ANSWERED_CD, besideThePoint, MISS_CD_MAX, MISS_CD_SHARE, PAD_TYPE, ripo
 import type { Bus } from '../core/events';
 import { t } from '../i18n';
 import { paragraphsFree, waivePrice } from '../world/contentKinds';
+import { padOpen } from '../world/features';
 import type { RunState } from '../world/run';
 import { AUTO_AIM, fitAim, resolveAim, takeQueuedAim, type Aim, type ResolvedAim } from './aim';
 import { heroDef, skillAt, type PadSlot, type SkillIndex } from './defs';
@@ -38,6 +39,7 @@ function concreteAim(a: ResolvedAim): Aim {
  */
 export function castSkill(s: RunState, bus: Bus, slot: PadSlot, free = false, aim?: Aim): boolean {
   if (s.status !== 'running' || s.phase === 'base') return false; // the base has nobody to argue with: a pad tap there does nothing
+  if (!padOpen(s, slot)) return false; // not granted yet (world/opening.ts)
   if (s.modal || s.turning) return false; // a sheet, a banner or a turning page holds the clock: no skill is cast under it (Q2-307)
   const p = s.player;
   const skill = s.hero.pads[slot];

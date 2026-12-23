@@ -180,5 +180,11 @@
     "claimDesk": "Zjawisko stawia tezę. Znak przy tezie wskazuje pole, z którego udziela się odpowiedzi: Q, W albo E. Właściwe pole pulsuje z niecierpliwości.",
     "dodge": "Czerwona plama pod zjawiskiem oznacza, że argument będzie siłowy. Pole „Unik” pozwala odejść od tematu, zanim temat dojdzie.",
     "dodgeDesk": "Czerwona plama pod zjawiskiem oznacza, że argument będzie siłowy. Spacja pozwala odejść od tematu, zanim temat dojdzie."
+  },
+  "opening": {
+    "bag": "Przedmiot dołączono do sprawy. Ogląda się go i zakłada po dotknięciu przycisku „Załączniki”.",
+    "plan": "Od tej strony obowiązuje plan. Kropka oznacza zgłaszającego, zagięty róg oznacza wyjście. Reszta wyjdzie w terenie.",
+    "tunnel": "Udostępniono „Tunel”: wraca się nim do bazy w środku zgłoszenia. Strona poczeka w stanie, w jakim się ją zostawi.",
+    "instance": "Trzy odpowiedzi na temat z rzędu przenoszą sprawę do wyższej instancji. Wyższa instancja daje więcej praw, także stronie przeciwnej. Odpowiedź nie na temat cofa o jedną."
   }
 }

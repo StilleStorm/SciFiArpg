@@ -71,7 +71,8 @@ const moveError = (e: MoveError, to: Zone): string => {
   }
 };
 
-export function createRosterStore(storage: Store | null = browserStore()): RosterStore {
+/** `staged`: new files are shown the game one thing at a time (world/opening.ts); a scripted browser gets the whole of it. */
+export function createRosterStore(storage: Store | null = browserStore(), staged: () => boolean = () => false): RosterStore {
   const load = (): MetaState => loadMeta(storage);
   const write = (meta: MetaState): boolean => saveMeta(meta, storage);
   const names = (meta: MetaState): string[] => rosterOf(meta).map((r) => r.name);
@@ -98,7 +99,7 @@ export function createRosterStore(storage: Store | null = browserStore()): Roste
       if (rosterOf(meta).length >= ROSTER_LIMIT) return fail('rosterFull');
       const named = checkName(rawName, names(meta));
       if (!named.ok) return fail(named.error);
-      const res = createCharacter(meta, heroId, named.name);
+      const res = createCharacter(meta, heroId, named.name, staged());
       if (!res.ok) return fail(res.error === 'full' ? 'rosterFull' : res.error === 'duplicate' ? 'nameTaken' : 'unknown');
       return write(res.meta) ? ok(res.id) : fail('writeFailed');
     },
@@ -135,7 +136,11 @@ export function createRosterStore(storage: Store | null = browserStore()): Roste
 
 let current: RosterStore | null = null;
 /** The store the screens use. */
+let staged = false;
+/** Whether files made from now on are shown the game one thing at a time (main.ts: not to a scripted browser). */
+export const stageNewFiles = (on: boolean): void => void (staged = on);
+
 export function rosterStore(): RosterStore {
-  current ??= createRosterStore();
+  current ??= createRosterStore(browserStore(), () => staged);
   return current;
 }

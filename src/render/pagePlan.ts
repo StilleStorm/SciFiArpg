@@ -4,6 +4,7 @@
  * EXIT_SEEN_R of it (at once for a hero who reveals the page). No text, no tap. Shown only on pages that carry zones.
  * Built once per page; per frame only attributes change (the dot, a zone's fill, the corner's display).
  */
+import { isOpen } from '../world/features';
 import type { RunState } from '../world/run';
 import { sheetOf } from './palette';
 import { el } from './svg';
@@ -125,7 +126,7 @@ export function createPagePlan(parent: HTMLElement): PagePlan {
   return {
     el: svg,
     frame(s) {
-      if (s.phase === 'base') {
+      if (s.phase === 'base' || !isOpen(s, 'plan')) {
         setHidden(true);
         return;
       }

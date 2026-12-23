@@ -18,6 +18,7 @@ import type { Bookmark } from '../save/bookmark';
 import { planetDef } from './campaign';
 import { atExit, colliders, PAGE_INSET, type Circle, type Corner, type Obstacle, type ObstacleKind, type Page } from './pages';
 import { inRoom } from './route';
+import { isOpen } from './features';
 import type { RunState } from './run';
 
 /** The base page is one street, about one landscape screen. */
@@ -41,6 +42,9 @@ export const STATIONS: readonly TappableStation[] = ['biurko', 'kiosk', 'tablica
 
 /** The stations in the order they stand along the street, left to right (the base menu lists them so). */
 export const STATIONS_IN_ORDER: readonly TappableStation[] = ['tablica', 'biurko', 'kiosk', 'paczkomat', 'urzednik', 'przystanek'];
+
+/** The stands that are open to this file now, in the order of the street; all of them where no list is kept. */
+export const standsOf = (s: Pick<RunState, 'opened'> | null): readonly TappableStation[] => STATIONS_IN_ORDER.filter((id) => id === 'urzednik' || isOpen(s ?? {}, id));
 
 export interface Station {
   id: TappableStation;
@@ -68,18 +72,21 @@ export const STATION_BOX: Record<TappableStation, Box> = {
   przystanek: { x0: -40, y0: -92, x1: 40, y1: 14 },
 };
 
-/** Where the margin-note label hangs: this far under the station's centre (world units), centred on it. */
-export const LABEL_DY: Record<TappableStation, number> = { biurko: 60, kiosk: 50, tablica: 32, paczkomat: 60, urzednik: 62, przystanek: 30 };
-/** The label takes this many css px per character (Space Mono at `LABEL_PX`) and is this high (text and underline). */
+/**
+ * Where the plate of a station hangs: this far under its centre (world units), centred on it. The plates stand in one row between the
+ * stations and the road, so the street reads like a list: who it is, and what one does there.
+ */
+export const LABEL_DY: Record<TappableStation, number> = { biurko: 67, kiosk: 57, tablica: 51, paczkomat: 67, urzednik: 69, przystanek: 29 };
+/** The name takes this many css px per character (Space Mono at `LABEL_PX`); a plate is this high with one and with two lines under the name. */
 export const LABEL_CHAR_PX = 8.6;
-export const LABEL_H_PX = 40;
-/** Below this zoom (a phone) the labels are the names alone: the menu under the street says what each is for. */
-export const BRIEF_ZOOM = 0.9;
-export const LABEL_BRIEF_H_PX = 22;
+export const LABEL_H_PX = 38;
+export const LABEL_H2_PX = 53;
+/** Below this zoom (a phone) the stations stand closer than a line is long: what one does there is broken into two. */
+export const TWO_LINES_ZOOM = 0.9;
 /** On the smallest screens the labels are printed smaller, so that the neighbours in the row do not touch; never under 11 px. */
 export const labelScale = (zoom: number): number => Math.min(1, Math.max(0.8, zoom / 0.62));
 /** The line under the name (what one does there), px per character of the serif at 14 px. */
-export const LABEL_SUB_CHAR_PX = 6.6;
+export const LABEL_SUB_CHAR_PX = 6.1;
 
 export type PropKind = 'leg' | 'flag' | 'scorch' | 'hut' | 'square' | 'house';
 
@@ -97,6 +104,8 @@ export interface BaseProp {
 export interface BasePageInfo {
   layout: BaseLayout;
   stations: Station[];
+  /** The stands a new file has not been given yet (world/opening.ts): a marked-out lot in the street, nothing to tap. */
+  shut?: Station[];
   props: BaseProp[];
   /** Where the open service tunnel's hole is cut when a run is held (the base end of the tunnel). */
   hole: Vec;
@@ -130,21 +139,21 @@ interface LayoutSpec {
  * place, the player arrives at its left end and the road runs right into the exit corner. A layout only changes the scenery behind.
  */
 const STREET: Omit<LayoutSpec, 'props'> = {
-  spawn: { x: 120, y: 420 },
+  spawn: { x: 120, y: 440 },
   exit: 'br',
   torn: 'bl',
   hole: { x: 520, y: 505 },
   stations: {
-    tablica: { x: 180, y: 292 },
-    biurko: { x: 342, y: 292 },
-    kiosk: { x: 504, y: 292 },
-    paczkomat: { x: 652, y: 286 },
-    urzednik: { x: 803, y: 286 },
-    przystanek: { x: 964, y: 326 },
+    tablica: { x: 180, y: 262 },
+    biurko: { x: 342, y: 246 },
+    kiosk: { x: 504, y: 256 },
+    paczkomat: { x: 652, y: 246 },
+    urzednik: { x: 803, y: 244 },
+    przystanek: { x: 964, y: 284 },
   },
 };
 /** The road: its far and near edge at the left end; it leads to the exit corner (render/stations.ts draws it). */
-export const ROAD = { y0: 378, y1: 462 } as const;
+export const ROAD = { y0: 398, y1: 478 } as const;
 
 const SPECS: Record<BaseLayout, LayoutSpec> = {
   // an open field: the capsule's foot by the landing spot, a flag nobody claims
@@ -161,7 +170,7 @@ const SPECS: Record<BaseLayout, LayoutSpec> = {
   wioska: {
     ...STREET,
     props: [
-      { kind: 'hut', x: 285, y: 150 },
+      { kind: 'hut', x: 262, y: 134 },
       { kind: 'hut', x: 1130, y: 190 },
       { kind: 'hut', x: 250, y: 535 },
       { kind: 'hut', x: 800, y: 535 },
@@ -172,8 +181,8 @@ const SPECS: Record<BaseLayout, LayoutSpec> = {
     ...STREET,
     props: [
       { kind: 'square', x: 690, y: 430 },
-      { kind: 'house', x: 285, y: 140 },
-      { kind: 'house', x: 940, y: 165 },
+      { kind: 'house', x: 262, y: 124 },
+      { kind: 'house', x: 262, y: 528 },
       { kind: 'house', x: 1130, y: 180 },
     ],
   },
@@ -235,12 +244,23 @@ export const labelText = (id: TappableStation): string => t(`screens.base.statio
 /** What one does at the station: the second line of its label. */
 export const labelSub = (id: TappableStation): string => t(`screens.base.what.${id}`);
 
+/** The line under the name, broken into two of about the same length when `two` (and when there is a space to break at). Pure. */
+export function subLines(text: string, two: boolean): string[] {
+  if (!two || !text.includes(' ')) return [text];
+  let best = text.indexOf(' ');
+  for (let i = best; i >= 0; i = text.indexOf(' ', i + 1)) if (Math.max(i, text.length - i - 1) < Math.max(best, text.length - best - 1)) best = i;
+  return [text.slice(0, best), text.slice(best + 1)];
+}
+
+/** The width of a plate, css px. */
+export const plateWidthPx = (name: string, lines: readonly string[]): number => Math.max(name.length * LABEL_CHAR_PX, ...lines.map((l) => l.length * LABEL_SUB_CHAR_PX)) + 12;
+
 /** The label's rectangle relative to the station's centre, for a view that shows `zoom` css px per unit. */
 export function labelBox(id: TappableStation, zoom: number): Box {
   const z = Math.max(0.2, zoom) / labelScale(zoom);
-  const brief = zoom < BRIEF_ZOOM;
-  const half = ((brief ? labelText(id).length * LABEL_CHAR_PX : Math.max(labelText(id).length * LABEL_CHAR_PX, labelSub(id).length * LABEL_SUB_CHAR_PX)) + (brief ? 12 : 14)) / 2 / z;
-  return { x0: -half, y0: LABEL_DY[id], x1: half, y1: LABEL_DY[id] + (brief ? LABEL_BRIEF_H_PX : LABEL_H_PX) / z };
+  const lines = subLines(labelSub(id), zoom < TWO_LINES_ZOOM);
+  const half = plateWidthPx(labelText(id), lines) / 2 / z;
+  return { x0: -half, y0: LABEL_DY[id], x1: half, y1: LABEL_DY[id] + (lines.length > 1 ? LABEL_H2_PX : LABEL_H_PX) / z };
 }
 
 /** The tap target of the drawn object of a station (at least 44 x 44 css px), relative to its centre. */
@@ -448,6 +468,16 @@ export function generateBase(seed: number, planet?: number): Page {
     page.obstacles = page.obstacles.filter((o) => o !== gone);
   }
   return page;
+}
+
+/** The stands that are not open yet leave the street: what stays is the lot. The clerk is always there. */
+export function shutStands(page: Page, opened: readonly string[]): void {
+  const info = page.base;
+  if (!info) return;
+  const is = (id: string): boolean => id === 'urzednik' || opened.includes(id);
+  info.shut = info.stations.filter((st) => !is(st.id));
+  info.stations = info.stations.filter((st) => is(st.id));
+  page.obstacles = page.obstacles.filter((o) => o.station === undefined || o.station === 'prop' || is(o.station));
 }
 
 // ---------- the state of the base ----------

@@ -47,7 +47,7 @@ import { createPauseSheet } from './ui/pause';
 import { mountProfile, unmountProfile } from './ui/profile';
 import { addArchiveDeskLine, openArchive, type ArchiveSheet } from './ui/archive';
 import { mountRoster, type Roster } from './ui/roster';
-import { rosterStore } from './ui/rosterStore';
+import { rosterStore, stageNewFiles } from './ui/rosterStore';
 import { createSettings } from './ui/settings';
 import { guardGhostClicks } from './ui/sheet';
 import { openPaczkomat, type PaczkomatSheet } from './ui/paczkomat';
@@ -59,7 +59,11 @@ import { openStops, type StopsSheet } from './ui/stops';
 import { campaignViewOf, cardToShow, markShown, type CampaignView, type CardKind } from './ui/ticketModel';
 import { bindCampaign, clampPriority, planetDef, clearReopened, cloneCampaign, defaultPlan, DEFAULT_PRIORITY, extraPlan, newCampaign, noCardsSeen, toCampaign, travelPlan, type CampaignState, type PriorityId, type TicketPlan } from './world/campaign';
 import { createTitle } from './ui/title';
-import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
+import { acceptTicket, leaveBase, standsOf } from './world/base';
+import { errandOf, parcelsHere, readyTickets } from './world/errand';
+import { isOpen } from './world/features';
+import { visitStand } from './world/opening';
+import { bindOpening } from './narration/opening';
 import { createBaseMenu } from './ui/baseMenu';
 import { createPosters } from './ui/posters';
 import { createClosing } from './ui/closing';
@@ -220,7 +224,7 @@ installKeys({
   inBase: () => screen === 'baza' && sheetKind === null && !cardUi && game.state?.phase === 'base' && !game.state.modal,
   base: (what) => {
     if (what === 'go') return setOut();
-    const id = STATIONS_IN_ORDER[what];
+    const id = standsOf(game.state)[what];
     if (id) bus.emit('station:opened', { station: id });
   },
 });
@@ -238,7 +242,12 @@ function syncBaseMenu(): void {
   stage.ui.classList.toggle('in-base', on);
   if (!on || !s) return;
   const to = t(planetDef(questPlanet(s)).nameKey);
-  baseMenu.update(s.pageIndex > 0 ? `${to}, ${t('screens.base.menu.page', { page: s.pageIndex + 1 })}` : to, {});
+  baseMenu.update(s.pageIndex > 0 ? `${to}, ${t('screens.base.menu.page', { page: s.pageIndex + 1 })}` : to, {
+    stands: standsOf(s),
+    fresh: s.unseen ?? [],
+    errand: errandOf(s),
+    counts: { tablica: readyTickets(s), paczkomat: parcelsHere(s) },
+  });
 }
 const ticket = createTicket(stage.ui, {
   onAccept: (priority) => acceptNow(priority),
@@ -340,6 +349,7 @@ function newTicket(): void {
 /** The walkable screens: the base page and the run. */
 /** A scripted browser (the smoke, the bot) plays without the lessons unless the address ends in #pouczenia. */
 const LESSONS_ON = !navigator.webdriver || location.hash === '#pouczenia';
+stageNewFiles(LESSONS_ON);
 const live = (): boolean => screen === 'run' || screen === 'baza';
 
 function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): void {
@@ -369,7 +379,8 @@ function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): vo
   if (!walkable) input.setEnabled(false);
   switch (next) {
     case 'title':
-      title.show(meta.runsCompleted, dailyCall(dailyKey(new Date()), toBook(meta['daily']), () => callDaily('title')));
+      // a new file meets one ticket first: the ticket of the day is called from the cover once one was closed
+      title.show(meta.runsCompleted, LESSONS_ON && meta.runsCompleted === 0 && (!meta.character || meta.character.opened) ? undefined : dailyCall(dailyKey(new Date()), toBook(meta['daily']), () => callDaily('title')));
       break;
     case 'profile':
       if (rosterStore().files().length > 0) showRoster();
@@ -713,11 +724,22 @@ function acceptNow(priority?: PriorityId): boolean {
 
 /** Open the sheet (or the footnote) of a station (a tap on it, `Game.onTap` -> `station:opened`). */
 function openStation(id: 'biurko' | 'kiosk' | 'tablica' | 'paczkomat' | 'urzednik' | 'przystanek'): boolean {
-  if (screen !== 'baza' || game.state?.phase !== 'base') return false;
+  const s = game.state;
+  if (screen !== 'baza' || s?.phase !== 'base') return false;
+  if (id !== 'urzednik' && !isOpen(s, id)) return false; // a lot, not a stand yet
+  if (s.unseen?.some((x) => x === id)) {
+    visitStand(s, id);
+    if (meta.character && !hold.peek()) save(withCharacter(meta, s));
+  }
   openSheet(id);
   return true;
 }
 bus.on('station:opened', (e) => void openStation(e.station));
+bindOpening(bus, (text) => void printNote(text));
+bus.on('feature:opened', (e) => {
+  if (e.feature === 'skill2') lessons.grant(1);
+  if (e.feature === 'skill3') lessons.grant(2);
+});
 
 bindFx(
   bus,
@@ -1122,7 +1144,7 @@ function resumeTicket(): boolean {
 /** Tunel on the HUD: cut a hole at the player's feet (a second one closes the first). Free, no confirmation. */
 function openTunnelNow(): boolean {
   const s = game.state;
-  return screen === 'run' && s !== null && openTunnel(s, bus);
+  return screen === 'run' && s !== null && isOpen(s, 'tunnel') && openTunnel(s, bus);
 }
 
 /**

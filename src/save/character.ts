@@ -14,6 +14,7 @@ import { applyParagraphs, activeParagraphsOf, paragraphsOf, type ParagraphNo } f
 import { applyProgress, padsFrom, serializeProgress, type ProgressData } from '../progression/persist';
 import { cloneCampaign, toCampaign, type CampaignState } from '../world/campaign';
 import { cloneQuests, toQuests, type QuestState } from '../world/quests';
+import { isTown, toOpened, type Feature, type TownFeature } from '../world/features';
 import { cloneStops, hasAnyStop, toStops, type Stops } from '../world/stops';
 import type { RunState } from '../world/run';
 import { HELD_CAP } from '../systems/recovery';
@@ -45,6 +46,10 @@ export interface Character extends ProgressData {
   quests?: QuestState;
   /** Delivery notices at the paczkomat (items/delivery.ts); absent = none, so older saves load. */
   awizos?: Awizo[];
+  /** What a new file has been shown so far (world/opening.ts); absent = everything is open, so files begun before it keep the whole game. */
+  opened?: Feature[];
+  /** Stands of the base opened but not looked at yet. */
+  unseen?: TownFeature[];
   /** The przystanki registered, planet index -> page indices (world/stops.ts). Absent = none, so older saves load. */
   stops?: Stops;
 }
@@ -86,6 +91,8 @@ export function serializeCharacter(s: RunState): Character {
     ...(s.quests && (s.quests.active.length > 0 || s.quests.done > 0) ? { quests: cloneQuests(s.quests) } : {}),
     ...(p.awizos && p.awizos.length > 0 ? { awizos: clone(p.awizos) } : {}),
     ...(hasAnyStop(s.stops) && s.stops ? { stops: cloneStops(s.stops) } : {}),
+    ...(s.opened ? { opened: [...s.opened] } : {}),
+    ...(s.opened && s.unseen && s.unseen.length > 0 ? { unseen: [...s.unseen] } : {}),
     ...((p.potwierdzenia ?? 0) > 0 ? { potwierdzenia: p.potwierdzenia } : {}),
     ...(s.hero.ultimateId ? { ultimate: s.hero.ultimateId } : {}),
     ...(s.hero.spec ? { specialization: s.hero.spec } : {}),
@@ -134,6 +141,10 @@ export function applyCharacter(s: RunState, c: Character): void {
   else delete p.awizos;
   if (hasAnyStop(c.stops) && c.stops) s.stops = cloneStops(c.stops);
   else delete s.stops;
+  if (c.opened) s.opened = [...c.opened];
+  else delete s.opened;
+  if (c.opened && c.unseen) s.unseen = [...c.unseen];
+  else delete s.unseen;
   p.hp = p.hpMax;
   s.nextItemNumber = Math.max(s.nextItemNumber, highestNumber(c) + 1);
 }
@@ -165,6 +176,8 @@ export function toCharacter(raw: unknown): Character | null {
     ? raw['awizos'].filter(isRecord).flatMap((a) => (isRecord(a['item']) && typeof a['n'] === 'number' ? [{ ...(clone(a) as unknown as Awizo), page: Math.max(0, Math.floor(num(a['page'], 0))), age: Math.max(0, Math.floor(num(a['age'], 0))) }] : []))
     : [];
   const stops = toStops(raw['stops']);
+  const opened = toOpened(raw['opened']);
+  const unseen = (toOpened(raw['unseen']) ?? []).filter((f): f is TownFeature => isTown(f) && opened?.includes(f) === true);
   const perms = Array.isArray(raw['permissions']) ? raw['permissions'].filter((x): x is string => typeof x === 'string') : [];
   return {
     version: CHARACTER_VERSION,
@@ -187,6 +200,8 @@ export function toCharacter(raw: unknown): Character | null {
     ...(isRecord(raw['quests']) ? { quests: toQuests(raw['quests']) } : {}),
     ...(awizos.length > 0 ? { awizos } : {}),
     ...(hasAnyStop(stops) ? { stops } : {}),
+    ...(opened ? { opened } : {}),
+    ...(unseen.length > 0 ? { unseen } : {}),
   };
 }
 

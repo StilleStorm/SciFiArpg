@@ -12,6 +12,7 @@ import type { PadSlot } from '../heroes/defs';
 import { t } from '../i18n';
 import { applyDamage } from '../systems/combat';
 import { answered, CHAPTER_STARS, type ChapterId, cite, type Cited } from '../world/rulings';
+import { isOpen } from '../world/features';
 import type { RunState } from '../world/run';
 import { isRebuttal } from './claims';
 import { instanceAnswer, sentBack } from './instance';
@@ -91,17 +92,17 @@ export function riposte(s: RunState, bus: Bus, e: Enemy, type: DamageType): void
   const cited: Cited = s.rulings ? cite(s.rulings, textKey) : { weight: 1 };
   // a long row argues better: a tenth more per answer, double at the most
   const amount = e.hpMax * share * Math.min(2, 1 + 0.1 * (row.streak - 1)) * cited.weight;
-  bus.emit('dispute:answer', { id: e.id, x: e.x, y: e.y, r: e.r, textKey, type, streak: row.streak, boss: e.boss === true, ...(cited.raised ? { ruling: cited.raised } : {}) });
+  bus.emit('dispute:answer', { id: e.id, x: e.x, y: e.y, r: e.r, textKey, type, streak: row.streak, boss: e.boss === true, ...(cited.raised && isOpen(s, 'instance') ? { ruling: cited.raised } : {}) });
   if (cited.raised) noteRuling(s, bus, cited.chapter);
   if (!e.boss) applyStatus(e, 'zablokowany', STAGGER_S, null);
   applyDamage(s, bus, e, Math.max(1, Math.round(amount)), false, type);
   instanceAnswer(s, bus, e, amount);
-  if (STREAK_MARKS.includes(row.streak)) bus.emit('dispute:streak', { n: row.streak });
+  if (STREAK_MARKS.includes(row.streak) && isOpen(s, 'instance')) bus.emit('dispute:streak', { n: row.streak });
 }
 
 /** The collection is explained once it has begun (not on the first answer, which has a note of its own); a chapter without a gap is paid for. */
 function noteRuling(s: RunState, bus: Bus, chapter: ChapterId | undefined): void {
-  if (s.rulings && answered(s.rulings) === 3) bus.emit('footnote', { text: t('rulings.firstNote') });
+  if (s.rulings && answered(s.rulings) === 3 && isOpen(s, 'instance')) bus.emit('footnote', { text: t('rulings.firstNote') });
   if (!chapter) return;
   s.player.gwiazdki += CHAPTER_STARS;
   bus.emit('ruling:chapter', { id: chapter });

@@ -30,6 +30,7 @@ import { hideAim, showAim } from '../render/aimFx';
 import { aimsAtMouse, cursorWorld, mouseAim, PAD_KEY_LABEL } from './keys';
 import { el, wobblyCircle, wobblyLine } from '../render/svg';
 import { h } from './dom';
+import { isOpen, padOpen } from '../world/features';
 import { castUltimate, meterOf, ultimateReady, ultimateUnlocked } from './ultimate';
 import './forms.css';
 import './konfiguracja.css';
@@ -149,6 +150,11 @@ export function setPadHero(heroId: HeroId): void {
  */
 export function syncPads(s: RunState): void {
   syncUltimate(s);
+  // what a new file has not been given yet is not on the desk at all (world/opening.ts)
+  for (const [i, n] of nodes.entries()) {
+    const has = i === 0 || (i === 1 || i === 2 ? padOpen(s, i) : isOpen(s, 'bag'));
+    if (n.btn.classList.contains('shut') === has) n.btn.classList.toggle('shut', !has);
+  }
   if (earT++ % 6 === 0) {
     for (const slot of PAD_SLOTS) {
       const n = nodes[slot];

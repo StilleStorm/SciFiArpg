@@ -7,7 +7,8 @@ import { el as svgEl, n2, wobblyCircle } from '../render/svg';
 import { heldOf } from '../systems/recovery';
 import type { RunState } from '../world/run';
 import { h } from './dom';
-import { meterOf } from './ultimate';
+import { isOpen } from '../world/features';
+import { meterOf, ultimateUnlocked } from './ultimate';
 import { createPauseButton } from './pause';
 import { createPagePlan } from '../render/pagePlan';
 import './tunnel.css';
@@ -204,6 +205,8 @@ export function createHud(
   aSvg.append(aWhole, aLeft);
   argument.blank.append(aSvg);
 
+  /** The Argument line comes with the first ultimate it fills. */
+  let armed: boolean | null = null;
   const cache = { racja: '', bracket: '', ratio: -1, aRatio: -1, aWidth: 0, width: 0, reputacja: '', gwiazdki: '', strona: '', upd: false, phase: '' };
   const setText = (node: HTMLElement, key: 'racja' | 'reputacja' | 'gwiazdki' | 'strona', text: string): void => {
     if (cache[key] === text) return;
@@ -220,20 +223,27 @@ export function createHud(
     update(s) {
       const p = s.player;
       plan.frame(s);
+      const arms = ultimateUnlocked(s);
+      if (arms !== armed) {
+        armed = arms;
+        argument.root.classList.toggle('hidden', !arms);
+        cache.width = 0; // the line of racja is laid out again
+      }
       setText(racja.value, 'racja', `${Math.max(0, Math.ceil(p.hp))}/${p.hpMax}`);
       racja.value.classList.toggle('long', racja.value.textContent !== null && racja.value.textContent.length > LONG_RACJA);
       potw.show(heldOf(p));
+      gwiazdki.root.classList.toggle('hidden', s.opened !== undefined && p.gwiazdki === 0 && !isOpen(s, 'kiosk')); // a new file: no word of stars before the first one
       setText(reputacja.value, 'reputacja', reputacjaText(s));
       setText(gwiazdki.value, 'gwiazdki', String(p.gwiazdki));
       // In the base the page field reads "Baza" with the kind of place typed in (a smaller type: "miasteczko" is long), and
       // the Tunel note is put away (the hole is the way back).
-      const phase = s.daily ? 'daily' : s.phase;
+      const phase = `${s.daily ? 'daily' : s.phase}${isOpen(s, 'tunnel') ? '' : ' no-tunnel'}${isOpen(s, 'potw') ? '' : ' no-potw'}`;
       if (cache.phase !== phase) {
         cache.phase = phase;
         if (stronaLabel) stronaLabel.textContent = t(s.phase === 'base' ? 'ui.hud.base' : 'ui.hud.strona');
         strona.root.classList.toggle('place', s.phase === 'base');
-        tunnelBtn.classList.toggle('hidden', s.phase === 'base' || s.daily !== undefined);
-        potw.btn.classList.toggle('hidden', s.phase === 'base');
+        tunnelBtn.classList.toggle('hidden', s.phase === 'base' || s.daily !== undefined || !isOpen(s, 'tunnel'));
+        potw.btn.classList.toggle('hidden', s.phase === 'base' || !isOpen(s, 'potw'));
         cache.strona = '\u0000'; // forces the value to be written again
       }
       setText(strona.value, 'strona', s.phase === 'base' ? (s.base ? t(`world.layout.${s.base.layout}`) : '') : t('ui.hud.pages', { page: s.pageIndex + 1, total: s.pageCount }));

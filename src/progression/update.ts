@@ -11,6 +11,7 @@ import { neutralMods, type Mods, type OfferEntry, type UpdateOffer } from '../he
 import { recomputeStats } from '../items/stats';
 import { t } from '../i18n';
 import type { Rng } from '../core/rng';
+import { isOpen } from '../world/features';
 import type { RunState } from '../world/run';
 import { isParagraphUnlocked, paragraphLevel, paragraphsOf, runParagraph, runProgress, setRunParagraph, skillLevelOf } from './paragraphs';
 
@@ -121,6 +122,7 @@ export function availableEntries(s: RunState): OfferEntry[] {
     if (rank > def.maxRank) continue;
     // a skill past the fifth is first offered at the level its paragraphs list (SKILLS.md "Lvl"); a worn unique may have installed it already
     if (def.kind === 'skill' && rank === 1 && (def.slot ?? 0) >= LEVELLED_FROM && s.player.level < skillLevelOf(s.player.heroId, skillAt(hero, def.slot ?? 0).id)) continue;
+    if (def.kind === 'skill' && (def.slot ?? 0) > 0 && !(def.slot === 1 ? isOpen(s, 'skill2') : isOpen(s, 'skill3'))) continue; // nothing about an argument that has not been granted
     out.push({ id: def.id, rank, locked: !hasPermission(s, requirementOf(def, rank, s.player.heroId)) });
   }
   return out;

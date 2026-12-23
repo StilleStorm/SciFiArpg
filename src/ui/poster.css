@@ -308,13 +308,9 @@
   }
 }
 
-.base-label .label-brief,
-.base-label.brief .label-sub,
-.base-label.brief .label-full {
+/* what a new file has not been given yet (world/opening.ts) */
+.pad.shut {
   display: none;
-}
-.base-label.brief .label-brief {
-  display: inline;
 }
 .pads.in-base .pad.dodge {
   display: none;

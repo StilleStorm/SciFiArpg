@@ -9,6 +9,7 @@ import type { Enemy } from '../entities/types';
 import { t } from '../i18n';
 import { applyDamage } from '../systems/combat';
 import { isDormant } from '../systems/dormancy';
+import { isOpen } from '../world/features';
 import type { RunState } from '../world/run';
 
 /** Answers in a row that open each instance. */
@@ -49,9 +50,9 @@ export function instanceFor(streak: number): Instance {
   return n as Instance;
 }
 
-export function instanceOf(s: Pick<RunState, 'dispute' | 'time'>): Instance {
+export function instanceOf(s: Pick<RunState, 'dispute' | 'time' | 'opened'>): Instance {
   const d = s.dispute;
-  return d && s.time < d.until ? instanceFor(d.streak) : 0;
+  return d && s.time < d.until && isOpen(s, 'instance') ? instanceFor(d.streak) : 0;
 }
 
 /** Where a row of `streak` falls to when an answer misses the point: the foot of the instance below. Pure. */

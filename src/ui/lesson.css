@@ -86,6 +86,21 @@ html[data-lesson] .foot {
   font-size: 13px;
   letter-spacing: 0.06em;
 }
+.lesson.grant .ls-do {
+  white-space: normal;
+}
+.lesson.grant .ls-skip {
+  min-width: 96px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--sheet, #fbf3df);
+  font-family: var(--mono);
+  font-style: normal;
+  font-weight: 700;
+  text-decoration: none;
+}
 .ls-text {
   margin: 0;
   font-family: var(--serif);

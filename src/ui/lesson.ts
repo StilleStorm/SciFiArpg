@@ -2,12 +2,14 @@
  * Pouczenie (DESIGN 2.1): the two rules of a fight are taught once, when they are first needed, with the world held. A dark sheet falls
  * over the page with windows cut in it: who speaks, who answers, and the pad that carries the same sign, joined by a line. The pad is
  * the only way on (or "Znam procedurę"), so the first riposte of a new player always lands. Walking is taught by a hand on the ground
- * while nobody has walked yet; that one holds nothing.
+ * while nobody has walked yet; that one holds nothing. The second and the third argument of a new file (world/opening.ts) are handed
+ * over the same way: the sheet, the new pad in its window, its name and what it does.
  */
 import { ripostable } from '../combat/dispute';
 import { createRng } from '../core/rng';
 import type { Vec } from '../core/vec';
 import type { Enemy } from '../entities/types';
+import { heroDef, skillAt } from '../heroes/defs';
 import { padType } from '../heroes/skills';
 import { t } from '../i18n';
 import { bubbleShown, replyBox } from '../render/bubbleFocus';
@@ -48,6 +50,8 @@ export interface Lessons {
   /** The world waits for an answer: the loop does not step it. */
   readonly holding: boolean;
   frame(dt: number): void;
+  /** The argument on pad `slot` was just granted: it is introduced as soon as the page allows. */
+  grant(slot: 1 | 2): void;
 }
 
 /** Where a slip of w x h covers the least of `busy` inside the screen: the corners and the middles of the edges, in the order they are liked. Pure. */
@@ -126,11 +130,13 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   skip.type = 'button';
   const foot = h('div', 'ls-foot');
   foot.append(todo, skip);
-  slip.append(h('div', 'ls-head', t('lesson.head')), text, foot);
+  const title = h('div', 'ls-head', t('lesson.head'));
+  slip.append(title, text, foot);
   wrap.append(svg, slip);
   root.append(wrap);
 
-  let now: { step: 'claim' | 'dodge'; foe: number; pad: HTMLElement; key: string; drawn: number[] } | null = null;
+  let granted: 1 | 2 | null = null;
+  let now: { step: 'claim' | 'dodge' | 'grant'; foe: number; pad: HTMLElement; key: string; drawn: number[] } | null = null;
   let origin: Vec | null = null;
   let stood = 0;
   let heard = 0;
@@ -152,7 +158,7 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   });
 
   const show = (free: boolean): void => {
-    wrap.classList.remove('hidden', ...Object.values(ARG_CLASS));
+    wrap.classList.remove('hidden', 'grant', ...Object.values(ARG_CLASS));
     wrap.classList.toggle('free', free);
     document.documentElement.dataset['lesson'] = free ? 'free' : 'held'; // the slip of footnotes makes room (lesson.css)
   };
@@ -186,18 +192,18 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   function lay(s: RunState): void {
     const m = world();
     const foe = now ? s.enemies.find((e) => e.id === now?.foe) : undefined;
-    if (!now || !m || !foe) return;
-    const bubble = bubbleOf(foe);
+    if (!now || !m || (!foe && now.step !== 'grant')) return;
+    const bubble = foe ? bubbleOf(foe) : null;
     const signs = bubble?.querySelector('.arg-disc');
     // the pad beats while it can answer: its middle stays, so the box is taken from there and from the size it is laid out at
     const pr = now.pad.getBoundingClientRect();
     const [mx, my] = [(pr.left + pr.right) / 2, (pr.top + pr.bottom) / 2];
     const [hw, hh] = [now.pad.offsetWidth / 2, now.pad.offsetHeight / 2];
     const pad: Box = { x0: mx - hw, y0: my - hh, x1: mx + hw, y1: my + hh };
-    const a0 = figure(m, foe);
     const p0b = figure(m, s.player);
+    const a0 = foe ? figure(m, foe) : p0b;
     // a blow is one picture: the two of them and the red patch between
-    const holes = now.step === 'dodge' ? [inflate({ x0: Math.min(a0.x0, p0b.x0), y0: Math.min(a0.y0, p0b.y0), x1: Math.max(a0.x1, p0b.x1), y1: Math.max(a0.y1, p0b.y1) }, 24)] : [a0, p0b, ...(bubble ? [boxOf(bubble, 8)] : [])];
+    const holes = now.step === 'grant' ? [p0b] : now.step === 'dodge' ? [inflate({ x0: Math.min(a0.x0, p0b.x0), y0: Math.min(a0.y0, p0b.y0), x1: Math.max(a0.x1, p0b.x1), y1: Math.max(a0.y1, p0b.y1) }, 24)] : [a0, p0b, ...(bubble ? [boxOf(bubble, 8)] : [])];
     const edges = [...holes, pad].flatMap((b) => [b.x0, b.y0, b.x1, b.y1]);
     const was = now.drawn;
     if (was.length === edges.length && edges.every((v, i) => Math.abs(v - (was[i] ?? 0)) < 9)) return; // a bubble breathes: the windows do not follow it
@@ -231,11 +237,31 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
     slip.style.top = `${n2(at.y)}px`;
   }
 
+  /** The new pad is shown to its owner. The press on it, or the word on the slip, lets the world go. */
+  function present(s: RunState, slot: 1 | 2): void {
+    const pad = document.querySelector<HTMLElement>(`.pad.s${slot + 1}`);
+    if (!pad || pad.offsetWidth === 0) return; // not on the desk yet: the next frame
+    granted = null;
+    dropHand();
+    svg.replaceChildren(veil, rim, block, ring);
+    now = { step: 'grant', foe: -1, pad, key: slot === 1 ? 'KeyW' : 'KeyE', drawn: [] };
+    const def = skillAt(heroDef(s.player.heroId), s.hero.pads[slot]);
+    title.textContent = t('lesson.grantHead');
+    text.textContent = t(`lesson.grant${slot}`, { name: t(def.nameKey), desc: t(def.descKey) });
+    todo.textContent = t('lesson.grantDo');
+    skip.textContent = t('lesson.grantOk');
+    show(false);
+    wrap.classList.add('grant', ARG_CLASS[padType(s, slot)]);
+    lay(s);
+  }
+
   function open(s: RunState, step: 'claim' | 'dodge', foe: Enemy, pad: HTMLElement, key: string, label: string): void {
     dropHand();
     const desk = deps.desk();
     svg.replaceChildren(veil, rim, block, under, over, ring);
     now = { step, foe: foe.id, pad, key, drawn: [] };
+    title.textContent = t('lesson.head');
+    skip.textContent = t('lesson.skip');
     text.textContent = t(`lesson.${step}`);
     todo.textContent = t(`lesson.${step}Do${desk ? 'Desk' : ''}`, { key: label });
     show(false);
@@ -247,9 +273,10 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
     if (!now) return;
     const { step } = now;
     close();
-    deps.learnt(step);
+    if (step !== 'grant') deps.learnt(step);
   };
   skip.addEventListener('click', () => {
+    if (now?.step === 'grant') return close(); // what was handed over is not a lesson to be refused
     close();
     for (const step of LESSON_STEPS) if (deps.due(step)) deps.learnt(step);
   });
@@ -263,7 +290,7 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
       learn();
       return;
     }
-    if (e.code === 'Escape') skip.click();
+    if (e.code === 'Escape' || (now.step === 'grant' && e.code === 'Enter')) skip.click();
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
@@ -289,12 +316,16 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   }
 
   return {
+    grant(slot) {
+      granted = slot;
+    },
     get holding() {
       return now !== null;
     },
     frame(dt) {
       const s = deps.getState();
       if (!s || !deps.live() || s.phase !== 'run' || s.status !== 'running' || s.modal || s.turning) {
+        if (now?.step === 'grant') granted = now.pad.classList.contains('s2') ? 1 : 2;
         if (now) close(); // a sheet came over it (the phone was put away): it is taught again later
         if (hand) dropHand();
         heard = 0;
@@ -302,6 +333,10 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
       }
       if (now) {
         lay(s);
+        return;
+      }
+      if (granted !== null) {
+        present(s, granted);
         return;
       }
       if (page !== s) {
