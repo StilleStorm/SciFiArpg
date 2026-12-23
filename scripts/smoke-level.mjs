@@ -5,6 +5,8 @@
 // (display:none); the exit turns the page. Then a bookmark without `gen` (made before the pages of zones) resumes at the page entrance.
 // Used by scripts/smoke.mjs; runnable alone against a running preview: node scripts/smoke-level.mjs <base url>.
 
+import { pickCard } from './browser.mjs';
+
 /** In the page: the path cells from the player to the exit (null when there is none). */
 function routeToExit() {
   const s = window.__game.state();
@@ -160,6 +162,10 @@ export async function levelLeg({ browser, BASE, UA, check, problems, sleep }) {
       if (hatched0 < 0) hatched0 = r.hatchedAfter;
       log.push(r);
       if (r.page !== 0 || r.turning) break;
+      if (r.modal === 'skierowanie') {
+        if (await pickCard(lp)) r.page = await lp.evaluate(() => window.__game.state().pageIndex);
+        break;
+      }
       if (r.modal || r.status !== 'running') {
         // a sheet the walk does not care for (a level, a law): put it away and walk on
         await lp.evaluate(() => {

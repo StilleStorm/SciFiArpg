@@ -2,17 +2,41 @@
 // the test hook for fighting, then a boss, the end of the ticket, a death, and a frame-time measurement
 // with 40 enemies. Usage: npm run smoke (builds first). Exits non-zero on page errors or a failed check.
 // Pictures go to shots-smoke/. Env: SMOKE_PORT, SMOKE_OUT (build dir), SMOKE_DIR, PERF_MAX_MS (fail above this),
-// SMOKE_UNCAPPED (measure without the 60 Hz limit).
+// SMOKE_UNCAPPED (measure without the 60 Hz limit), SMOKE_PART (a: the main play-through and the frame time, b: planets 2 to 8, c: planet 9, Akt II,
+// the finale, stops, levels, the office; all: everything in one process; unset: the three parts at once).
 import { levelLeg } from './smoke-level.mjs';
 import { officeLeg } from './smoke-office.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-import { chromiumPath, launchArgs } from './browser.mjs';
+import { chromiumPath, launchArgs, pickCard } from './browser.mjs';
 
 const PORT = Number(process.env.SMOKE_PORT ?? 4191);
 const OUT = process.env.SMOKE_OUT ?? 'dist';
 const SHOTS = process.env.SMOKE_DIR ?? 'shots-smoke';
+/** The play-through in three parts that know nothing of each other; without SMOKE_PART all three run at once, each in its own process and on its own port. */
+const PARTS = ['a', 'b', 'c'];
+const PART = process.env.SMOKE_PART ?? '';
+const part = (id) => PART === 'all' || PART === id;
+if (PART === '') {
+  const codes = await Promise.all(
+    PARTS.map(
+      (id, i) =>
+        new Promise((done) => {
+          const child = spawn(process.execPath, [process.argv[1]], { env: { ...process.env, SMOKE_PART: id, SMOKE_PORT: String(PORT + 420 + i) }, stdio: ['ignore', 'pipe', 'inherit'] });
+          let rest = '';
+          child.stdout.on('data', (d) => {
+            const lines = (rest + d).split('\n');
+            rest = lines.pop() ?? '';
+            for (const l of lines) console.log(`${id} ${l}`);
+          });
+          child.on('close', (code) => done(code ?? 1));
+        }),
+    ),
+  );
+  console.log(codes.every((c) => c === 0) ? 'SMOKE PASSED (all parts)' : `SMOKE FAILED in part ${PARTS.filter((_, i) => codes[i] !== 0).join(', ')}`);
+  process.exit(codes.every((c) => c === 0) ? 0 : 1);
+}
 const PERF_MAX = process.env.PERF_MAX_MS ? Number(process.env.PERF_MAX_MS) : null;
 const BASE = `http://127.0.0.1:${PORT}/SciFiArpg/`;
 const UA =
@@ -265,6 +289,22 @@ try {
     return closed;
   }
 
+  // S24: a case file is entered the way a player gets there: the save holds the campaign (the old closed list, or the planets so far), the archive is read back, and the base prints its cards itself
+  const intoCase = async (pg, campaign) => {
+    const ok = await pg.evaluate((camp) => {
+      const g = window.__game;
+      const a = JSON.parse(g.exportArchive());
+      const c = a.meta.characters.find((x) => x.id === a.meta.activeCharacterId);
+      c.character.campaign = camp;
+      delete c.bookmark;
+      return g.importArchive(JSON.stringify(a));
+    }, campaign);
+    await sleep(700);
+    await pg.locator('.desk-sheet .ps-close').first().click({ timeout: 1500 }).catch(() => undefined); // an import opens the desk over the base: the card is under it
+    return ok;
+  };
+
+  if (part('a')) {
   // ---------- 1. into a run through the real buttons ----------
   await sleep(1500);
   await clickText('Rozpocznij');
@@ -2264,7 +2304,8 @@ try {
     });
     check('once a teczka is taken the gate lifts: obstacle and drawing gone, a footnote says so', lifted.gate === null && !lifted.drawn && lifted.notes.includes('odblokowano'), JSON.stringify(lifted));
     const through = await page.evaluate(() => window.__game.gate.push(8));
-    check('and the exit corner turns the page', through.turned, JSON.stringify(through));
+    const askedAt = through.turned || (await pickCard(page));
+    check('and the exit corner turns the page', askedAt && (await page.evaluate(() => window.__game.state().pageIndex)) === 1, JSON.stringify(through));
     await sleep(900);
     await page.evaluate(() => window.__game.startBase());
     await sleep(500);
@@ -2503,6 +2544,9 @@ try {
     await pctx.close();
   }
 
+  }
+
+  if (part('b')) {
   // ---------- 6e. planet 2 content (S13): chapter card, clerk, the parcel gate on page 2 and its key teczka, serwerownia, the boss variant ----------
   {
     const qctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA, colorScheme: 'light', serviceWorkers: 'block' });
@@ -2835,21 +2879,6 @@ try {
     }
     await qctx.close();
   }
-
-  // S24: a case file is entered the way a player gets there: the save holds the campaign (the old closed list, or the planets so far), the archive is read back, and the base prints its cards itself
-  const intoCase = async (pg, campaign) => {
-    const ok = await pg.evaluate((camp) => {
-      const g = window.__game;
-      const a = JSON.parse(g.exportArchive());
-      const c = a.meta.characters.find((x) => x.id === a.meta.activeCharacterId);
-      c.character.campaign = camp;
-      delete c.bookmark;
-      return g.importArchive(JSON.stringify(a));
-    }, campaign);
-    await sleep(700);
-    await pg.locator('.desk-sheet .ps-close').first().click({ timeout: 1500 }).catch(() => undefined); // an import opens the desk over the base: the card is under it
-    return ok;
-  };
 
   // ---------- 6g'. planet 4 content (S23): chapter card, clerk, side ticket, miasto and biuro pages, the boss variant ----------
   {
@@ -3395,6 +3424,9 @@ try {
     await qctx.close();
   }
 
+  }
+
+  if (part('c')) {
   // ---------- 6l. planet 9 content (S27): archiwum and biuro with the observatory props, the teczka gate on page 3, the Wizualizacja with its observation posts (entered by the run hook: planet 9 does not depend on CAMPAIGN_LAST) ----------
   {
     const qctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA, colorScheme: 'light', serviceWorkers: 'block' });
@@ -3954,6 +3986,8 @@ try {
         const e = window.__game.state().page.exit;
         window.__game.placePlayer(e.x + (e.corner[1] === 'l' ? 45 : -45), e.y + (e.corner[0] === 't' ? 45 : -45));
       });
+      await dismiss();
+      await pickCard(sp); // the corner asks where the case goes
       await sp.waitForFunction((i) => window.__game.state()?.pageIndex === i, next, { timeout: 12000 });
       await sleep(500);
       await dismiss();
@@ -4017,6 +4051,9 @@ try {
   // ---------- 6n. the office (2026-12): devices, a narada, the courts, the referral cards, the key folder, the ticket of the day (scripts/smoke-office.mjs) ----------
   await officeLeg({ browser, BASE, UA, check, problems, sleep });
 
+  }
+
+  if (part('a')) {
   // ---------- 7. frame time with 40 enemies ----------
   // a fresh run: the death slip of the step above may still hold the old one
   await page.evaluate(() => window.__game.start(11, { pageCount: 5, lawId: 'grawitacja' }));
@@ -4169,6 +4206,7 @@ try {
   const lineup = await page.evaluate(() => ({ n: document.querySelectorAll('.profile .lu').length, on: [...document.querySelectorAll('.profile .lu')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'), dyes: document.querySelectorAll('.profile .avatar .dye').length }));
   check('the line-up shows every hero in costume and picks the one touched', lineup.n >= 5 && lineup.on === 3 && lineup.dyes > 5, JSON.stringify(lineup));
   if (PERF_MAX !== null) check(`average frame under ${PERF_MAX} ms`, avg <= PERF_MAX, `${avg.toFixed(2)} ms`);
+  }
 } catch (e) {
   problems.push(`script: ${e instanceof Error ? e.message : String(e)}`);
 } finally {

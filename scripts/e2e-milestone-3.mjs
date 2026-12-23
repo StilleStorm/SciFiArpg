@@ -10,7 +10,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-import { chromiumPath, launchArgs } from './browser.mjs';
+import { chromiumPath, launchArgs, pickCard } from './browser.mjs';
 import { pathWalk } from './pathwalk.mjs';
 
 const PORT = Number(process.env.M3_PORT ?? 4189);
@@ -197,7 +197,7 @@ async function leg(browser, orient, heroKey) {
     let walked = null;
     for (let k = 0; k < 6; k++) {
       walked = await page.evaluate(pathWalk, 40);
-      if (walked.turned || !walked.modal) break;
+      if (walked.turned || !walked.modal || (walked.modal === 'skierowanie' && (await pickCard(page)))) break;
       await settle(); // a sheet of the law (the code of Weryfikacja dwuetapowa) holds the run: take it, walk on
       const now = await ev(() => ({ i: window.__game.state().pageIndex, t: window.__game.state().turning }));
       if (now.i !== from || now.t) break; // the walk had reached the exit: the page turns once the sheet is put away
