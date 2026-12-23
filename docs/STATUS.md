@@ -41,7 +41,8 @@ The idea was good, the look and the play were not readable, so the jokes were lo
 - **Struck figures lie under the living** (`render/bindings.ts`, `strike(g, under)`; elites and bosses still fall in the foreground) and
   **footnotes have a reading pace** (DESIGN 9.3). Pętlowiec: racja 80 → 92.
 - **Difficulty with the queue** (bot, skill 0.85, Normalny, a kit of the expected level, 1–3 runs a hero): all won; lowest racja 0.4–0.7 on planets 1–3,
-  0.4–0.8 on 4–6, 0.4–0.7 on 7–9, 0.06–0.38 in the finale; planet 5 at Krytyczny 0.10–0.68. One run in four of Pętlowiec on planet 1 needed three appeals.
+  0.4–0.8 on 4–6, 0.4–0.7 on 7–9, 0.06–0.38 in the finale; planet 5 at Krytyczny 0.10–0.68. Pętlowiec on planet 1 with 92 racja: 18 games, all won,
+  no deaths (lowest racja 0.07–0.60). Measure the bot on an idle machine: under load it stands still for longer between its decisions and loses more (3 deaths in 24).
   Planet 8: Wysoki won 2/2 (lowest racja 0.26 and 0.61), Krytyczny lost 2/2 after the appeals: the top rung wants better gear than the bot's kit.
   The story end to end (9 planets, landscape) passes with all five heroes; an immortal hero, so it proves the way, not the balance.
 - **A lock fixed**: since the rooms went live (`cd30adf`), the key folder of the gated pages on planets 2 and 6 could be laid in the void between rooms; 16 of 28 seeds
