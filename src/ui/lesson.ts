@@ -12,6 +12,7 @@ import type { Enemy } from '../entities/types';
 import { heroDef, skillAt } from '../heroes/defs';
 import { padType } from '../heroes/skills';
 import { t } from '../i18n';
+import { pageBox } from '../render/boxes';
 import { bubbleShown, replyBox } from '../render/bubbleFocus';
 import { type Box, inflate, overlaps } from '../render/keepOut';
 import { ARG_CLASS } from '../render/palette';
@@ -44,6 +45,8 @@ export interface LessonDeps {
   learnt(step: LessonStep): void;
   steering(): 'joystick' | 'tap';
   desk(): boolean;
+  /** Page units to css px at the view now (render/camera.ts). */
+  toScreen(x: number, y: number): Vec;
 }
 
 export interface Lessons {
@@ -145,17 +148,16 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   let page: object | null = null;
   let hidden = 0;
 
-  const world = (): DOMMatrix | null => document.querySelector<SVGGElement>('#world')?.getScreenCTM() ?? null;
   const boxOf = (n: Element, by = 0): Box => {
     const r = n.getBoundingClientRect();
     return inflate({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }, by);
   };
-  const figure = (m: DOMMatrix, e: { x: number; y: number; r: number }): Box => ({
-    x0: m.a * (e.x - e.r * 2 - 6) + m.e,
-    y0: m.d * (e.y - e.r * 3.1 - 8) + m.f,
-    x1: m.a * (e.x + e.r * 2 + 6) + m.e,
-    y1: m.d * (e.y + e.r * 1.9 + 8) + m.f,
-  });
+  /** A box of the page as it lies on the screen, grown by `by` css px. */
+  const onScreen = (b: Box, by = 0): Box => {
+    const [p, q] = [deps.toScreen(b.x0, b.y0), deps.toScreen(b.x1, b.y1)];
+    return inflate({ x0: p.x, y0: p.y, x1: q.x, y1: q.y }, by);
+  };
+  const figure = (e: { x: number; y: number; r: number }): Box => onScreen({ x0: e.x - e.r * 2 - 6, y0: e.y - e.r * 3.1 - 8, x1: e.x + e.r * 2 + 6, y1: e.y + e.r * 1.9 + 8 });
 
   const show = (free: boolean): void => {
     wrap.classList.remove('hidden', 'grant', ...Object.values(ARG_CLASS));
@@ -177,33 +179,34 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
     hide();
   };
 
-  const bubbleOf = (e: Enemy): Element | null => document.querySelector(`#world [data-id="${e.id}"] .bubble:not(.bubble-off)`);
+  const bubbleOf = (e: Enemy): SVGGElement | null => document.querySelector<SVGGElement>(`#world [data-id="${e.id}"] .bubble:not(.bubble-off)`);
   /** Whether a figure (and what it says) stands in the open: whole on the screen and out from under the form, so its window shows it. */
   const inSight = (e: Enemy, says = false): boolean => {
-    const m = world();
-    const said = says ? bubbleOf(e) : null;
-    if (!m || (says && !said)) return false;
+    const bubble = says ? bubbleOf(e) : null;
+    const said = bubble ? pageBox(bubble) : null;
+    if (says && !said) return false;
     const hud = document.querySelector('.hud');
     const form = hud ? boxOf(hud) : null;
-    return [figure(m, e), ...(said ? [boxOf(said)] : [])].every((b) => b.x0 > 0 && b.x1 < window.innerWidth && b.y0 > 0 && b.y1 < window.innerHeight && !(form && overlaps(b, form)));
+    return [figure(e), ...(said ? [onScreen(said)] : [])].every((b) => b.x0 > 0 && b.x1 < window.innerWidth && b.y0 > 0 && b.y1 < window.innerHeight && !(form && overlaps(b, form)));
   };
 
   /** The sheet, its windows, the line between the two signs and the slip: laid again only when something moved. */
   function lay(s: RunState): void {
-    const m = world();
     const foe = now ? s.enemies.find((e) => e.id === now?.foe) : undefined;
-    if (!now || !m || (!foe && now.step !== 'grant')) return;
+    if (!now || (!foe && now.step !== 'grant')) return;
     const bubble = foe ? bubbleOf(foe) : null;
-    const signs = bubble?.querySelector('.arg-disc');
+    const badge = bubble?.querySelector<SVGGraphicsElement>('.arg-disc');
+    const signs = badge ? pageBox(badge) : null;
+    const says = bubble ? pageBox(bubble) : null;
     // the pad beats while it can answer: its middle stays, so the box is taken from there and from the size it is laid out at
     const pr = now.pad.getBoundingClientRect();
     const [mx, my] = [(pr.left + pr.right) / 2, (pr.top + pr.bottom) / 2];
     const [hw, hh] = [now.pad.offsetWidth / 2, now.pad.offsetHeight / 2];
     const pad: Box = { x0: mx - hw, y0: my - hh, x1: mx + hw, y1: my + hh };
-    const p0b = figure(m, s.player);
-    const a0 = foe ? figure(m, foe) : p0b;
+    const p0b = figure(s.player);
+    const a0 = foe ? figure(foe) : p0b;
     // a blow is one picture: the two of them and the red patch between
-    const holes = now.step === 'grant' ? [p0b] : now.step === 'dodge' ? [inflate({ x0: Math.min(a0.x0, p0b.x0), y0: Math.min(a0.y0, p0b.y0), x1: Math.max(a0.x1, p0b.x1), y1: Math.max(a0.y1, p0b.y1) }, 24)] : [a0, p0b, ...(bubble ? [boxOf(bubble, 8)] : [])];
+    const holes = now.step === 'grant' ? [p0b] : now.step === 'dodge' ? [inflate({ x0: Math.min(a0.x0, p0b.x0), y0: Math.min(a0.y0, p0b.y0), x1: Math.max(a0.x1, p0b.x1), y1: Math.max(a0.y1, p0b.y1) }, 24)] : [a0, p0b, ...(says ? [onScreen(says, 8)] : [])];
     const edges = [...holes, pad].flatMap((b) => [b.x0, b.y0, b.x1, b.y1]);
     const was = now.drawn;
     if (was.length === edges.length && edges.every((v, i) => Math.abs(v - (was[i] ?? 0)) < 9)) return; // a bubble breathes: the windows do not follow it
@@ -217,7 +220,7 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
     const windows = joinWindows(holes);
     const alone = !windows.some((b) => overlaps(b, disc)); // a figure under the pad: the two share a window
     const cuts = (alone ? [...windows.map(cut), wobblyCircle(pen, cx, cy, r, 12, 0.03)] : joinWindows([...holes, disc]).map(cut)).join('');
-    const a = signs ? boxOf(signs) : holes[0];
+    const a = signs ? onScreen(signs) : holes[0];
     const from = a ? { x: (a.x0 + a.x1) / 2, y: (a.y0 + a.y1) / 2 } : { x: cx, y: cy };
     const sign = now.step === 'claim' ? now.pad.querySelector('.pad-sign') : null;
     const b = sign ? boxOf(sign) : pad;

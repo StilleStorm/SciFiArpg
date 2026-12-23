@@ -23,6 +23,7 @@ import { avoidBoxesTiered, inflate, type Box } from './keepOut';
 import { readableUnits, viewZoom } from './camera';
 import { drawIn, marginNote, stamp } from './ink';
 import { syncStatusMarkers } from './statusMarkers';
+import { wordsWidth } from './boxes';
 import { ARG_CLASS, ARG_SIGN } from './palette';
 import { el, n2, wobblyCircle } from './svg';
 import { easeOut, tween } from './tween';
@@ -574,13 +575,7 @@ function eliteRule(half: number, feet = 0): string {
 /** The longest typed width among `texts`, or 0 while the page has not laid them out yet. */
 function typedWidth(texts: Iterable<SVGTextElement>): number {
   let w = 0;
-  for (const tx of texts) {
-    try {
-      w = Math.max(w, tx.getComputedTextLength());
-    } catch {
-      return 0;
-    }
-  }
+  for (const tx of texts) w = Math.max(w, wordsWidth(tx));
   return w;
 }
 
@@ -1536,12 +1531,10 @@ const OFF_TOPIC_HALF_W = 44;
  * Where "nie na temat" goes: beside the figure, level with its middle, never on it (on a boss it hid the head and the bubble).
  * The side toward the middle of the view, so it is not cut at the edge. Read once per note from the figure's state, never per frame.
  */
-function offTopicSpot(id: number, x: number, y: number): { x: number; y: number } {
+function offTopicSpot(id: number, x: number, y: number, mid: number): { x: number; y: number } {
   const g = document.querySelector<SVGGElement>(`[data-kind="enemy"][data-id="${id}"]`);
   const st = g ? states.get(g) : undefined;
   if (!st) return { x: x + 6, y: y - 34 };
-  const vb = g?.ownerSVGElement?.viewBox.baseVal;
-  const mid = vb && vb.width > 0 ? vb.x + vb.width / 2 : x;
   const side = x > mid ? -1 : 1;
   return { x: x + side * (st.hw + 10 + OFF_TOPIC_HALF_W), y: y + (st.top + st.feet) / 2 };
 }
@@ -1551,7 +1544,8 @@ const OFF_TOPIC_EVERY_MS = 1400;
 let lastOffTopic = -OFF_TOPIC_EVERY_MS;
 
 /** Marginal notes and stamps that belong to enemies: "nie na temat", "ESKALACJA". Returns an unsubscribe. */
-export function bindEnemyFx(bus: Bus): () => void {
+/** `midX`: the middle of the view, page units (render/camera.ts). */
+export function bindEnemyFx(bus: Bus, midX: () => number): () => void {
   const rng = createRng(0xe4e);
   const offs = [
     bus.on('dispute:answer', () => (lastOffTopic = performance.now())), // one of them was answered: that is the news
@@ -1559,7 +1553,7 @@ export function bindEnemyFx(bus: Bus): () => void {
       const now = performance.now();
       if (now - lastOffTopic < OFF_TOPIC_EVERY_MS) return;
       lastOffTopic = now;
-      const at = offTopicSpot(ev.id, ev.x, ev.y);
+      const at = offTopicSpot(ev.id, ev.x, ev.y, midX());
       marginNote(t('combat.offTopic'), at.x, at.y, rng.range(-6, 4), 1100);
     }),
     bus.on('enemy:escalated', (ev) => {

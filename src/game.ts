@@ -71,7 +71,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
   const hero = createHeroLayer({ root: stage.ui, bus, views, input, getState: () => state });
   bindHeroFx(bus, stage.fx);
   const ultFx = createUltFx(stage.fx);
-  bindEnemyFx(bus);
+  bindEnemyFx(bus, () => camera.view.x + camera.w / 2);
   const exits = createExitReveal(stage.page);
   const headerYield = createHeaderYield(stage.page);
   const propYield = createPropYield(stage.page);

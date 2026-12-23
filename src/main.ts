@@ -18,6 +18,7 @@ import { cssToWorld } from './render/keepOut';
 import { setFloor, type Taken } from './render/quiet';
 import { installPaper } from './render/paper';
 import { stationArt } from './render/stations';
+import { setUpEasel } from './render/easel/setup';
 import { getStage, setTheme } from './render/stage';
 import { tickTweens } from './render/tween';
 import { bindAutosave, savable, settleRun, withBookmark, withCharacter, withoutBookmark } from './save/autosave';
@@ -106,6 +107,7 @@ const bus = createBus();
  */
 const bounds = { w: PAGE_W, h: PAGE_H };
 const camera = createCamera(stage.svg, bounds, stage.ground);
+const easel = setUpEasel(stage, camera);
 camera.resize();
 let meta = loadMeta();
 let screen: Screen = 'title';
@@ -835,6 +837,7 @@ const lessons = createLessons(stage.ui, () => stage.fx, {
   },
   steering: () => effectiveSteering(meta.settings, currentOrient()),
   desk: () => matchMedia('(hover: hover) and (pointer: fine)').matches,
+  toScreen: (x, y) => camera.worldToScreen(x, y),
 });
 bus.on('footnote', (e) => printNote(e.text, e.correction === true)); // the finale's duel of footnotes prints its corrections as corrections
 bus.on('footnote:retract', () => void footnotes.retract()); // Cofnięcie zgłoszenia withdraws the slip's last line
@@ -892,6 +895,7 @@ const loop = createLoop({
     audio.frame();
     if (live() && game.state) hud.update(game.state);
     syncBaseMenu();
+    easel?.frame();
   },
 });
 
@@ -1313,6 +1317,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('resize', () => {
   camera.resize();
+  easel?.resize();
   hud.invalidate();
 });
 

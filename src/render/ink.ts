@@ -12,6 +12,7 @@ import { tear } from './tear';
 import { isWashPath } from './wash';
 import { readableUnits } from './camera';
 import { settle } from './quiet';
+import { pageBox, type Box } from './boxes';
 
 let fxLayer: SVGGElement | null = null;
 const fx = (): SVGGElement => must(fxLayer, 'ink layer (call initInk first)');
@@ -106,34 +107,12 @@ export function eraseOut(g: Element, ms: number, delay = 0, done?: () => void): 
 
 // ---------- strike ----------
 
-/** A figure's box in world units. */
-export interface Box {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
+export type { Box } from './boxes';
 
 /** The body alone: an enemy's bubbles and plates are not what is crossed out. */
 function worldBox(g: SVGGElement): Box {
   const body = g.querySelector<SVGGElement>('[data-part="fig"]') ?? g;
-  const bb = body.getBBox();
-  const layer = (g.parentNode as SVGGElement | null)?.getCTM?.();
-  const own = body.getCTM();
-  const m = layer && own ? layer.inverse().multiply(own) : undefined;
-  const corners: [number, number][] = [
-    [bb.x, bb.y],
-    [bb.x + bb.width, bb.y],
-    [bb.x, bb.y + bb.height],
-    [bb.x + bb.width, bb.y + bb.height],
-  ];
-  const xs: number[] = [];
-  const ys: number[] = [];
-  for (const [x, y] of corners) {
-    xs.push(m ? m.a * x + m.c * y + m.e : x);
-    ys.push(m ? m.b * x + m.d * y + m.f : y);
-  }
-  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  return pageBox(body) ?? { x0: 0, y0: 0, x1: 0, y1: 0 };
 }
 
 function inkLine(d: string, cls: string): SVGPathElement {
@@ -341,11 +320,11 @@ export function stampSize(text: string, size = 17): { w: number; h: number } {
 /** A stamp is slammed at a slant of up to this many degrees either way. */
 export const STAMP_TILT_DEG = 7;
 
-/** The stamps lying under a screen rectangle give way (the riposte has the floor): they fade at once. */
-export function hushStamps(r: { left: number; right: number; top: number; bottom: number }): void {
+/** The stamps lying under a box of the page give way (the riposte has the floor): they fade at once. */
+export function hushStamps(r: Box): void {
   for (const place of pageStamps) {
-    const b = place.getBoundingClientRect();
-    if (b.right < r.left || b.left > r.right || b.bottom < r.top || b.top > r.bottom) continue;
+    const b = pageBox(place);
+    if (!b || b.x1 < r.x0 || b.x0 > r.x1 || b.y1 < r.y0 || b.y0 > r.y1) continue;
     pageStamps.delete(place);
     tween(160, (p) => (place.style.opacity = String(1 - p)), { done: () => place.remove() });
   }

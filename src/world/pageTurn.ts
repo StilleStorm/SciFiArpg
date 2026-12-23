@@ -261,8 +261,8 @@ export function bindPageTurn(bus: Bus, deps: TurnDeps): () => void {
   return bus.on('page:turn', (e) => {
     const s = deps.getState();
     if (!s) return;
-    const oldView = (stage.svg.getAttribute('viewBox') ?? '0 0 390 844').split(' ').map(Number);
-    const [ox = 0, oy = 0, vw = 390, vh = 844] = oldView;
+    const { x: ox, y: oy } = camera.view;
+    const [vw, vh] = [camera.w, camera.h];
 
     // 1. A copy of the old sheet (paper and drawings), kept as it looked.
     const sheet = el('g', { class: 'swept' });
@@ -292,8 +292,9 @@ export function bindPageTurn(bus: Bus, deps: TurnDeps): () => void {
     camera.snap(s.player.x, s.player.y);
     camera.apply();
     const ink = drawPage(stage.page, s.page, headerFor(s, headerFrame(camera)));
-    const [nx = 0, ny = 0] = (stage.svg.getAttribute('viewBox') ?? '0 0 0 0').split(' ').map(Number);
+    const { x: nx, y: ny } = camera.view;
     stage.svg.insertBefore(sheet, stage.fx.nextSibling);
+    camera.apply(); // the stage shows the old sheet now: it takes the view
 
     // 3. The old sheet is put back where it was on the screen, then swept to the left like a page.
     const dx = nx - ox;

@@ -1,0 +1,55 @@
+/**
+ * The easel set up over the page (see easel.ts). `#rysunki` in the address leaves the drawings to the browser, as they were before the
+ * easel: the picture the easel is compared with (scripts/easel-diff.mjs). In a scripted browser the drawings stay laid out under the
+ * canvas, unseen, so that a test can ask where a figure or a bubble stands; `#plotno` leaves that out too, as on a player's phone.
+ */
+import { setBoxSource } from '../boxes';
+import type { Camera } from '../camera';
+import type { Stage } from '../stage';
+import { createEasel, type Easel } from './easel';
+
+/** Device pixels per css px the figures are painted at, at most: on the densest phones more is not seen, only paid for. */
+const DENSITY_MAX = 2.5;
+
+export interface EaselSet {
+  readonly easel: Easel;
+  frame(): void;
+  resize(): void;
+}
+
+export function setUpEasel(stage: Stage, camera: Camera): EaselSet | null {
+  const root = document.documentElement;
+  if (location.hash === '#rysunki') return null;
+  const measured = navigator.webdriver && location.hash !== '#plotno';
+  let easel: Easel;
+  try {
+    easel = createEasel([stage.world, stage.fx]);
+  } catch {
+    return null; // no canvas to be had: the browser shows the drawings itself
+  }
+  stage.svg.before(easel.el);
+  root.dataset['easel'] = measured ? 'measured' : 'on';
+  if (!measured) camera.idle = () => stage.svg.lastElementChild === stage.fx; // but for the old sheet of a page turn, which is laid over everything
+  setBoxSource((n) => easel.boxOf(n));
+  const resize = (): void => easel.resize(window.innerWidth, window.innerHeight, Math.min(DENSITY_MAX, window.devicePixelRatio || 1));
+  resize();
+  // what the drawings take their colours from: the edition (day, night) and the ground of the place
+  const inks = (): string => `${root.dataset['theme'] ?? ''}|${['--ground-day', '--shade-day', '--ts'].map((v) => root.style.getPropertyValue(v)).join('|')}`;
+  let was = inks();
+  new MutationObserver(() => {
+    const now = inks();
+    if (now === was) return; // the height of a footnote, say
+    was = now;
+    easel.restyle();
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => easel.restyle());
+  document.fonts.addEventListener('loadingdone', () => easel.restyle());
+  return {
+    easel,
+    resize,
+    frame() {
+      const v = camera.view;
+      easel.paint({ x: v.x, y: v.y, k: v.k * easel.density });
+    },
+  };
+}

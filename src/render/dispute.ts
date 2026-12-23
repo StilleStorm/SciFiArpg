@@ -10,6 +10,7 @@ import type { RunState } from '../world/run';
 import { readableUnits, freeViewRect, keepOutBlocks, type Camera } from './camera';
 import { wrapClaim } from './enemyFigures';
 import { setReply } from './bubbleFocus';
+import { pageBox } from './boxes';
 import { hushStamps, marginNote } from './ink';
 import { avoidBoxes, type Box, overlaps } from './keepOut';
 import { drawBalloon } from './balloon';
@@ -110,7 +111,8 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     now = { g, w, h, head, below, cancel: () => { stopIn(); stopOut(); } };
     place(now, s);
     deps.layer().append(g);
-    hushStamps(g.getBoundingClientRect());
+    const lies = pageBox(g);
+    if (lies) hushStamps(lies);
   };
 
   bus.on('dispute:answer', (e) => {

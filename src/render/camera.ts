@@ -95,6 +95,11 @@ export interface Camera {
   /** Write the view to the DOM. */
   apply(): void;
   screenToWorld(clientX: number, clientY: number): Vec;
+  worldToScreen(x: number, y: number): Vec;
+  /** The view as it was last applied: its corner in world units (set on whole device pixels) and css px per unit. */
+  readonly view: { readonly x: number; readonly y: number; readonly k: number };
+  /** While this says so the stage shows nothing of its own (the easel does), and moving its `viewBox` would only make the browser lay it out for nobody. */
+  idle: () => boolean;
 }
 
 const n3 = (v: number): string => String(Math.round(v * 1000) / 1000);
@@ -105,6 +110,8 @@ export function createCamera(
   ground?: SVGSVGElement,
 ): Camera {
   let lastView = '';
+  let shownView = '';
+  const now = { x: 0, y: 0, k: 1 };
   let lastSheet = '';
   /** The window as it was at the last `resize()`: asking for `innerWidth` in the frame makes the browser lay the screen out at once. */
   let winW = Math.max(1, typeof window === 'undefined' ? MIN_VIEW_W : window.innerWidth);
@@ -121,6 +128,8 @@ export function createCamera(
     leastW: 0,
     rest: null,
     bounds,
+    view: now,
+    idle: () => false,
     resize() {
       setViewSize(viewSizeFor(window.innerWidth, window.innerHeight, cam.least, cam.leastW));
       winW = Math.max(1, window.innerWidth);
@@ -148,9 +157,15 @@ export function createCamera(
       const k = winW / cam.w;
       const [px, py] = [toDevice(left * k), toDevice(top * k)];
       const view = `${n3(px / k)} ${n3(py / k)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`;
+      now.x = px / k;
+      now.y = py / k;
+      now.k = k;
+      if (view !== shownView && !cam.idle()) {
+        shownView = view;
+        svg.setAttribute('viewBox', view);
+      }
       if (view !== lastView) {
         lastView = view;
-        svg.setAttribute('viewBox', view);
         if (ground) ground.style.transform = `translate(${n3(-GROUND_MARGIN * k - px)}px, ${n3(-GROUND_MARGIN * k - py)}px)`;
       }
       const sheet = `${bounds.w} ${bounds.h} ${k}`;
@@ -163,10 +178,10 @@ export function createCamera(
       }
     },
     screenToWorld(clientX, clientY) {
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return { x: cam.x, y: cam.y };
-      const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
-      return { x: p.x, y: p.y };
+      return { x: now.x + clientX / now.k, y: now.y + clientY / now.k };
+    },
+    worldToScreen(x, y) {
+      return { x: (x - now.x) * now.k, y: (y - now.y) * now.k };
     },
   };
   return cam;
