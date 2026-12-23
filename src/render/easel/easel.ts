@@ -144,6 +144,8 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
 
   // ---------- the account of the drawings ----------
 
+  const blank = {} as Look;
+
   const shapeOf = (node: SVGElement): Shape | null => {
     let d: string;
     switch (node.tagName) {
@@ -199,6 +201,7 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
   }
 
   function ink(it: Item): void {
+    if (it.look !== blank && !it.el.isConnected) return; // taken off the page since: it keeps the look it had
     const css = it.el.getAttribute('style') ?? '';
     const { rest, hand } = splitStyle(css, it.kind === 'g');
     const k = looks.of(it.el, it.up ? it.up.id : -1 - layers.indexOf(it.el as SVGGElement), rest, hand !== null);
@@ -229,7 +232,6 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
     } else if (it.kind === 'text') it.words = wordsOf(it);
   }
 
-  const blank = {} as Look;
   function account(node: SVGElement, up: Item | null, root: Root | null): Item {
     const kind = KINDS[node.tagName] ?? 'none';
     const it: Item = { el: node, kind, up, root: root as unknown as Root, id: 0, look: blank, hand: null, rest: '', attrAlpha: null, attrDashAt: null, m: null, kids: null, shape: null, unit: 1, words: null };

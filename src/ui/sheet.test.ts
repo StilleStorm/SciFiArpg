@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cutEdge, isGhostOf, runsOn, type GuardNode, type Press } from './sheet';
+import { controlOf, cutEdge, isGhostOf, runsOn, type GuardNode, type Press } from './sheet';
 
 /** A tiny tree: nodes know their parent; `contains` walks up from the other node. */
 class N implements GuardNode {
@@ -44,6 +44,25 @@ describe('isGhostOf', () => {
     const deskLine = new N(stage);
     expect(isGhostOf(p, deskLine, 150)).toBe(true);
     expect(isGhostOf(p, stage, 150)).toBe(false); // an old ancestor may still take it
+  });
+
+  it('takes a press on one word of a button for a press on the button: the click may come to its other word', () => {
+    class Part extends N {
+      constructor(parent: N | null, readonly control: boolean) {
+        super(parent);
+      }
+      closest(): Part | null {
+        for (let n: N | null = this; n; n = n.parent) if (n instanceof Part && n.control) return n;
+        return null;
+      }
+    }
+    const btn = new Part(stage, true);
+    const name = new Part(btn, false);
+    const what = new Part(btn, false);
+    expect(controlOf(what)).toBe(btn);
+    expect(isGhostOf(pressOf(controlOf(what)), name, 150)).toBe(false);
+    const loose = new Part(stage, false);
+    expect(controlOf(loose)).toBe(loose);
   });
 
   it('honours everything after the tail, before the finger is up and without a press', () => {

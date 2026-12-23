@@ -176,6 +176,11 @@ export function isGhostOf<N extends GuardNode>(press: Press<N> | null, target: N
   return !press.path.includes(target);
 }
 
+/** What a press on `el` presses: the whole control it is a part of, or the element itself. */
+export function controlOf<E extends { closest(selector: string): E | null }>(el: E): E {
+  return el.closest('button, a, label, select, summary, [role="button"]') ?? el;
+}
+
 /**
  * A finger that opens a sheet on pointerdown (the Pauza note, a station tapped in tap mode) is still on the glass when the
  * sheet appears. The browser then sends the compatibility mousedown / mouseup / click of that same tap to whatever is under
@@ -185,11 +190,14 @@ export function isGhostOf<N extends GuardNode>(press: Press<N> | null, target: N
  * The click a tap leaves behind can carry detail 0 (Chromium's touch emulation sends it alone, after the pointerup), so detail
  * says nothing.
  * Returns the function that takes the guard off.
+ *
+ * A press on a word inside a button is a press on the button: a phone's browser may send the click to the button's other word
+ * (it moves a tap to the middle of what it thinks was meant), and that click is no ghost.
  */
 export function guardGhostClicks(doc: Document = document): () => void {
   let press: Press<Node> | null = null;
   const onDown = (ev: Event): void => {
-    const pressed = ev.target instanceof Node ? ev.target : null;
+    const pressed = ev.target instanceof Element ? controlOf(ev.target) : ev.target instanceof Node ? ev.target : null;
     const path = ev.composedPath().filter((n): n is Node => n instanceof Node);
     press = pressed ? { pressed, path, upAt: Infinity } : null;
   };

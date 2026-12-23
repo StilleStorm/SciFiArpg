@@ -6,6 +6,7 @@
 // the finale, stops, levels, the office; all: everything in one process; unset: the three parts at once).
 import { levelLeg } from './smoke-level.mjs';
 import { lessonLeg } from './smoke-lesson.mjs';
+import { newcomerLeg } from './smoke-newcomer.mjs';
 import { officeLeg } from './smoke-office.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -4055,6 +4056,7 @@ try {
   await officeLeg({ browser, BASE, UA, check, problems, sleep });
   // ---------- 6o. Pouczenie: the first claim holds the world until it is answered (scripts/smoke-lesson.mjs) ----------
   await lessonLeg({ browser, BASE, UA, check, problems, sleep });
+  await newcomerLeg({ browser, BASE, UA, check, problems, sleep });
 
   }
 
