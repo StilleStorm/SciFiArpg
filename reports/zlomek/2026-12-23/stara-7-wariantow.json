@@ -1,0 +1,248 @@
+{
+ "browser": {
+  "Android-Package": "com.android.chrome",
+  "Browser": "Chrome/159.0.8154.112",
+  "File-Path-Style": "posix",
+  "Protocol-Version": "1.3",
+  "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  "V8-Version": "15.9.128.73",
+  "WebKit-Version": "537.36 (@320e043c27115e490236803d38a3bac84239eff5)",
+  "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/browser"
+ },
+ "about": {
+  "agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  "width": 787,
+  "height": 243,
+  "dpr": 2.75,
+  "cores": 8,
+  "memory": 8,
+  "installed": false,
+  "gpu": "ANGLE (Qualcomm, Adreno (TM) 642L, OpenGL ES 3.2)"
+ },
+ "results": [
+  {
+   "variant": "as-is",
+   "fight": {
+    "walked": 952,
+    "foes": 40,
+    "phase": "run",
+    "left": 35
+   },
+   "frames": 100,
+   "fps": 12.5,
+   "median": 66.2,
+   "p90": 132,
+   "p99": 165.6,
+   "worst": 165.6,
+   "over34ms": 95,
+   "dropped": 402,
+   "layerChanges": 45,
+   "layersMin": 17,
+   "layersMax": 35,
+   "msPerFrame": {
+    "RasterTask": 5.94,
+    "FireAnimationFrame": 11.86,
+    "FunctionCall": 11.74,
+    "GPUTask": 77.44,
+    "UpdateLayoutTree": 1.36,
+    "Layout": 4.69,
+    "PrePaint": 1.97,
+    "Paint": 5.71,
+    "Layerize": 1.02,
+    "Commit": 0.59
+   }
+  },
+  {
+   "variant": "no-anim",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 485,
+   "fps": 60.6,
+   "median": 16.5,
+   "p90": 16.6,
+   "p99": 16.7,
+   "worst": 16.8,
+   "over34ms": 0,
+   "dropped": 8,
+   "layerChanges": 1,
+   "layersMin": 16,
+   "layersMax": 17,
+   "msPerFrame": {
+    "Layout": 0.02,
+    "UpdateLayoutTree": 0.09,
+    "PrePaint": 0.06,
+    "Paint": 0.13,
+    "Layerize": 0.04,
+    "Commit": 0.49,
+    "FireAnimationFrame": 3.58,
+    "FunctionCall": 3.3,
+    "RasterTask": 0.05,
+    "GPUTask": 0.44
+   }
+  },
+  {
+   "variant": "fixed-layers",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 480,
+   "fps": 60,
+   "median": 16.5,
+   "p90": 16.6,
+   "p99": 16.7,
+   "worst": 33.2,
+   "over34ms": 0,
+   "dropped": 10,
+   "layerChanges": 0,
+   "layersMin": 19,
+   "layersMax": 19,
+   "msPerFrame": {
+    "UpdateLayoutTree": 0.11,
+    "Layout": 0.02,
+    "PrePaint": 0.06,
+    "Paint": 0.14,
+    "Layerize": 0.04,
+    "Commit": 0.49,
+    "FireAnimationFrame": 3.48,
+    "FunctionCall": 3.21,
+    "RasterTask": 0.13,
+    "GPUTask": 0.34
+   }
+  },
+  {
+   "variant": "no-hatch-no-mask",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 483,
+   "fps": 60.4,
+   "median": 16.5,
+   "p90": 16.6,
+   "p99": 16.6,
+   "worst": 33.2,
+   "over34ms": 0,
+   "dropped": 9,
+   "layerChanges": 5,
+   "layersMin": 16,
+   "layersMax": 25,
+   "msPerFrame": {
+    "UpdateLayoutTree": 0.07,
+    "Layout": 0.02,
+    "PrePaint": 0.06,
+    "Paint": 0.13,
+    "Layerize": 0.06,
+    "Commit": 0.47,
+    "FireAnimationFrame": 3.55,
+    "FunctionCall": 3.27,
+    "RasterTask": 0.08,
+    "GPUTask": 0.47
+   }
+  },
+  {
+   "variant": "half-size",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 484,
+   "fps": 60.5,
+   "median": 16.6,
+   "p90": 16.6,
+   "p99": 16.7,
+   "worst": 19,
+   "over34ms": 0,
+   "dropped": 8,
+   "layerChanges": 4,
+   "layersMin": 13,
+   "layersMax": 22,
+   "msPerFrame": {
+    "UpdateLayoutTree": 0.06,
+    "Layout": 0.02,
+    "PrePaint": 0.06,
+    "Paint": 0.14,
+    "Layerize": 0.04,
+    "Commit": 0.45,
+    "RasterTask": 0.08,
+    "FireAnimationFrame": 3.39,
+    "FunctionCall": 3.11,
+    "GPUTask": 0.4
+   }
+  },
+  {
+   "variant": "no-world",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 485,
+   "fps": 60.6,
+   "median": 16.5,
+   "p90": 16.6,
+   "p99": 16.7,
+   "worst": 16.8,
+   "over34ms": 0,
+   "dropped": 8,
+   "layerChanges": 3,
+   "layersMin": 13,
+   "layersMax": 14,
+   "msPerFrame": {
+    "Layout": 0.02,
+    "UpdateLayoutTree": 0.08,
+    "PrePaint": 0.07,
+    "Paint": 0.02,
+    "Layerize": 0.04,
+    "Commit": 0.48,
+    "FireAnimationFrame": 3.62,
+    "FunctionCall": 3.34,
+    "RasterTask": 0.01,
+    "GPUTask": 0.16
+   }
+  },
+  {
+   "variant": "no-hud",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 478,
+   "fps": 59.8,
+   "median": 16.5,
+   "p90": 16.6,
+   "p99": 16.7,
+   "worst": 66,
+   "over34ms": 1,
+   "dropped": 12,
+   "layerChanges": 4,
+   "layersMin": 12,
+   "layersMax": 21,
+   "msPerFrame": {
+    "UpdateLayoutTree": 0.05,
+    "Layout": 0.01,
+    "PrePaint": 0.06,
+    "Paint": 0.1,
+    "Layerize": 0.05,
+    "Commit": 0.5,
+    "FireAnimationFrame": 3.1,
+    "FunctionCall": 2.81,
+    "RasterTask": 0.14,
+    "GPUTask": 0.36
+   }
+  }
+ ]
+}

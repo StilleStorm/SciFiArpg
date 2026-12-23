@@ -1,0 +1,88 @@
+{
+ "browser": {
+  "Android-Package": "com.android.chrome",
+  "Browser": "Chrome/159.0.8154.112",
+  "File-Path-Style": "posix",
+  "Protocol-Version": "1.3",
+  "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  "V8-Version": "15.9.128.73",
+  "WebKit-Version": "537.36 (@320e043c27115e490236803d38a3bac84239eff5)",
+  "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/browser"
+ },
+ "about": {
+  "agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+  "width": 787,
+  "height": 243,
+  "dpr": 2.75,
+  "cores": 8,
+  "memory": 8,
+  "installed": false,
+  "gpu": "ANGLE (Qualcomm, Adreno (TM) 642L, OpenGL ES 3.2)"
+ },
+ "results": [
+  {
+   "variant": "as-is",
+   "fight": {
+    "walked": 1052,
+    "foes": 40,
+    "phase": "run",
+    "left": 36
+   },
+   "frames": 110,
+   "fps": 13.8,
+   "median": 66.2,
+   "p90": 99.3,
+   "p99": 115.8,
+   "worst": 132.3,
+   "over34ms": 108,
+   "dropped": 394,
+   "layerChanges": 42,
+   "layersMin": 18,
+   "layersMax": 35,
+   "msPerFrame": {
+    "UpdateLayoutTree": 1.35,
+    "Layout": 4.51,
+    "PrePaint": 1.87,
+    "Paint": 5.68,
+    "Layerize": 0.98,
+    "Commit": 0.59,
+    "FireAnimationFrame": 11.81,
+    "FunctionCall": 11.71,
+    "RasterTask": 4.96,
+    "GPUTask": 71.88
+   }
+  },
+  {
+   "variant": "no-world",
+   "fight": {
+    "walked": 0,
+    "foes": 8,
+    "phase": "run",
+    "left": 8
+   },
+   "frames": 483,
+   "fps": 60.4,
+   "median": 16.6,
+   "p90": 16.6,
+   "p99": 16.7,
+   "worst": 16.9,
+   "over34ms": 0,
+   "dropped": 8,
+   "layerChanges": 3,
+   "layersMin": 13,
+   "layersMax": 14,
+   "msPerFrame": {
+    "UpdateLayoutTree": 0.1,
+    "Layout": 0.02,
+    "PrePaint": 0.07,
+    "Paint": 0.03,
+    "Layerize": 0.04,
+    "Commit": 0.58,
+    "FireAnimationFrame": 3.85,
+    "FunctionCall": 3.55,
+    "RasterTask": 0.01,
+    "GPUTask": 0.15
+   }
+  }
+ ]
+}
