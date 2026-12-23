@@ -330,6 +330,8 @@ export interface EntryView {
   locked: boolean;
   /** "Wymaga uprawnien: urzadzenia" for gated entries (shown also when the permission is held). */
   requires: string | null;
+  /** What its picture shows (ui/updateArt.ts). */
+  art: { hero: HeroId; type?: DamageType; skill?: SkillIndex; passive?: boolean; stat?: string };
 }
 
 const ROMAN = ['', 'I', 'II', 'III'] as const;
@@ -342,7 +344,7 @@ export function entryView(s: RunState, entry: OfferEntry): EntryView {
   const def = upgradeById(heroId, entry.id);
   const fam = def ? requirementOf(def, entry.rank, heroId) : undefined;
   const requires = fam ? t('forms.update.requires', { family: t(`forms.update.family.${fam}`) }) : null;
-  const base = { id: entry.id, locked: !hasPermission(s, fam), requires };
+  const base = { id: entry.id, locked: !hasPermission(s, fam), requires, art: { hero: heroId } };
   if (!def) return { ...base, title: entry.id, desc: '', tag: '' };
   if (def.kind === 'skill' && def.slot !== undefined) {
     const sk = skillAt(heroDef(heroId), def.slot);
@@ -350,6 +352,7 @@ export function entryView(s: RunState, entry: OfferEntry): EntryView {
     return {
       ...base,
       title: fresh ? t('forms.update.newSkill', { skill: t(sk.nameKey) }) : t('forms.update.skillRank', { skill: t(sk.nameKey), rank: ROMAN[entry.rank] ?? String(entry.rank) }),
+      art: { hero: heroId, type: sk.type, skill: def.slot },
       desc: fresh ? t(sk.descKey) : t('forms.update.skillRankDesc'),
       tag: t('forms.update.tag.skill', { type: t(`heroes.types.${sk.type}`) }),
     };
@@ -362,6 +365,7 @@ export function entryView(s: RunState, entry: OfferEntry): EntryView {
     return {
       ...base,
       title: t('forms.update.paragraph.title', { skill: t(sk.nameKey), n: p.n, name: para ? t(para.nameKey) : '' }),
+      art: { hero: heroId, type: sk.type, skill: p.skill },
       desc: para ? t(para.descKey) : '',
       tag: t('forms.update.tag.paragraph'),
     };
@@ -369,6 +373,7 @@ export function entryView(s: RunState, entry: OfferEntry): EntryView {
   if (def.kind === 'passive') {
     return {
       ...base,
+      art: { hero: heroId, passive: true },
       title: t(`forms.update.passive.${heroId}.${def.n ?? 1}.name`),
       desc: t(`forms.update.passive.${heroId}.${def.n ?? 1}.desc`),
       tag: t('forms.update.tag.passive'),
@@ -376,6 +381,7 @@ export function entryView(s: RunState, entry: OfferEntry): EntryView {
   }
   return {
     ...base,
+    art: { hero: heroId, stat: def.id, ...(def.type ? { type: def.type } : {}) },
     title: t(`forms.update.stat.${def.id}.name`),
     desc: t(`forms.update.stat.${def.id}.desc`),
     tag: t('forms.update.tag.stat'),

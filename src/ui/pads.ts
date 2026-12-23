@@ -109,7 +109,7 @@ let frame = 0;
 const GLYPH_THIN = 0.9;
 
 /** Strokes of a pad glyph (heroes/module.ts `HeroPadGlyphs`): "~" in front draws it dotted, "'" in the thin pen, "#" filled with ink. */
-function drawGlyph(g: SVGGElement, strokes: readonly string[]): void {
+export function drawGlyph(g: SVGGElement, strokes: readonly string[]): void {
   g.replaceChildren(
     ...strokes.map((d) => {
       const mark = d.charAt(0);

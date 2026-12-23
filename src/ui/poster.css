@@ -517,8 +517,32 @@
   font-size: 17px;
   line-height: 1.22;
 }
+.sheet .entry {
+  grid-template-columns: 34px auto 1fr;
+  column-gap: 12px;
+}
 .sheet .entry.picked {
-  background: var(--egz);
+  background: #ffe7cf;
+  outline: 5px solid var(--accent);
+  outline-offset: -5px;
+}
+.entry-art {
+  width: 74px;
+  height: 74px;
+  align-self: center;
+  background: var(--arg, #e4d9bd);
+  border: 2.5px solid var(--ink);
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: hidden;
+}
+.entry-art .ground-shade {
+  display: none;
+}
+.entry.locked .entry-art {
+  opacity: 0.45;
 }
 /* the user profile: the hero first, as a poster */
 .profile .avatar {
@@ -1048,6 +1072,10 @@
     display: grid;
     grid-template-columns: 1fr auto;
     column-gap: 10px;
+  }
+  .entry-art {
+    width: 56px;
+    height: 56px;
   }
   .sheet .entry .title {
     font-size: 14.5px;

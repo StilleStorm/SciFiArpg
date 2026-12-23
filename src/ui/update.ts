@@ -7,6 +7,7 @@ import { stamp } from '../render/ink';
 import { el, n2 } from '../render/svg';
 import { tween } from '../render/tween';
 import { h } from './dom';
+import { entryArt } from './updateArt';
 import type { EntryView } from '../progression/update';
 import type { RunState } from '../world/run';
 import './forms.css';
@@ -100,7 +101,7 @@ export function createUpdateForm(root: HTMLElement): UpdateForm {
       const body = h('div', 'body-col');
       body.append(h('div', 'title', e.title), h('div', 'desc', e.desc), h('div', 'tag', e.tag));
       if (e.requires) body.append(h('div', 'req', e.requires));
-      row.append(sec, body);
+      row.append(sec, entryArt(e.art), body);
       if (e.locked) {
         const spot = el('svg', { class: 'stamp-spot', style: 'left:58%;top:50%', 'aria-hidden': 'true' });
         const g = el('g', {});

@@ -648,6 +648,8 @@ Slots: **broń**, **nakrycie głowy**, **odzież**, **przyrząd** (instrument/tr
 - **The townsfolk of the base** (`render/townsfolk.ts`): a queue for the sign that says KOLEJKA, whose first reads it and goes to the end,
   and two strollers; they speak now and then (`screens.base.queue.*`), block nobody and carry no state.
 
+- **An update is chosen by its picture** (`ui/updateArt.ts`): the skill's pad drawing on its argument's colour, a shield for a resistance, the
+  hero for a trait. The picked card has a red edge (not yellow: yellow is an argument).
 - **The three deaths are drawn** (`ui/deathArt.ts`), the applicant's own figure down the left of the form: torn in two (zgłoszenie), on a
   closed arrow with the previous version (pętla), hung on a line by a peg (konto zawieszone, taken literally).
 

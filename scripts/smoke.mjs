@@ -737,7 +737,7 @@ try {
   await shot('07e-ultimate-ready');
   // the crowd of six speaks through three bubbles at most, every one inside the screen; the ready pad's word is ink, underlined in ink (S28: red only when the stamp lands)
   const crowd = await page.evaluate(() => {
-    const on = [...document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.comment):not(.bubble-off)')].filter((b) => b.childElementCount > 0);
+    const on = [...document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.bubble-off)')].filter((b) => b.childElementCount > 0);
     const out = on.filter((b) => {
       const r = b.getBoundingClientRect();
       return r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1;
@@ -759,7 +759,7 @@ try {
   const ultStamp = await page.evaluate(() => {
     const st = [...document.querySelectorAll('#fx .stamp-frame')].pop()?.getBoundingClientRect();
     const hero = document.querySelector('#world [data-kind="player"]')?.getBoundingClientRect();
-    const bubbles = document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.comment):not(.bubble-off)').length;
+    const bubbles = document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.bubble-off)').length;
     if (!st || !hero) return { missing: true };
     const hy = hero.top + hero.height / 2;
     return { clear: hy < st.top || hy > st.bottom, inside: st.left >= 0 && st.right <= innerWidth && st.top >= 0 && st.bottom <= innerHeight, bubbles };
@@ -1039,8 +1039,8 @@ try {
     };
     const first = await sporOpen(1, 40);
     check('the boss posts its first comment', first !== null && first.replies.length === 3, first ? first.commentKey : 'none');
-    const dom1 = await page.evaluate(() => ({ buttons: document.querySelectorAll('.spor-reply').length, bubble: document.querySelectorAll('.bubble.comment').length }));
-    check('three reply buttons and a comment bubble are on the page', dom1.buttons === 3 && dom1.bubble === 1, JSON.stringify(dom1));
+    const dom1 = await page.evaluate(() => ({ buttons: document.querySelectorAll('.spor-reply').length, bubble: document.querySelectorAll('.spor-ask q').length }));
+    check('three reply buttons and the comment over them are on the page', dom1.buttons === 3 && dom1.bubble === 1, JSON.stringify(dom1));
     await shot('09a-spor-prompt');
     if (first) {
       const wrong = [0, 1, 2].find((i) => i !== first.correct);
@@ -1067,7 +1067,7 @@ try {
       await page.click(`.spor-reply[data-reply="${second.correct}"]`);
       await sleep(250);
       const won = await page.evaluate(() => window.__game.spor.info());
-      const struck = await page.evaluate(() => document.querySelectorAll('.bubble.comment .strike').length);
+      const struck = await page.evaluate(() => document.querySelectorAll('.spor-ask.struck').length);
       check('the right reply opens the x2 window', won !== null && won.window > 0 && won.open === false, won ? won.window.toFixed(2) : 'none');
       check('the right reply strikes the comment through', struck === 1, String(struck));
       await shot('09c-spor-right');
@@ -2487,7 +2487,7 @@ try {
         if (info?.open && info.phase === 1) first = info;
         else await sleep(200);
       }
-      const bub = await ev(() => document.querySelector('.bubble.comment')?.textContent ?? '');
+      const bub = await ev(() => document.querySelector('.spor-ask q')?.textContent ?? '');
       const reps = await ev(() => [...document.querySelectorAll('.spor-reply')].map((n) => n.textContent ?? ''));
       check('S12 Spór: the planet comment (story.p1.boss.spor1) is posted with three replies, as text, not as keys', first !== null && first.commentKey === 'story.p1.boss.spor1.comment' && first.replies.every((r) => r.textKey.startsWith('story.p1.boss.spor1.reply.')) && bub.length > 10 && !/story\./.test(bub) && reps.length === 3 && reps.every((r) => r.length > 2 && !/story\./.test(r)), JSON.stringify({ key: first?.commentKey, bub, reps }));
       await shotOf(pp, 'S12-spor');
@@ -2658,7 +2658,7 @@ try {
         if (info?.open && info.phase === 1) first = info;
         else await sleep(200);
       }
-      const bub = await ev(() => document.querySelector('.bubble.comment')?.textContent ?? '');
+      const bub = await ev(() => document.querySelector('.spor-ask q')?.textContent ?? '');
       check('S13 Spór: the planet 2 comment (story.p2.boss.spor1) is posted as text, and the right reply is the egzystencjalny one', first !== null && first.commentKey === 'story.p2.boss.spor1.comment' && /nowa wersja/.test(bub) && first.replies[first.correct].textKey.endsWith('.egzystencjalny'), JSON.stringify({ key: first?.commentKey, bub, right: first ? first.replies[first.correct].textKey : null }));
     }
     await qctx.close();
@@ -3821,7 +3821,7 @@ try {
       const p1 = await ev(() => {
         const h = window.__game;
         const notes = h.notes().map((n) => n.text);
-        return { key: h.spor.info()?.commentKey ?? null, bubble: [...document.querySelectorAll('.bubble.comment')].map((b) => b.textContent ?? '').join(' '), number: h.state().ticket.number, old: notes.some((x) => /^Zjawisko lokalne: urządzenie/.test(x)), fix: notes.some((x) => /^Sprostowanie: nie jest to zjawisko lokalne/.test(x)) };
+        return { key: h.spor.info()?.commentKey ?? null, bubble: [...document.querySelectorAll('.spor-ask q')].map((b) => b.textContent ?? '').join(' '), number: h.state().ticket.number, old: notes.some((x) => /^Zjawisko lokalne: urządzenie/.test(x)), fix: notes.some((x) => /^Sprostowanie: nie jest to zjawisko lokalne/.test(x)) };
       });
       check(`S15 ${hero}: phase 1 posts its Spór comment with the ticket number filled in, and the old note is followed by its correction`, p1.key === 'story.finale.phase1.spor.comment' && p1.bubble.includes(String(p1.number)) && !p1.bubble.includes('{') && p1.old && p1.fix, JSON.stringify({ key: p1.key, bubble: p1.bubble.slice(0, 40), old: p1.old, fix: p1.fix }));
       const face = await ev(() => {
