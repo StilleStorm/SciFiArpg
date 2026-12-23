@@ -114,7 +114,6 @@ function appeal(s: RunState, bus: Bus, n: number): void {
   }
   if (got.length === 0) return;
   bus.emit('instance:appeal', { n, count: got.length });
-  bus.emit('stamp', { text: t('combat.instance.appeal'), x: p.x, y: p.y - 130 });
   if (!s.devicesTold?.includes('apelacja')) {
     (s.devicesTold ??= []).push('apelacja');
     bus.emit('footnote', { text: t('combat.instance.appealNote') });

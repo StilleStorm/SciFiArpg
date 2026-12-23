@@ -48,7 +48,6 @@ export function takePotwierdzenie(s: RunState, bus: Bus, _k: Pickup): boolean {
   if (heldOf(p) >= HELD_CAP) return false;
   p.potwierdzenia = heldOf(p) + 1;
   bus.emit('recovery:taken', { healed: 0, held: p.potwierdzenia });
-  bus.emit('margin:note', { text: t('ui.potw.kept', { count: p.potwierdzenia }), x: p.x, y: p.y - 30 });
   return true;
 }
 

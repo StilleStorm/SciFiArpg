@@ -30,8 +30,32 @@ let hushed = false;
 let rect: ViewBox | null = null;
 let blocks: readonly Box[] = [];
 let heroBlock: Box | null = null;
+/** The hero's riposte, while it is on the page: it has the floor, so the claims step aside and one fewer speaks. */
+let reply: Box | null = null;
+let captioned: number | null = null;
 /** The shown bubbles placed so far this frame: a later one keeps off them as off a pad. */
 const placed: Box[] = [];
+
+/** Where the hero's riposte lies now (render/dispute.ts), or null when nothing is being said. */
+export function setReply(b: Box | null): void {
+  reply = b;
+}
+export const replyBox = (): Box | null => reply;
+
+/** The nearest unnamed elite within reach: the only one whose adjective is written under it (two of them side by side print over each other). Pure. */
+export function pickCaption(enemies: readonly Enemy[], p: Pick<Player, 'x' | 'y'>, radius = BUBBLE_RADIUS): number | null {
+  let best: number | null = null;
+  let bd = radius;
+  for (const e of enemies) {
+    if (!e.elite || e.boss || e.hp <= 0 || rtOf(e).named) continue;
+    const d = Math.hypot(e.x - p.x, e.y - p.y) - (e.id === captioned ? KEEP_BIAS : 0);
+    if (d <= bd) [bd, best] = [d, e.id];
+  }
+  return best;
+}
+
+/** Whether the words under this figure are written now: a boss's and a named elite's always, else the nearest elite's alone. */
+export const captionShown = (e: Enemy): boolean => e.boss === true || rtOf(e).named !== undefined || captioned === null || captioned === e.id;
 
 const rank = (e: Enemy): number => (e.boss === true ? 0 : e.elite !== undefined ? 1 : 2);
 
@@ -108,7 +132,8 @@ export function updateBubbleFocus(
 ): void {
   // an upright phone is narrow: two at once there
   const v = opts.view;
-  const cap = v && v.x1 - v.x0 < v.y1 - v.y0 ? BUBBLE_CAP - 1 : BUBBLE_CAP;
+  const cap = (v && v.x1 - v.x0 < v.y1 - v.y0 ? BUBBLE_CAP - 1 : BUBBLE_CAP) - (reply ? 1 : 0);
+  captioned = pickCaption(enemies, p);
   shown = new Set(pickBubbles(enemies, p, cap, shown));
   hushed = opts.hush === true;
   rect = opts.view ?? null;
@@ -123,9 +148,10 @@ export function bubbleBlocks(): readonly Box[] {
   return blocks;
 }
 
-/** What it keeps out from under when it can: the hero's figure, then the bubbles placed before it. */
+/** What it keeps out from under when it can: the hero's figure and riposte, then the bubbles placed before it. */
 export function bubbleSoftBlocks(): readonly Box[] {
-  return heroBlock ? [heroBlock, ...placed] : placed;
+  const first = [heroBlock, reply].filter((b): b is Box => b !== null);
+  return first.length > 0 ? [...first, ...placed] : placed;
 }
 
 /** A shown bubble took this place this frame (world units). */

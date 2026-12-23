@@ -131,12 +131,11 @@ export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
     gainXp(s, bus, Math.round(xpForKill(tier) * levelXpMul(s.page.gen, tier) * referralXp(s))); // a common on a page of zones gives LEVEL_XP_MUL; each level gained emits player:levelup, handled below
   });
 
-  // A level up only queues the update (progression/queue.ts): a margin note and the HUD line announce it.
+  // A level up only queues the update (progression/queue.ts): the line under the HUD form announces it.
   bus.on('player:levelup', () => {
     const s = state();
     if (!s) return;
     s.hero.pendingLevels++;
-    bus.emit('margin:note', { text: t('forms.update.available'), x: s.player.x, y: s.player.y - s.player.r - 46, ttl: 2200 });
   });
   bus.on('update:ready', () => {
     const s = state();

@@ -8,7 +8,9 @@ import { DEVICE, devicesOf, type Device, type DeviceId } from '../world/devices'
 import { MEETING, type Meeting } from '../world/meeting';
 import type { Page } from '../world/pages';
 import type { RunState } from '../world/run';
+import { replyBox } from './bubbleFocus';
 import { readableUnits, type Camera } from './camera';
+import { overlaps } from './keepOut';
 import { createRng } from '../core/rng';
 import { el, n2, wobblyCircle } from './svg';
 import { easeIn, easeOut, tween } from './tween';
@@ -106,7 +108,6 @@ export function drawDevice(d: Device): SVGGElement {
     if (fallen && d.dir) body.setAttribute('transform', `rotate(${n2((Math.atan2(d.dir.y, d.dir.x) * 180) / Math.PI + 90)}) scale(1.28 1.75)`);
     one.append(body);
     if (d.state !== 'used') one.append(plate(t(`world.device.${d.kind}.name`), t(`world.device.${d.kind}.hint`), 12));
-    else if (!fallen) one.append(plate(t(`world.device.${d.kind}.name`), t('world.device.used'), 12));
     g.append(one);
   }
   return g;
@@ -148,6 +149,9 @@ export function officeOf(page: Page): SVGGElement[] {
 }
 
 // ---------- at work ----------
+
+/** From this near the plate under a device is read, units. */
+const PLATE_NEAR = 300;
 
 export function bindDevices(bus: Bus, deps: { layer: () => SVGGElement; camera: Camera; getState: () => RunState | null }): { frame(): void } {
   const page = (): Element | null => document.querySelector('#page [data-page-ink]');
@@ -253,9 +257,24 @@ export function bindDevices(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     tags.clear();
   });
 
+  /** The plate of a device is read by whoever stands near it; it goes quiet from afar and under a riposte. */
+  const plates = (s: RunState): void => {
+    const say = replyBox();
+    for (const d of devicesOf(s.page)) {
+      const g = document.querySelector(`#page [data-device="${d.id}"]`);
+      if (!g) continue;
+      (d.to ? [d, d.to] : [d]).forEach((at, i) => {
+        const far = Math.hypot(at.x - s.player.x, at.y - s.player.y) > PLATE_NEAR;
+        const under = say !== null && overlaps(say, { x0: at.x - 75, y0: at.y + 8, x1: at.x + 75, y1: at.y + 54 });
+        g.children[i]?.querySelector('.dv-plate')?.classList.toggle('quiet', far || under);
+      });
+    }
+  };
+
   return {
     frame() {
       const s = deps.getState();
+      if (s?.phase === 'run') plates(s);
       if (!s || tags.size === 0) return;
       for (const [id, g] of tags) {
         const e = s.enemies.find((x) => x.id === id);

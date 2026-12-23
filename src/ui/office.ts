@@ -24,7 +24,8 @@ export function createOffice(root: HTMLElement, bus: Bus): { frame(s: RunState |
   bar.append(fill);
   const text = h('span', 'in-text');
   text.append(name, perk, bar);
-  inst.append(num, text);
+  const seal = h('span', 'in-seal', t('combat.instance.appeal'));
+  inst.append(num, text, seal);
   const agenda = h('ol', 'agenda');
   agenda.append(h('li', 'ag-title', t('world.meeting.agenda')));
   const points = Array.from({ length: MEETING.points }, (_, i) => {
@@ -44,6 +45,11 @@ export function createOffice(root: HTMLElement, bus: Bus): { frame(s: RunState |
     void inst.offsetWidth; // the animation starts again
     inst.classList.add(e.up ? 'up' : 'down');
   });
+  bus.on('instance:appeal', () => {
+    inst.classList.remove('appealed');
+    void inst.offsetWidth;
+    inst.classList.add('appealed');
+  });
   return {
     frame(s) {
       const n = s && s.phase === 'run' ? instanceOf(s) : 0;
@@ -52,6 +58,8 @@ export function createOffice(root: HTMLElement, bus: Bus): { frame(s: RunState |
       if (key !== shown) {
         shown = key;
         inst.dataset['n'] = String(n);
+        inst.classList.toggle('on', n > 0); // the layout is measured again when the strip comes or goes (ui/keepOut.ts)
+        if (n === 0) inst.classList.remove('appealed');
         if (n > 0) {
           num.textContent = NUMERAL[n];
           name.textContent = t(`combat.instance.${n}.name`);

@@ -18,7 +18,7 @@ import { box, circ, hatchRect, partHash, pl, poly, type Art, type PartText } fro
 import { rtOf } from '../enemies/runtime';
 import { t } from '../i18n';
 import { ENEMY_ATTACK_MS, ENEMY_POSE, LEAN_DEG, LUNGE, REAL_POSE_MS, RECOIL_POSE, RECOIL_SHARE, attackAt, enemyAttackPose, enemyOffset, recoilAt, recoilLevel } from './attackFx';
-import { bubbleBlocks, bubblePlaced, bubbleRect, bubbleShown, bubbleSoftBlocks } from './bubbleFocus';
+import { bubbleBlocks, bubblePlaced, bubbleRect, bubbleShown, bubbleSoftBlocks, captionShown } from './bubbleFocus';
 import { avoidBoxesTiered, inflate, type Box } from './keepOut';
 import { readableUnits, viewZoom } from './camera';
 import { drawIn, marginNote, stamp } from './ink';
@@ -160,6 +160,8 @@ interface FigState {
   lastSy: number;
   /** The bubble is on the paper (class bubble-off hides it with opacity 0). */
   bubbleOn: boolean;
+  /** The words under an elite are written (class cap-off on `over` hides them). */
+  capOn: boolean;
   /** The zoom transform the bubble carries (see bubbleTransform). */
   bubbleTf: string;
   /** The shift inward last given to the shown bubble; a hidden bubble keeps it while it fades. */
@@ -808,6 +810,7 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     lastSx: 0,
     lastSy: 0,
     bubbleOn: true,
+    capOn: true,
     bubbleTf: bubbleTransform(bubbleTop),
     bubbleSx: 0,
     bubbleSy: 0,
@@ -1405,6 +1408,10 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     if (mark) mark.textContent = stepMark(e);
   }
 
+  if (e.elite && captionShown(e) !== st.capOn) {
+    st.capOn = !st.capOn;
+    st.over.classList.toggle('cap-off', !st.capOn);
+  }
   const on = bubbleShown(e);
   if (on) [st.bubbleSx, st.bubbleSy] = bubbleShift(e, st);
   const k = bubbleScale();

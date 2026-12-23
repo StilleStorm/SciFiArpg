@@ -11,6 +11,7 @@ import { easeIn, easeOut, tween } from './tween';
 import { tear } from './tear';
 import { isWashPath } from './wash';
 import { readableUnits } from './camera';
+import { settle } from './quiet';
 
 let fxLayer: SVGGElement | null = null;
 const fx = (): SVGGElement => must(fxLayer, 'ink layer (call initInk first)');
@@ -167,7 +168,8 @@ export function strike(g: SVGGElement): Box {
   const b = inkLine(wobblyLine(pen, x1 + 4, y0 + h * 0.28, x0 - 4, y1 - h * 0.04, 5, 1.6), 'strike');
   const word = el('text', { class: 't-struck', x: n2(x1 - w * 0.2), y: n2(y0 - 3), transform: `rotate(-7 ${n2(x1)} ${n2(y0)})` }, [t('ui.ink.struck')]);
   word.style.opacity = '0';
-  const group = el('g', {}, [a, b, word]);
+  // the word is written over an elite or a boss; a whole crowd of it would be noise
+  const group = el('g', {}, g.querySelector('[data-part="boss-plate"], [data-part="caption"]') ? [a, b, word] : [a, b]);
   layer.append(group);
   const la = a.getTotalLength();
   const lb = b.getTotalLength();
@@ -335,6 +337,16 @@ export function stampSize(text: string, size = 17): { w: number; h: number } {
 /** A stamp is slammed at a slant of up to this many degrees either way. */
 export const STAMP_TILT_DEG = 7;
 
+/** The stamps lying under a screen rectangle give way (the riposte has the floor): they fade at once. */
+export function hushStamps(r: { left: number; right: number; top: number; bottom: number }): void {
+  for (const place of pageStamps) {
+    const b = place.getBoundingClientRect();
+    if (b.right < r.left || b.left > r.right || b.bottom < r.top || b.top > r.bottom) continue;
+    pageStamps.delete(place);
+    tween(160, (p) => (place.style.opacity = String(1 - p)), { done: () => place.remove() });
+  }
+}
+
 /** A red rubber stamp slammed onto (x, y): scale 1.4 -> 1 in 120 ms, rough coverage via a mask. */
 export function stamp(text: string, x: number, y: number, opts: StampOptions = {}): SVGGElement {
   const parent = opts.parent ?? fx();
@@ -382,8 +394,12 @@ export function stamp(text: string, x: number, y: number, opts: StampOptions = {
 
 /** A short marginal note (italic) that fades. Used for "margines". */
 export function marginNote(text: string, x: number, y: number, rotation = 0, ttl = 1600): void {
+  const size = readableUnits(11, 12);
+  const h = size * 1.4;
+  ({ x, y } = settle(x, y - h * 0.3, text.length * size * 0.44 + 8, h));
+  y += h * 0.3;
   const note = el('text', { class: 't-note', x: n2(x), y: n2(y), transform: `rotate(${n2(rotation)} ${n2(x)} ${n2(y)})`, 'text-anchor': 'middle' }, [text]);
-  note.style.fontSize = `${readableUnits(11, 12)}px`; // at least 12 css px at the zoom now (landscape shows a unit smaller)
+  note.style.fontSize = `${size}px`; // at least 12 css px at the zoom now (landscape shows a unit smaller)
   note.style.opacity = '0';
   fx().append(note);
   tween(180, (p) => (note.style.opacity = String(p)));

@@ -1178,6 +1178,10 @@ s.struck-out.fresh::after {
 .bubble {
   transition: opacity 0.18s linear;
 }
+.cap-off > [data-part='caption'],
+.cap-off > [data-part='elite-rule'] {
+  opacity: 0;
+}
 .bubble.bubble-off {
   opacity: 0;
 }

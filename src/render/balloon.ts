@@ -22,8 +22,8 @@ export interface BalloonOpts {
 }
 
 /** The balloon hangs from (0, 0): the middle of its bottom edge. */
-export function drawBalloon(o: BalloonOpts): { g: SVGGElement; w: number; h: number } {
-  const { size, rng } = o;
+export function drawBalloon(o: BalloonOpts): { g: SVGGElement; w: number; h: number; head: number } {
+  const { size, rng } = o; // `head`: how far the badge or the slip stands out over the top edge
   const k = size / 19;
   const line = size * 1.08;
   const small = size * 0.76;
@@ -59,5 +59,5 @@ export function drawBalloon(o: BalloonOpts): { g: SVGGElement; w: number; h: num
     inner.append(slip);
   }
   g.append(inner);
-  return { g, w, h };
+  return { g, w, h, head: o.tag ? size * 0.66 * 1.2 : size * 0.7 };
 }

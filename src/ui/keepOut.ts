@@ -9,7 +9,7 @@ import { invalidateLayout, setLayoutSource, type Box, type ScreenLayout } from '
 /** The margin notes hanging on the HUD (ui/pause.css, ui/tunnel.css, ui/potw.css). */
 const NOTES = ['.pause-btn', '.tunnel-btn', '.potw-btn'];
 /** Class tokens that only repaint (cooldown, ready, a fresh footnote): they never move anything. */
-const PAINT_ONLY = new Set(['cooling', 'ready', 'off', 'fresh', 'full', 'empty', 'held', 'aiming', 'pressed']);
+const PAINT_ONLY = new Set(['cooling', 'ready', 'off', 'fresh', 'full', 'empty', 'held', 'aiming', 'pressed', 'up', 'down', 'appealed', 'can']);
 
 const rectOf = (n: Element): Box | null => {
   const r = n.getBoundingClientRect();
@@ -41,7 +41,7 @@ export function measureLayout(ui: HTMLElement): ScreenLayout {
   }
   // the Spór reply strip (ui/spor.ts) while a boss argues: claim bubbles and stamps keep off its three boxes; and the page plan
   // thumbnail (render/pagePlan.ts) on a page of zones
-  ui.querySelectorAll('.pad, .upd, .spor-reply, .page-plan:not(.hidden)').forEach((n) => {
+  ui.querySelectorAll('.pad, .upd, .spor-reply, .page-plan:not(.hidden), .inst.on, .agenda.on, .jury.on').forEach((n) => {
     const b = rectOf(n);
     if (b) blocks.push(b);
   });

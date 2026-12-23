@@ -41,6 +41,7 @@ import { bindEliteDeaths, tickReturns, trackElite } from './spawn';
 import { fireShot, updateEnemyProjectiles } from './projectiles';
 import { defectLearned, rtOf } from './runtime';
 import type { RangedSpec } from './partsBase';
+import { callTurns, TURNS, waitStep } from './turns';
 
 const WANDER_RADIUS = 120;
 const LEASH = 480;
@@ -392,6 +393,7 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
   let tx = e.x;
   let ty = e.y;
   let mv = 0;
+  let face: 1 | -1 | 0 = 0;
   const ranged = rangedOf(e);
 
   if (rt.fwWalk > 0) {
@@ -414,6 +416,12 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
         ty = e.y - (tg.y - e.y);
         mv = speed * 0.7;
       }
+    } else if (rt.waits && !tg.enemy) {
+      const go = waitStep(e.x - tg.x, e.y - tg.y);
+      tx = go < 0 ? e.x * 2 - tg.x : tg.x;
+      ty = go < 0 ? e.y * 2 - tg.y : tg.y;
+      mv = go === 0 ? 0 : go < 0 ? speed * TURNS.back : speed;
+      face = tg.x > e.x ? 1 : -1;
     } else if (dp > Math.max(e.attackRange * 0.75 + tg.r, standOff(e, tg.r))) {
       tx = tg.x;
       ty = tg.y;
@@ -436,6 +444,7 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
   }
 
   e.moving = mv > 0 && steerStep(s, e, tx, ty, mv, dt);
+  if (face !== 0) e.facing = face; // whoever waits looks at the one it waits for
   separate(e, grid, near);
   // it argues face to face, never standing in the hero's drawing: whoever is closer than that is pushed back a little each step
   const off = standOff(e, s.player.r) - 8;
@@ -485,6 +494,7 @@ export function updateEnemyAi(s: RunState, grid: Grid<Enemy>, bus: Bus, dt: numb
       if (Math.hypot(o.x - a.x, o.y - a.y) < AURA_RADIUS || rtOf(o).packOf === a.id) rtOf(o).dmgMult = AURA_DMG_MUL;
     }
   }
+  callTurns(s, bus, (e) => rangedOf(e) !== null);
   const near: Enemy[] = [];
   for (const e of list) {
     if (s.enemies.includes(e)) tickEnemy(s, e, grid, near, bus, dt);

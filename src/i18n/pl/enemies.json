@@ -932,6 +932,9 @@
       }
     }
   },
+  "turns": {
+    "footnote": "Przeciwników zebrało się tylu, że utworzyli kolejkę. Kilku się spiera, reszta pyta, kto był ostatni."
+  },
   "pack": {
     "footnote": "Napotkano grupę: egzemplarz przewodni wraz z obsługą. Część jego cech obowiązuje grupę do odwołania."
   }

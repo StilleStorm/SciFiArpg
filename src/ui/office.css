@@ -45,6 +45,32 @@
 .inst[data-n='5'] .in-num {
   color: var(--sheet);
 }
+.inst {
+  position: relative;
+}
+.in-seal {
+  position: absolute;
+  right: 6px;
+  top: 100%;
+  margin-top: -7px;
+  padding: 1px 8px;
+  font-family: var(--title);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: var(--sheet);
+  border: 2.5px solid var(--accent);
+  transform: rotate(-3deg);
+  opacity: 0;
+}
+.inst.appealed .in-seal {
+  animation: in-seal 2.6s linear;
+}
+@keyframes in-seal {
+  0% { opacity: 0; transform: rotate(-3deg) scale(1.5); }
+  5%, 85% { opacity: 1; transform: rotate(-3deg) scale(1); }
+  100% { opacity: 0; }
+}
 .in-text {
   display: flex;
   flex-direction: column;

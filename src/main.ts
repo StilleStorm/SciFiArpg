@@ -12,8 +12,10 @@ import { bindFx } from './render/bindings';
 import { initDamageNumbers } from './render/damageNumbers';
 import { bindTunnelFx } from './render/tunnelFx';
 import { bindStopFx } from './render/stop';
-import { createCamera, freeViewRect, keepOutBlocks, steadyRect } from './render/camera';
+import { createCamera, freeViewRect, keepOutBlocks, steadyRect, viewZoom } from './render/camera';
 import { initInk } from './render/ink';
+import { cssToWorld } from './render/keepOut';
+import { setFloor, type Taken } from './render/quiet';
 import { installPaper } from './render/paper';
 import { stationArt } from './render/stations';
 import { createWobble, getStage, setTheme } from './render/stage';
@@ -723,6 +725,24 @@ bindFx(
   () => keepOutBlocks(camera),
   () => game.state?.player ?? null,
 );
+// what is on the page to be read now: a stamp or a pencilled word lands where it covers the least of it (render/quiet.ts)
+setFloor(() => {
+  const s = game.state;
+  if (!s || s.phase !== 'run') return null;
+  const free = steadyRect(camera, freeViewRect(camera, 'stamp'));
+  const view = camera.viewRect();
+  const seen = (sel: string, weight: number): Taken[] =>
+    [...stage.fx.ownerDocument.querySelectorAll(sel)].map((n) => {
+      const r = n.getBoundingClientRect();
+      return { ...cssToWorld({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }, view, viewZoom()), weight };
+    });
+  const body = (e: { x: number; y: number; r: number }, weight: number): Taken => ({ x0: e.x - e.r * 1.5, y0: e.y - e.r * 3, x1: e.x + e.r * 1.5, y1: e.y + e.r, weight });
+  return {
+    free,
+    blocks: keepOutBlocks(camera),
+    taken: [body(s.player, 4), ...s.enemies.filter((e) => e.hp > 0).map((e) => body(e, e.elite || e.boss ? 1.6 : 1)), ...seen('#fx .riposte', 4), ...seen('#world .bubble:not(.bubble-off)', 2), ...seen('#fx .stamp-frame, #fx .t-note', 2)],
+  };
+});
 const exitPointer = createExitPointer(() => stage.fx, camera);
 const dispute = bindDispute(bus, { layer: () => stage.fx, camera, views: game.views, getState: () => game.state });
 createJury(stage.ui, bus);

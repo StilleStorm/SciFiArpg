@@ -9,6 +9,7 @@ import { recoilHero } from './heroFigures';
 import { blot, marginNote, restrike, stamp, stampSize, STAMP_TILT_DEG, strike, type Box } from './ink';
 import { viewZoom } from './camera';
 import { avoidBoxes } from './keepOut';
+import { settle } from './quiet';
 import { queueStamp } from './stampQueue';
 import type { Views } from './view';
 
@@ -188,7 +189,8 @@ export function bindFx(
       let size = 17;
       if (v) while (size > 11 && stampSize(e.text, size).w > v.x1 - v.x0 - 2 * STAMP_MX - 16) size--;
       const { w, h } = stampSize(e.text, size);
-      const at = placeStamp(e.x, e.y, w, h, v, e.away, blocks(), viewZoom());
+      let at = placeStamp(e.x, e.y, w, h, v, e.away, blocks(), viewZoom());
+      if (e.away?.up === undefined && e.away?.down === undefined) at = settle(at.x, at.y, w + 2 * STAMP_MX, h + 2 * STAMP_MY); // off the reply, the claims and the figures
       stamp(e.text, at.x, at.y, size < 17 ? { fontSize: size } : {});
     });
   });

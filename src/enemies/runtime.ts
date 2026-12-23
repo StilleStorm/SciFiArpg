@@ -56,6 +56,8 @@ export interface EnemyRt {
   fwT: number;
   /** Defect standby: asleep until someone comes close or hits it. */
   asleep: boolean;
+  /** Waits its turn in the ring round the hero (enemies/turns.ts). */
+  waits: boolean;
   /** Seconds until an elite swaps its claim. */
   claimT: number;
   /** Elite domniemany: the one teleport was used. */
@@ -136,6 +138,7 @@ export function newRt(): EnemyRt {
     fwDir: { x: 0, y: 0 },
     fwT: 0,
     asleep: false,
+    waits: false,
     claimT: 8,
     teleported: false,
     shootT: 1,

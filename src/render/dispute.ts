@@ -9,7 +9,8 @@ import { known, t } from '../i18n';
 import type { RunState } from '../world/run';
 import { readableUnits, freeViewRect, keepOutBlocks, type Camera } from './camera';
 import { wrapClaim } from './enemyFigures';
-import { marginNote } from './ink';
+import { setReply } from './bubbleFocus';
+import { hushStamps, marginNote } from './ink';
 import { avoidBoxes, type Box, overlaps } from './keepOut';
 import { drawBalloon } from './balloon';
 import { ARG_CLASS } from './palette';
@@ -53,6 +54,7 @@ interface Balloon {
   g: SVGGElement;
   w: number;
   h: number;
+  head: number;
   below: boolean;
   cancel: () => void;
 }
@@ -63,11 +65,12 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     now?.cancel();
     now?.g.remove();
     now = null;
+    setReply(null);
   };
   /** The balloon's foot point beside the hero, and how far it had to give way to stay on the screen. */
-  const spot = (b: Pick<Balloon, 'w' | 'h'>, below: boolean, p: { x: number; y: number }): { x: number; y: number; off: number } => {
+  const spot = (b: Pick<Balloon, 'w' | 'h' | 'head'>, below: boolean, p: { x: number; y: number }): { x: number; y: number; off: number } => {
     const y1 = below ? p.y + FEET + 10 + b.h : p.y - HEAD - 10;
-    const at = { x0: p.x - b.w / 2, y0: y1 - b.h, x1: p.x + b.w / 2, y1 };
+    const at = { x0: p.x - b.w / 2, y0: y1 - b.h - b.head, x1: p.x + b.w / 2, y1 };
     const v = freeViewRect(deps.camera);
     const [dx, dy] = avoidBoxes(at, { x0: v.x0 + 8, y0: v.y0 + 8, x1: v.x1 - 8, y1: v.y1 - 8 }, keepOutBlocks(deps.camera, 4));
     return { x: p.x + dx, y: y1 + dy, off: Math.abs(dy) };
@@ -75,6 +78,7 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
   const place = (b: Balloon, s: RunState): void => {
     const at = spot(b, b.below, s.player);
     b.g.setAttribute('transform', `translate(${n2(at.x)} ${n2(at.y)})`);
+    setReply({ x0: at.x - b.w / 2 - 8, y0: at.y - b.h - b.head, x1: at.x + b.w / 2 + 8, y1: at.y + 8 });
   };
   const say = (claim: string, text: string, type: DamageType, away: boolean, s: RunState, tag?: string): void => {
     drop();
@@ -82,15 +86,15 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     const draw = (side: boolean): ReturnType<typeof drawBalloon> => drawBalloon({ lines: wrapClaim(text, 24), over: claim, size, type, voice: 'riposte', tail: side ? 'up' : 'down', rng: pick.fork(text), ...(tag ? { tag } : {}) });
     // on the side that hides the fewest figures and keeps off the hero; when both are as good, away from the opponent
     let below = away;
-    let { g, w, h } = draw(below);
+    let { g, w, h, head } = draw(below);
     const list = s.enemies.filter((e) => e.hp > 0).map((e) => ({ x: e.x, y: e.y, r: e.r, arguing: e.claim !== undefined && e.claim.struck !== true }));
     const price = (side: boolean): number => {
-      const at = spot({ w, h }, side, s.player);
+      const at = spot({ w, h, head }, side, s.player);
       return balloonCost({ x0: at.x - w / 2, y0: at.y - h, x1: at.x + w / 2, y1: at.y }, at.off, list);
     };
     if (price(below) > price(!below) + 26) {
       below = !below;
-      ({ g, w, h } = draw(below));
+      ({ g, w, h, head } = draw(below));
     }
     const inner = g.firstElementChild;
     const stopIn = tween(110, (p) => inner?.setAttribute('transform', `scale(${n2(0.7 + 0.3 * p)})`), { ease: easeOut });
@@ -98,12 +102,15 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
       delay: HOLD_MS + text.length * HOLD_PER_CHAR,
       done: () => {
         g.remove();
-        if (now?.g === g) now = null;
+        if (now?.g !== g) return;
+        now = null;
+        setReply(null);
       },
     });
-    now = { g, w, h, below, cancel: () => { stopIn(); stopOut(); } };
+    now = { g, w, h, head, below, cancel: () => { stopIn(); stopOut(); } };
     place(now, s);
     deps.layer().append(g);
+    hushStamps(g.getBoundingClientRect());
   };
 
   bus.on('dispute:answer', (e) => {
