@@ -1,7 +1,7 @@
 // Plays the same short fight on a real phone in several ways of drawing it and measures each: where do the lag and the flicker come from?
 //
 //   adb forward tcp:9222 localabstract:chrome_devtools_remote      (the game open in Chrome or as the installed app, screen on, held sideways)
-//   node scripts/phone-probe.mjs [--port 9222] [--url https://stillestorm.github.io/SciFiArpg/] [--seconds 8] [--only as-is,no-anim] [--out probe.json]
+//   node scripts/phone-probe.mjs [--port 9222] [--url https://stillestorm.github.io/SciFiArpg/] [--seconds 8] [--only easel,drawings] [--out probe.json]
 //
 // Needs Node 22 and nothing installed. It touches only the game's own tab, and puts the game's saved progress back when it is done.
 // The name of the running variant stands at the top of the screen, so a screen recording made at the same time can be read later.
@@ -15,15 +15,16 @@ const ONLY = arg('only', '')?.split(',').filter(Boolean);
 const OUT = arg('out', '');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** What is changed about the page in each variant; the fight is the same (one seed, one hero, the same script of moves). */
+/**
+ * The same fight (one seed, one hero, the same script of moves) in several ways of drawing it: the part of the address that picks the
+ * way (src/render/easel/setup.ts), and what is changed about the page. `easel` is what a player gets, `drawings` the way before it,
+ * `empty` the floor and the form alone: what is left when the figures cost nothing.
+ */
 const VARIANTS = {
-  'as-is': '',
-  'no-anim': '*, *::before, *::after { animation: none !important; transition: none !important; }',
-  'fixed-layers': '#stage { will-change: transform; } #ui { position: relative; z-index: 1; will-change: transform; } #ui *, #stage * { animation: none !important; transition: none !important; }',
-  'no-hatch-no-mask': '[fill^="url(#"] { fill: none !important; } [mask], [clip-path] { mask: none !important; clip-path: none !important; }',
-  'half-size': '#stage { width: 50% !important; height: 50% !important; transform: scale(2); transform-origin: 0 0; will-change: transform; }',
-  'no-world': '#world, #page { display: none !important; }',
-  'no-hud': '#ui { display: none !important; }',
+  easel: { hash: '#plotno', css: '' },
+  drawings: { hash: '#rysunki', css: '' },
+  empty: { hash: '#rysunki', css: '#stage { display: none !important; }' },
+  'no-hud': { hash: '#plotno', css: '#ui { display: none !important; }' },
 };
 
 async function connect(wsUrl) {
@@ -97,10 +98,12 @@ async function traced(seconds, during) {
 
 const results = [];
 try {
-  for (const [name, css] of Object.entries(VARIANTS)) {
+  for (const [name, { hash, css }] of Object.entries(VARIANTS)) {
     if (ONLY.length && !ONLY.includes(name)) continue;
+    // a new address each time, so that the page is really made anew; the run it left behind is not waited for
+    await c.send('Page.navigate', { url: `${URL_}?proba=${name}${hash}` }); await sleep(1500); await ready();
     await c.run(() => localStorage.clear());
-    await c.send('Page.reload'); await sleep(1500); await ready(); await c.send('LayerTree.disable'); await c.send('LayerTree.enable');
+    await c.send('Page.navigate', { url: `${URL_}?proba=${name}-2${hash}` }); await sleep(1500); await ready(); await c.send('LayerTree.disable'); await c.send('LayerTree.enable');
     await c.run((name, css) => {
       const s = document.createElement('style'); s.textContent = css; document.head.append(s);
       const l = document.createElement('div'); l.textContent = name;
@@ -160,7 +163,7 @@ try {
     results.push(row); console.log(JSON.stringify(row));
   }
 } finally {
-  await restore(saved); await c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hush.identifier }).catch(() => undefined); await c.send('Page.reload').catch(() => undefined); await sleep(500); c.close();
+  await restore(saved); await c.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hush.identifier }).catch(() => undefined); await c.send('Page.navigate', { url: URL_ }).catch(() => undefined); await sleep(500); c.close();
 }
 if (OUT) writeFileSync(OUT, JSON.stringify({ browser: version, about, results }, null, 1));
 console.log('done');

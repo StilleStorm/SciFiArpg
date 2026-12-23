@@ -336,7 +336,7 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
       }
       let it = items.get(r.target);
       for (let n = r.target.parentNode; !it && n; n = n.parentNode) it = items.get(n);
-      if (!it || it.kind === 'none' || !it.root) continue;
+      if (!it || it.kind === 'none' || !it.root || !it.el.isConnected) continue; // off the page by now: nobody will see it
       const root = it.root;
       if (r.type === 'childList') {
         if (it.kind === 'g') {

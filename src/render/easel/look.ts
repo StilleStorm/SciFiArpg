@@ -167,7 +167,7 @@ export function createLooks(): Looks {
       if (known) return known;
       if (drawer.size > DRAWER_MAX) drawer.clear();
       const made: LookKey = { id: serial++, look: ask(el, rest, hasHand) };
-      drawer.set(key, made);
+      if (el.isConnected) drawer.set(key, made); // off the page the sheet answers nothing, and that is not to be remembered
       return made;
     },
     clear: () => drawer.clear(),

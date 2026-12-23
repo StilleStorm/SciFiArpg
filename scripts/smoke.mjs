@@ -142,7 +142,7 @@ try {
       await p.evaluate((sid) => {
         const g = window.__game;
         const st = g.state().page.base.stations.find((x) => x.id === sid);
-        g.placePlayer(st.x, st.y + 110);
+        g.placePlayer(st.x, Math.max(st.y + 110, g.state().page.spawn.y)); // on the road: beside it a tap lands on a neighbour's plate
       }, id);
       await sleep(1300); // the camera follows
     };
