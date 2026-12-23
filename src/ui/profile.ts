@@ -50,6 +50,11 @@ function arrow(dir: 1 | -1): SVGSVGElement {
 /** The flat colour behind each hero's photo, in the order of the registry. */
 const HERO_HUES = ['#f3bfa4', '#cfe0a3', '#9fd0dc', '#ecd193', '#a9cdb9'];
 
+/** The flat ground a hero is shown on. */
+export function heroHue(id: HeroId): string {
+  return HERO_HUES[HEROES.findIndex((x) => x.id === id) % HERO_HUES.length] ?? 'var(--mech)';
+}
+
 /** Take the hero pick off the page, if it is up. */
 export function unmountProfile(): void {
   active?.destroy();

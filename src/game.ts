@@ -222,7 +222,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       collect(s);
       hero.frame(s);
       ultFx.frame(s);
-      if (s.phase === 'base') baseView?.frame(s);
+      if (s.phase === 'base') baseView?.frame(s, animMs / 1000);
       else {
         baseView = null; // the exit walked through: the base drawing went with the old sheet
         exits.frame(s);

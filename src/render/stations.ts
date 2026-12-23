@@ -18,6 +18,7 @@ import { viewZoom } from './camera';
 import { drawIn } from './ink';
 import { drawNpc } from './npc';
 import { plateSize, plateWidth } from './plates';
+import { createTownsfolk } from './townsfolk';
 import { drawStopBoard } from './stop';
 import { drawHeader, drawPage, type PageHeader } from './obstacles';
 import { dotPath, el, n2, polyline, wobblyCircle, wobblyLine } from './svg';
@@ -502,7 +503,7 @@ const drawBaseHeader = (page: Page, header: PageHeader): SVGGElement => drawHead
 
 export interface BaseView {
   /** Every rendered frame: the margin-note labels come up near a station and go down again. */
-  frame(s: RunState): void;
+  frame(s: RunState, now: number): void;
   /** The group the base was drawn into (for the page-turn sweep). */
   readonly ink: SVGGElement;
 }
@@ -555,7 +556,8 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
   for (const p of [...info.props].sort((a, b) => (a.kind === 'scorch' || a.kind === 'square' ? -1 : 0) - (b.kind === 'scorch' || b.kind === 'square' ? -1 : 0) || a.y - b.y)) props.append(drawProp(p));
   const stations = el('g', { class: 'base-stations' });
   for (const st of [...info.stations].sort((a, b) => a.y - b.y)) stations.append(drawStation(st, opts.planet ?? 0));
-  ink.append(drawRoad(page), props, stations);
+  const folk = createTownsfolk(977 + (opts.planet ?? 0));
+  ink.append(drawRoad(page), props, stations, folk.g);
 
   const exit = exitShapes(page, 977 + page.w);
   const word = t('screens.base.exitSign');
@@ -573,6 +575,7 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
   labels.push(tunel);
   const labelLayer = el('g', { class: 'base-labels' });
   for (const l of labels) labelLayer.append(l.g);
+  labelLayer.append(folk.words);
   // the labels are margin notes written over the page: they hang above the figures (the hero must not cover a clerk's label),
   // in a group beside the world layer that drawPage clears again when the next page is drawn (S28c)
   const host = layer.parentNode;
@@ -602,8 +605,9 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
 
   return {
     ink,
-    frame(s) {
+    frame(s, now) {
       place();
+      folk.frame(now, s.player);
       // the Tunel label hangs under the hole while one is open on the base (the way back into the held run)
       const hole = s.phase === 'base' ? s.tunnel : undefined;
       if (hole) {

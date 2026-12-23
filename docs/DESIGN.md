@@ -636,6 +636,18 @@ Slots: **broń**, **nakrycie głowy**, **odzież**, **przyrząd** (instrument/tr
 ---
 
 ## 9. Death, economy, narration
+### 5.2b Posters in the fight (2026-12-23)
+- **Torn, not faded**: the struck are crossed out, then ripped in two along the pen with the white fibre showing (`render/tear.ts`);
+  at most seven at once, the rest are erased as before.
+- **The parties** (`ui/posters.ts`): the first time a boss comes near, both sides are shown face to face on a torn sheet, with one dry
+  remark (`combat.parties.remark.*`). The run stands still for 2.6 s; a tap or any key moves on. Once per page.
+- **The final argument**: an ultimate opens with a strip across the page, the hero large and the argument by name; 0.6 s of stillness.
+- Neither poster shows in the first 45 s of a run.
+- **The boss's line** stands in ink right over the three reply cards (`.spor-ask`), not over the boss: question and answers are read in
+  one place and the figure stays clear. The right answer strikes it out.
+- **The townsfolk of the base** (`render/townsfolk.ts`): a queue for the sign that says KOLEJKA, whose first reads it and goes to the end,
+  and two strollers; they speak now and then (`screens.base.queue.*`), block nobody and carry no state.
+
 ### 9.0 The closing protocol (2026-12-23)
 A won ticket ends on a full-screen poster (`ui/closing.ts`) before the base: the hero large on the colour of the finding, the stamp ROZPATRZONO,
 the finding with its comment (*Racja bezsporna / uzasadniona / większościowa / siłą rozpędu*, by the share of kills that were answers to the point

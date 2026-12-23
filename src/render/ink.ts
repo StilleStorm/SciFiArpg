@@ -8,6 +8,7 @@ import { must } from '../core/util';
 import { t } from '../i18n';
 import { blobPoints, dotPath, el, n2, smoothClosed, wobblyLine } from './svg';
 import { easeIn, easeOut, tween } from './tween';
+import { tear } from './tear';
 import { isWashPath } from './wash';
 import { readableUnits } from './camera';
 
@@ -112,10 +113,13 @@ export interface Box {
   y1: number;
 }
 
+/** The body alone: an enemy's bubbles and plates are not what is crossed out. */
 function worldBox(g: SVGGElement): Box {
-  const bb = g.getBBox();
-  const list = g.transform.baseVal;
-  const m = list.numberOfItems > 0 ? list.consolidate()?.matrix : undefined;
+  const body = g.querySelector<SVGGElement>('[data-part="fig"]') ?? g;
+  const bb = body.getBBox();
+  const layer = (g.parentNode as SVGGElement | null)?.getCTM?.();
+  const own = body.getCTM();
+  const m = layer && own ? layer.inverse().multiply(own) : undefined;
   const corners: [number, number][] = [
     [bb.x, bb.y],
     [bb.x + bb.width, bb.y],
@@ -174,11 +178,18 @@ export function strike(g: SVGGElement): Box {
   tween(90, (p) => (a.style.strokeDashoffset = String(la * (1 - p))), { ease: easeOut });
   tween(90, (p) => (b.style.strokeDashoffset = String(lb * (1 - p))), { ease: easeOut, delay: 90 });
   tween(120, (p) => (word.style.opacity = String(p)), { delay: 190 });
-  eraseOut(g, 380, 650, () => g.remove());
+  // crossed out, then torn: the paper gives way along the pen
+  const big = g.querySelector('[data-part="boss-plate"]') !== null;
+  tween(1, () => undefined, {
+    delay: 230,
+    done: () => {
+      if (g.parentNode && !tear(g, box, pen, big)) eraseOut(g, 380, 0, () => g.remove());
+    },
+  });
   tween(
     420,
     (p) => (group.style.opacity = String(1 - p)),
-    { delay: 800, done: () => group.remove() },
+    { delay: 560, done: () => group.remove() },
   );
   return box;
 }

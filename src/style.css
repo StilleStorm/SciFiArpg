@@ -257,6 +257,13 @@ button {
   fill: none;
   stroke: var(--arg);
 }
+/* the white fibre along a rip (render/tear.ts) */
+.rip {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-width: 7;
+  stroke-linejoin: bevel;
+}
 /* what was spilled on the sheet: violet copying ink and coffee */
 .spill-ink {
   fill: color-mix(in srgb, var(--ground) 45%, #7d6a9e);

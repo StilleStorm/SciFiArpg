@@ -12,6 +12,7 @@ import { ARG_CLASS, ARG_SIGN } from '../render/palette';
 import { el as el2 } from '../render/svg';
 import { t } from '../i18n';
 import type { RunState } from '../world/run';
+import { bossNameKey } from './posters';
 import { h } from './dom';
 
 export interface SporStrip {
@@ -119,8 +120,14 @@ export function createSpor(root: HTMLElement, bus: Bus, state: () => RunState | 
 
   const buttons = (): HTMLButtonElement[] => [...el.querySelectorAll<HTMLButtonElement>('.spor-reply')];
 
-  const build = (keys: readonly string[]): void => {
+  const build = (keys: readonly string[], comment: string, params?: Record<string, string | number>): void => {
     clear();
+    // what the boss has said stands right over the three answers: question and replies are read in one place
+    const ask = h('p', 'spor-ask');
+    const boss = state()?.enemies.find((e) => e.boss === true);
+    if (boss) ask.append(h('span', '', t(bossNameKey(boss))));
+    ask.append(h('q', '', t(comment, params)));
+    el.append(ask);
     const types = state()?.spor?.prompt?.replies;
     keys.forEach((key, i) => {
       const b = h('button', 'spor-reply');
@@ -148,14 +155,15 @@ export function createSpor(root: HTMLElement, bus: Bus, state: () => RunState | 
     });
     requestAnimationFrame(stand);
   };
-  bus.on('spor:posted', (ev) => build(ev.replies));
+  bus.on('spor:posted', (ev) => build(ev.replies, ev.commentKey, ev.params));
   // a prompt held in the tunnel with its run is still up when the player comes back
   bus.on('tunnel:returned', () => {
     const prompt = state()?.spor?.prompt;
-    if (prompt) build(prompt.replies.map((r) => r.textKey));
+    if (prompt) build(prompt.replies.map((r) => r.textKey), prompt.commentKey, prompt.params);
   });
   bus.on('spor:answered', (ev) => {
     el.classList.add('done');
+    if (ev.right) el.querySelector('.spor-ask')?.classList.add('struck');
     buttons().forEach((b, i) => {
       b.disabled = true;
       if (i === ev.index) b.classList.add(ev.right ? 'picked' : 'wrong');

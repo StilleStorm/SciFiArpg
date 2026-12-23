@@ -4081,6 +4081,64 @@ try {
   await shot('15-jury');
   check('a row of answers brings up the jury with three marks and its title', jury.on && jury.marks.length === 3 && jury.marks.every((m) => m && !m.includes('jury')) && jury.title.length > 0, JSON.stringify(jury));
 
+  // the struck are torn in two, and the halves leave nothing behind
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.state();
+    s.dispute = undefined;
+    const id = s.enemies[0]?.id;
+    if (id !== undefined) g.enemies.hit(id, 'mechaniczny', 1e9);
+  });
+  const torn = await page.waitForFunction(() => document.querySelectorAll('.torn-half .rip').length >= 2, null, { timeout: 3000 }).then(() => true, () => false);
+  await shot('15-torn');
+  const swept = await page.waitForFunction(() => !document.querySelector('.torn-half'), null, { timeout: 4000 }).then(() => true, () => false);
+  check('a struck enemy is torn in two and the halves are cleared away', torn && swept, JSON.stringify({ torn, swept }));
+
+  // the final argument: a strip with the hero and the name of the ultimate, which leaves by itself
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.state();
+    s.time += 100;
+    for (let i = 0; i < 14; i++) g.hero.levelUp();
+    s.player.meter = 1;
+  });
+  await sleep(200);
+  await page.evaluate(() => window.__game.castUltimate());
+  await sleep(350);
+  const strip = await page.evaluate(() => document.querySelector('.ult-strip strong')?.textContent ?? '');
+  await shot('15-ultimate');
+  await sleep(1300);
+  const stripGone = await page.evaluate(() => !document.querySelector('.ult-strip'));
+  check('an ultimate opens with its strip and the strip leaves', strip.length > 2 && !strip.includes('.ult.') && stripGone, JSON.stringify({ strip, stripGone }));
+
+  // the parties: a boss met in a run of some length is presented once; the run stands still meanwhile, a key moves on
+  await page.evaluate(() => window.__game.start(7, { heroId: 'pralka', plan: { kind: 'campaign', planet: 0, priority: 'normalny' } }));
+  await sleep(600);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.state();
+    s.time += 100;
+    s.player.hp = s.player.hpMax = 1e6;
+    g.turnTo(s.pageCount - 1);
+  });
+  await page.waitForFunction(() => window.__game.state()?.enemies.some((e) => e.boss) && !window.__game.state()?.turning, null, { timeout: 8000 }).catch(() => undefined);
+  await page.evaluate(() => {
+    const e = window.__game.state().enemies.find((x) => x.boss);
+    if (e) window.__game.placePlayer(e.x - 180, e.y + 90);
+  });
+  await page.waitForSelector('.parties', { timeout: 4000 }).catch(() => undefined);
+  await sleep(500);
+  const stand = () => page.evaluate(() => ({ names: [...document.querySelectorAll('.parties .po-name strong')].map((n) => n.textContent), t: window.__game.state()?.time ?? 0 }));
+  const meet0 = await stand();
+  await sleep(300);
+  const meet1 = await stand();
+  await shot('15-parties');
+  await page.keyboard.press('Space');
+  await sleep(500);
+  const meet2 = await stand();
+  check('the parties are presented by name before a boss and the run stands still', meet1.names.length === 2 && meet1.names.every((n) => n && !n.includes('.')) && meet0.t === meet1.t, JSON.stringify([meet0, meet1]));
+  check('a key puts the poster away, once and for all', meet2.names.length === 0 && meet2.t > meet1.t, JSON.stringify(meet2));
+
   // the closing protocol: a won ticket of some length ends on its poster over the base; the button files it
   await page.evaluate(() => window.__game.start(7));
   await sleep(600);

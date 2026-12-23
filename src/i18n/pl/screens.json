@@ -318,7 +318,32 @@
         "2": "Miasteczko, w którym wszystkie okna wychodzą na rynek. Przybycie zgłaszającego odnotowano w czterdziestu egzemplarzach."
       }
     },
-    "exitSign": "W DROGĘ"
+    "exitSign": "W DROGĘ",
+    "queue": {
+      "sign": "KOLEJKA",
+      "front": {
+        "0": "Tabliczka przeczytana. Wracam na koniec.",
+        "1": "Załatwione. Teraz od początku.",
+        "2": "Numerek jest. Okienka nie przewidziano.",
+        "3": "Podobno wydają następną kolejkę.",
+        "4": "Skierowano mnie stąd tutaj.",
+        "5": "Tabliczka czynna. Treść bez zmian."
+      },
+      "near": {
+        "0": "Koniec jest tam. Początek nieczynny.",
+        "1": "Proszę się nie pchać. To kolejka historyczna.",
+        "2": "Za czym stoimy, ogłoszą na końcu.",
+        "3": "Tu się stoi. Idzie się obok.",
+        "4": "Kto pyta, stoi za mną."
+      },
+      "stroll": {
+        "0": "Idę po zaświadczenie, że idę.",
+        "1": "Spaceruję. Zezwolenie mam do osiemnastej.",
+        "2": "Dzień dobry. Proszę to gdzieś zapisać.",
+        "3": "Byle do poprzedniego piątku.",
+        "4": "Wracam z urzędu. Urząd został."
+      }
+    }
   },
   "cards": {
     "_todo": "TODO-story: nazwy planet, streszczenia i wiersze bohatera to wypełniacze do czasu S11.",

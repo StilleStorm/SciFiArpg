@@ -226,7 +226,7 @@ async function leg(browser, orient, heroKey) {
       if (info?.open && info.phase === 1) first = info;
       else await sleep(200);
     }
-    const bubble = await ev(() => document.querySelector('.bubble.comment')?.textContent ?? '');
+    const bubble = await ev(() => document.querySelector('.spor-ask q')?.textContent ?? '');
     return { boss, spor: first && { key: first.commentKey, replies: first.replies.length }, bubble };
   }
 
@@ -347,7 +347,7 @@ async function leg(browser, orient, heroKey) {
   await immortal();
   await ev(() => window.__game.advance(4));
   await sleep(250);
-  const p1 = await ev(() => ({ key: window.__game.spor.info()?.commentKey ?? null, bubble: [...document.querySelectorAll('.bubble.comment')].map((b) => b.textContent ?? '').join(' ') }));
+  const p1 = await ev(() => ({ key: window.__game.spor.info()?.commentKey ?? null, bubble: [...document.querySelectorAll('.spor-ask q')].map((b) => b.textContent ?? '').join(' ') }));
   check('phase 1: the Anomalia argues (Spor comment, no placeholder left)', p1.key === 'story.finale.phase1.spor.comment' && p1.bubble.length > 10 && !p1.bubble.includes('{'), JSON.stringify(p1));
   const face = await ev(() => {
     const h = window.__game;

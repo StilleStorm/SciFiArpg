@@ -58,6 +58,7 @@ import { bindCampaign, clampPriority, planetDef, clearReopened, cloneCampaign, d
 import { createTitle } from './ui/title';
 import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
 import { createBaseMenu } from './ui/baseMenu';
+import { createPosters } from './ui/posters';
 import { createClosing } from './ui/closing';
 import { createJury } from './ui/jury';
 import { bindDispute } from './render/dispute';
@@ -667,6 +668,7 @@ bindFx(
 const exitPointer = createExitPointer(() => stage.fx, camera);
 const dispute = bindDispute(bus, { layer: () => stage.fx, camera, views: game.views, getState: () => game.state });
 createJury(stage.ui, bus);
+const posters = createPosters(stage.ui, bus, { views: game.views, still: (ms) => loop.still(ms) });
 const closing = createClosing(stage.ui, bus);
 bus.on('dodge', () => void (game.state && startDodge(game.state, bus)));
 bus.on('dispute:answer', () => loop.freeze(70)); // the blow of an argument is felt
@@ -755,6 +757,7 @@ const loop = createLoop({
     tickTweens(dt * 1000);
     wobble.tick(dt * 1000);
     game.render(dt);
+    posters.frame(screen === 'run' ? game.state : null);
     dispute.frame();
     if (game.state) exitPointer.frame(game.state);
     audio.frame();

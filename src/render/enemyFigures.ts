@@ -20,8 +20,8 @@ import { t } from '../i18n';
 import { ENEMY_ATTACK_MS, ENEMY_POSE, LEAN_DEG, LUNGE, REAL_POSE_MS, RECOIL_POSE, RECOIL_SHARE, attackAt, enemyAttackPose, enemyOffset, recoilAt, recoilLevel } from './attackFx';
 import { bubbleBlocks, bubblePlaced, bubbleRect, bubbleShown, bubbleSoftBlocks } from './bubbleFocus';
 import { avoidBoxesTiered, inflate, type Box } from './keepOut';
-import { currentViewSize, readableUnits, viewZoom } from './camera';
-import { drawIn, eraseOut, marginNote, stamp } from './ink';
+import { readableUnits, viewZoom } from './camera';
+import { drawIn, marginNote, stamp } from './ink';
 import { syncStatusMarkers } from './statusMarkers';
 import { ARG_CLASS, ARG_SIGN } from './palette';
 import { el, n2, wobblyCircle } from './svg';
@@ -165,11 +165,6 @@ interface FigState {
   /** The shift inward last given to the shown bubble; a hidden bubble keeps it while it fades. */
   bubbleSx: number;
   bubbleSy: number;
-  /** The Spor comment bubble over the claim bubble (bosses), its key, whether it is struck, and whether it is being rubbed out. */
-  comment: SVGGElement | null;
-  commentKey: string;
-  commentStruck: boolean;
-  commentLeaving: boolean;
   phase: number;
   flip: number;
   spinning: boolean;
@@ -321,7 +316,7 @@ function bubbleTransform(top: number, sx = 0, sy = 0): string {
  */
 function bubbleShift(e: Enemy, st: FigState): [number, number] {
   const view = bubbleRect();
-  const box = st.bubble.dataset['box'] ?? st.comment?.dataset['box'];
+  const box = st.bubble.dataset['box'];
   if (!view || !box) return [0, 0];
   const k = bubbleScale();
   const pv = st.bubbleTop;
@@ -330,14 +325,7 @@ function bubbleShift(e: Enemy, st: FigState): [number, number] {
     const [x0 = 0, yt = 0, w = 0, h = 0] = b.split(' ').map(Number);
     return { x0: e.x + k * x0, x1: e.x + k * (x0 + w), y0: e.y + pv + k * (yt - pv), y1: e.y + pv + k * (yt + h + 8 - pv) };
   };
-  let at = pageBox(box);
-  // a boss's Spor comment moves with the claim bubble (same pivot, same shift): the pair is kept inside the view as one box,
-  // so the comment, wider than the claim, is never cut by the screen edge
-  const cbox = st.comment?.dataset['box'];
-  if (cbox) {
-    const c = pageBox(cbox);
-    at = { x0: Math.min(at.x0, c.x0), y0: Math.min(at.y0, c.y0), x1: Math.max(at.x1, c.x1), y1: Math.max(at.y1, c.y1) };
-  }
+  const at = pageBox(box);
   const [dx, dy] = avoidBoxesTiered(at, inflate(view, -M), bubbleBlocks().map((b) => inflate(b, M)), bubbleSoftBlocks().map((b) => inflate(b, M)));
   bubblePlaced({ x0: at.x0 + dx, y0: at.y0 + dy, x1: at.x1 + dx, y1: at.y1 + dy });
   return [Math.round(dx), Math.round(dy)];
@@ -346,23 +334,6 @@ function bubbleShift(e: Enemy, st: FigState): [number, number] {
 function buildBubble(e: Enemy, top: number): SVGGElement {
   if (!e.claim) return el('g', { class: 'bubble' });
   return bubbleOf(e, top, top, t(e.claim.textKey), e.claim.textKey, 15, 'bubble');
-}
-
-/** The boss's Spor comment: a second bubble stacked above the claim's, two lines at most (DESIGN 5.4). */
-const COMMENT_MAX = 26;
-const COMMENT_MAX_LANDSCAPE = 20;
-function buildComment(e: Enemy, bubbleTop: number, key: string, params?: Record<string, string | number>): SVGGElement {
-  const claim = e.claim ? bubbleBox(wrapClaim(t(e.claim.textKey))) : { w: 0, h: 0 };
-  if (currentViewSize().w > currentViewSize().h) {
-    // landscape shows only ~520 units of height: a stack of two bubbles would run off the top of the screen, so the comment
-    // stands beside the claim at the same height, on the side away from the HUD form (right; left when left-handed, the form moves to the right), narrower
-    const text = t(key, params);
-    const w = bubbleBox(wrapClaim(text, COMMENT_MAX_LANDSCAPE)).w;
-    const side = document.querySelector('.lefty') ? -1 : 1;
-    return bubbleOf(e, bubbleTop, bubbleTop, text, key, COMMENT_MAX_LANDSCAPE, 'bubble comment', side * (claim.w / 2 + 8 + w / 2));
-  }
-  // the claim bubble's top edge, then 10 units for the comment's tail; both scale about the same tail point
-  return bubbleOf(e, bubbleTop - 10 - claim.h, bubbleTop, t(key, params), key, COMMENT_MAX, 'bubble comment');
 }
 
 /** One speech bubble: a patch of clean paper with a tail at `top`, italic Garamond, scaled about `pivot` when the camera zooms out. */
@@ -840,10 +811,6 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     bubbleTf: bubbleTransform(bubbleTop),
     bubbleSx: 0,
     bubbleSy: 0,
-    comment: null,
-    commentKey: '',
-    commentStruck: false,
-    commentLeaving: false,
     phase: 0,
     flip: 1,
     spinning: false,
@@ -866,72 +833,6 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   if (e.claim?.struck) strikeBubble(bubble, false);
   states.set(g, st);
   return st;
-}
-
-// ---------- the Spor comment (DESIGN 5.4) ----------
-
-/** What the bus said about each boss's comment; the figure's patch turns it into a bubble (bindEnemyFx fills it). */
-interface CommentCmd {
-  key: string;
-  /** What the comment's text interpolates (`spor:posted.params`). */
-  params?: Record<string, string | number>;
-  struck: boolean;
-  closed: 'answered' | 'expired' | 'died' | null;
-}
-const comments = new Map<number, CommentCmd>();
-/** A comment that was answered stays this long, struck through, before it is rubbed out (the reply strip stays as long). */
-const ANSWERED_HOLD_MS = 600;
-const ERASE_MS = 260;
-
-function syncComment(e: Enemy, st: FigState): void {
-  const c = comments.get(e.id);
-  if (!c) {
-    if (st.comment) {
-      st.comment.remove();
-      st.comment = null;
-      st.commentLeaving = false;
-    }
-    return;
-  }
-  if (st.comment && st.commentKey !== c.key) {
-    // a later comment replaces the one still up
-    st.comment.remove();
-    st.comment = null;
-    st.commentLeaving = false;
-  }
-  if (!st.comment) {
-    if (c.closed) {
-      comments.delete(e.id);
-      return;
-    }
-    st.comment = buildComment(e, st.bubbleTop, c.key, c.params);
-    st.commentKey = c.key;
-    st.commentStruck = false;
-    st.commentLeaving = false;
-    // the comment moves with the claim bubble (the same pivot, the same shift inward)
-    if (st.bubbleTf) st.comment.setAttribute('transform', st.bubbleTf);
-    else st.comment.removeAttribute('transform');
-    st.over.append(st.comment);
-    drawIn(st.comment, 240);
-  }
-  if (c.struck && !st.commentStruck) {
-    st.commentStruck = true;
-    strikeBubble(st.comment, true);
-  }
-  if (c.closed && !st.commentLeaving) {
-    st.commentLeaving = true;
-    const node = st.comment;
-    const finish = (): void => {
-      node.remove();
-      if (st.comment === node) {
-        st.comment = null;
-        st.commentLeaving = false;
-      }
-      if (comments.get(e.id) === c) comments.delete(e.id);
-    };
-    if (c.closed === 'died') finish();
-    else eraseOut(node, ERASE_MS, c.closed === 'answered' ? ANSWERED_HOLD_MS : 0, finish);
-  }
 }
 
 // ---------- boss floor drawings ----------
@@ -1515,12 +1416,7 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     st.bubbleTf = tf;
     if (tf) st.bubble.setAttribute('transform', tf);
     else st.bubble.removeAttribute('transform');
-    if (st.comment) {
-      if (tf) st.comment.setAttribute('transform', tf);
-      else st.comment.removeAttribute('transform');
-    }
   }
-  if (e.boss) syncComment(e, st);
 
   if (on !== st.bubbleOn) {
     st.bubbleOn = on;
@@ -1657,17 +1553,6 @@ export function bindEnemyFx(bus: Bus): () => void {
       const at = offTopicSpot(ev.id, ev.x, ev.y);
       marginNote(t('combat.offTopic'), at.x, at.y, rng.range(-6, 4), 1100);
     }),
-    bus.on('spor:posted', (ev) => comments.set(ev.id, { key: ev.commentKey, ...(ev.params ? { params: ev.params } : {}), struck: false, closed: null })),
-    bus.on('spor:answered', (ev) => {
-      const c = comments.get(ev.id);
-      if (c && ev.right) c.struck = true;
-    }),
-    bus.on('spor:closed', (ev) => {
-      const c = comments.get(ev.id);
-      if (c) c.closed = ev.reason;
-    }),
-    bus.on('run:started', () => comments.clear()),
-    bus.on('base:entered', () => comments.clear()),
     bus.on('enemy:escalated', (ev) => {
       stamp(t('combat.escalation'), ev.x, ev.y - 30, { fontSize: 10, ttl: 800, rotation: rng.range(-8, 8) });
     }),

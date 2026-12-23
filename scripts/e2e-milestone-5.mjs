@@ -268,7 +268,7 @@ async function leg(browser, orient, heroKey) {
       if (info?.open && info.phase === 1) first = info;
       else await sleep(200);
     }
-    const bubble = await ev(() => document.querySelector('.bubble.comment')?.textContent ?? '');
+    const bubble = await ev(() => document.querySelector('.spor-ask q')?.textContent ?? '');
     return { boss, spor: first && { key: first.commentKey, replies: first.replies.length, right: first.replies[first.correct]?.textKey ?? null }, bubble };
   }
 

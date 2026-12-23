@@ -74,6 +74,10 @@ export function createFreezer(maxMs = FREEZE_MAX_MS, restMs = FREEZE_REST_MS) {
       frozen = Math.min(maxMs, ms);
       return true;
     },
+    /** Hold for `ms` whatever the limits (a poster stands over the run); 0 lets go at once. */
+    still(ms: number): void {
+      frozen = ms;
+    },
     /** True while the simulation must hold this frame. */
     frame(dtMs: number): boolean {
       if (frozen > 0) {
@@ -101,6 +105,7 @@ export interface Loop {
   readonly paused: boolean;
   /** Hit-stop: the simulation holds for `ms` (at most FREEZE_MAX_MS) while frames keep rendering. */
   freeze(ms: number): void;
+  still(ms: number): void;
 }
 
 export function createLoop(h: LoopHandlers): Loop {
@@ -165,6 +170,9 @@ export function createLoop(h: LoopHandlers): Loop {
     },
     freeze(ms) {
       freezer.request(ms);
+    },
+    still(ms) {
+      freezer.still(ms);
     },
   };
 }

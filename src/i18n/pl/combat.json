@@ -100,5 +100,19 @@
       "title": "Zjawisko ustąpiło",
       "row": "jednogłośnie"
     }
+  },
+  "parties": {
+    "applicant": "Wnioskodawca",
+    "phenomenon": "Zjawisko",
+    "versus": "kontra",
+    "final": "Argument ostateczny",
+    "remark": {
+      "0": "Strony wzywa się do zachowania powagi. Drugi raz.",
+      "1": "Mediację odwołano z braku mediatora.",
+      "2": "Obie strony mają rację. Miejsce jest na jedną.",
+      "3": "Wynik sporu nie przesądza o kosztach sporu.",
+      "4": "Świadków nie wezwano. Przyszli sami.",
+      "5": "Przypomina się, że zjawisko zawsze mówi ostatnie. Na razie."
+    }
   }
 }

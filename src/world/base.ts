@@ -388,6 +388,8 @@ export function generateBase(seed: number, planet?: number): Page {
     { p: spawn, r: 150 },
     { p: hole, r: 120 },
     { p: exitPt, r: 210 },
+    // the queue of the townsfolk (render/townsfolk.ts)
+    { p: { x: 690, y: 520 }, r: 100 },
     // the margin-note labels of the stations hang under them (they stay clear of the decor)
     ...stations.map((st) => ({ p: { x: st.x, y: st.y + LABEL_DY[st.id] + 12 }, r: 48 })),
   ];

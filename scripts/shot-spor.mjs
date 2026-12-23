@@ -109,7 +109,7 @@ try {
         const r = b.getBoundingClientRect();
         return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), right: Math.round(r.right), left: Math.round(r.left), bottom: Math.round(r.bottom), radius: getComputedStyle(b).borderTopLeftRadius, font: getComputedStyle(b).fontFamily.split(',')[0] };
       }),
-      bubbles: document.querySelectorAll('.bubble.comment').length,
+      bubbles: document.querySelectorAll('.spor-ask q').length,
       vw: window.innerWidth,
     }));
     check(`${prefix}: the comment is up with three boxed replies`, up.info?.open === true && up.buttons.length === 3 && up.bubbles === 1, JSON.stringify(up.buttons.map((b) => `${b.w}x${b.h}`)));
@@ -147,11 +147,11 @@ try {
     await shot('3-prompt-phase2');
     await page.locator(`.spor-reply[data-reply="${second?.correct ?? 0}"]`).click();
     await sleep(380);
-    const r = await page.evaluate(() => ({ win: window.__game.spor.info()?.window ?? 0, picked: document.querySelectorAll('.spor-reply.picked').length, struck: document.querySelectorAll('.bubble.comment .strike').length, stamps: document.querySelectorAll('#fx .t-stamp').length }));
+    const r = await page.evaluate(() => ({ win: window.__game.spor.info()?.window ?? 0, picked: document.querySelectorAll('.spor-reply.picked').length, struck: document.querySelectorAll('.spor-ask.struck').length, stamps: document.querySelectorAll('#fx .t-stamp').length }));
     check(`${prefix}: the right reply opens the window, strikes the comment and stamps`, r.win > 0 && r.picked === 1 && r.struck === 1 && r.stamps >= 1, JSON.stringify(r));
     await shot('4-right');
     await sleep(1400);
-    const gone = await page.evaluate(() => ({ strip: document.querySelectorAll('.spor-reply').length, bubble: document.querySelectorAll('.bubble.comment').length }));
+    const gone = await page.evaluate(() => ({ strip: document.querySelectorAll('.spor-reply').length, bubble: document.querySelectorAll('.spor-ask q').length }));
     check(`${prefix}: the strip and the comment are rubbed out afterwards`, gone.strip === 0 && gone.bubble === 0, JSON.stringify(gone));
     await ctx.close();
   }
@@ -164,7 +164,7 @@ try {
     const { ctx, page } = await open(`port-${family}`, { width: 390, height: 844 });
     await bossRun(page, family);
     await page.screenshot({ path: `${SHOTS}/port-${family}-prompt.png` });
-    const n = await page.evaluate(() => document.querySelectorAll('.bubble.comment').length);
+    const n = await page.evaluate(() => document.querySelectorAll('.spor-ask q').length);
     check(`${family}: a comment bubble is drawn`, n === 1);
     await ctx.close();
   }

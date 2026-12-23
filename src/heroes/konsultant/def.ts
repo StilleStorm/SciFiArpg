@@ -3,8 +3,8 @@ import { defineHero, defineSkill } from '../build';
 import type { HeroDef } from '../defs';
 
 export const def: HeroDef = defineHero('konsultant', {
-  racja: 90,
-  racjaPerLevel: 8,
+  racja: 98,
+  racjaPerLevel: 10,
   speed: 128,
   r: 13,
   baseStats: { pewnoscSiebie: 95, upor: 38, dmgMin: 4, dmgMax: 8, critChance: 0.1, resist: { regulaminowy: 10 } },
