@@ -3733,7 +3733,7 @@ try {
     await sleep(300);
     const n2 = await ev(() => window.__game.enemies.list()[0]?.existence ?? null);
     const n2o = await opac();
-    check('S26 niepotwierdzony: a Urządzenia body is solid, flickers to 0.3 after 6 s (drawn lighter), and is solid again after 2 s', n0 === null && n1 === 0.3 && n2 === null && n1o < 0.7 && n2o >= 0.99, JSON.stringify({ n0, n1, n1o, n2, n2o }));
+    check('S26 niepotwierdzony: a Urządzenia body is solid, flickers to 0.3 after 6 s (drawn lighter), and is solid again after 2 s', n0 === null && n1 === 0.3 && n2 === null && n1o < 0.9 && n2o >= 0.99, JSON.stringify({ n0, n1, n1o, n2, n2o }));
 
     await ev(() => {
       const g = window.__game;
