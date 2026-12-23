@@ -83,6 +83,8 @@ export interface Camera {
   least: number;
   /** The same for the width, landscape only. */
   leastW: number;
+  /** Where the view comes to rest when the walk ends (game.ts leans it ahead meanwhile); null = where it is. */
+  rest: Vec | null;
   resize(): void;
   /** The rectangle in world units the camera shows at its current centre, clamped to the page like `apply()`. */
   viewRect(): { x0: number; y0: number; x1: number; y1: number };
@@ -108,6 +110,7 @@ export function createCamera(
     h: MIN_VIEW_H,
     least: 0,
     leastW: 0,
+    rest: null,
     bounds,
     resize() {
       setViewSize(viewSizeFor(window.innerWidth, window.innerHeight, cam.least, cam.leastW));
@@ -184,6 +187,18 @@ export function freeViewRect(cam: Pick<Camera, 'w' | 'h' | 'viewRect'>, use: 'bu
   if (l) return { x0: r.x0, y0: r.y0 + l.top / z, x1: r.x1, y1: r.y0 + l.bottom / z };
   const ins = cam.h > cam.w ? FREE_INSET[use].portrait : FREE_INSET[use].landscape;
   return { x0: r.x0, y0: r.y0 + ins.top / z, x1: r.x1, y1: r.y1 - ins.bottom / z };
+}
+
+/** The part of a free view that is on the screen now and will still be when the view has come to rest: where a print that stays put belongs. */
+export function steadyRect(cam: Pick<Camera, 'x' | 'y' | 'w' | 'h' | 'viewRect' | 'bounds' | 'rest'>, v: Box): Box {
+  if (!cam.rest) return v;
+  const now = cam.viewRect();
+  const then = viewRect(cam.rest.x, cam.rest.y, cam.w, cam.h, cam.bounds);
+  const dx = then.x0 - now.x0;
+  const dy = then.y0 - now.y0;
+  // a view on a long way (a leap, a page turn) shares nothing with its rest: then the present counts
+  if (Math.abs(dx) > cam.w * 0.3 || Math.abs(dy) > cam.h * 0.3) return v;
+  return { x0: v.x0 + Math.max(0, dx), y0: v.y0 + Math.max(0, dy), x1: v.x1 + Math.min(0, dx), y1: v.y1 + Math.min(0, dy) };
 }
 
 /** The pads, margin notes and other partial covers in world units at the camera's view now, grown by `margin` units. */

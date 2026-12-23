@@ -12,7 +12,7 @@ import { bindFx } from './render/bindings';
 import { initDamageNumbers } from './render/damageNumbers';
 import { bindTunnelFx } from './render/tunnelFx';
 import { bindStopFx } from './render/stop';
-import { createCamera, freeViewRect, keepOutBlocks } from './render/camera';
+import { createCamera, freeViewRect, keepOutBlocks, steadyRect } from './render/camera';
 import { initInk } from './render/ink';
 import { installPaper } from './render/paper';
 import { createWobble, getStage, setTheme } from './render/stage';
@@ -659,7 +659,7 @@ bindFx(
   bus,
   game.views,
   () => game.state?.page ?? null,
-  () => freeViewRect(camera, 'stamp'),
+  () => steadyRect(camera, freeViewRect(camera, 'stamp')),
   () => meta.settings.damageNumbers === true,
   () => keepOutBlocks(camera),
   () => game.state?.player ?? null,

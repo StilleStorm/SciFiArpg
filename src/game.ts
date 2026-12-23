@@ -248,6 +248,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       seenAt.x = s.player.x;
       seenAt.y = s.player.y;
       const lift = !hop ? 0 : s.spor?.prompt ? -0.1 : 0.04; // the replies to a boss lie along the foot: the fight moves up from under them
+      camera.rest = { x: s.player.x, y: s.player.y - camera.h * lift };
       camera.follow(s.player.x + ahead.x, s.player.y + ahead.y - camera.h * lift, dtSec);
       camera.apply();
     },
