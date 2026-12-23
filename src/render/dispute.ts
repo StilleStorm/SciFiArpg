@@ -14,8 +14,10 @@ import { pageBox } from './boxes';
 import { hushStamps, marginNote } from './ink';
 import { avoidBoxes, type Box, overlaps } from './keepOut';
 import { drawBalloon } from './balloon';
+import { answerDart, burst, heardRound } from './castFx';
+import { hostOf, playPoses } from './cutPaper';
 import { ARG_CLASS } from './palette';
-import { el, n2, wobblyLine } from './svg';
+import { n2 } from './svg';
 import { easeOut, tween } from './tween';
 import type { Views } from './view';
 
@@ -120,27 +122,16 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     if (!s) return;
     const text = replyTo(e.textKey);
     if (text) say(t(e.textKey), text, e.type, e.y < s.player.y - 14, s, e.ruling ? t(`rulings.tag.${e.ruling}`) : undefined);
-    // the pen goes from the hero to the refuted: who was answered is seen at once
+    // a dart of paper goes from the hero to the refuted and bursts there: who was answered is seen at once
     const p = s.player;
-    const d = wobblyLine(pick, p.x, p.y - 20, e.x, e.y - 14, 4, 2.4);
-    const line = el('path', { d, class: `answer-line ${ARG_CLASS[e.type]}`, 'stroke-width': 9 });
-    deps.layer().append(line);
-    tween(260, (q) => (line.style.strokeWidth = String(9 * (1 - q))), { delay: 60, done: () => line.remove() });
-    const ring = el('circle', { cx: n2(e.x), cy: n2(e.y - 10), r: e.r, class: `answer-ring ${ARG_CLASS[e.type]}`, 'stroke-width': 10 });
-    deps.layer().append(ring);
-    tween(300, (q) => {
-      ring.setAttribute('r', n2(e.r + 12 + 40 * q));
-      ring.style.strokeWidth = String(10 * (1 - q));
-    }, { ease: easeOut, done: () => ring.remove() });
+    const host = hostOf(deps.layer());
+    const at = { x: e.x, y: e.y - 8 };
+    playPoses(host, answerDart({ r: 0, len: Math.max(40, Math.hypot(at.x - p.x, at.y - (p.y - 8))), type: e.type }), { x: p.x, y: p.y - 8, a: Math.atan2(at.y - (p.y - 8), at.x - p.x) }, ARG_CLASS[e.type]);
+    playPoses(host, burst([{ x: 0, y: 0, r: e.r }], e.type, true), at, ARG_CLASS[e.type], { delay: 40 });
   });
   bus.on('instance:echo', (e) => {
-    // the answer is heard round the room: one thick ring of paper runs out to where it reaches
-    const ring = el('circle', { cx: n2(e.x), cy: n2(e.y), r: 30, class: 'echo-ring', 'stroke-width': 13 });
-    deps.layer().append(ring);
-    tween(300, (q) => {
-      ring.setAttribute('r', n2(30 + (e.r - 30) * q));
-      ring.style.strokeWidth = String(13 * (1 - q));
-    }, { ease: easeOut, done: () => ring.remove() });
+    // the answer is heard round the room: pieces of a ring run out to where it reaches
+    playPoses(hostOf(deps.layer()), heardRound({ r: e.r, len: 0, type: 'mechaniczny' }), e, '');
   });
   bus.on('dispute:miss', (e) => {
     const s = deps.getState();
