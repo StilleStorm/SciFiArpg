@@ -157,6 +157,51 @@ export async function officeLeg({ browser, BASE, UA, check, problems, sleep }) {
     }
   };
 
+  const law = async () => {
+    const { ctx, page } = await open({ width: 844, height: 390 });
+    try {
+      await page.locator('.cover-foot .start').click({ timeout: 4000 });
+      await page.locator('.profile .choose').click({ timeout: 4000 });
+      await page.locator('.card-skip').click({ timeout: 3000 }).catch(() => undefined);
+      await sleep(400);
+      await page.evaluate(() => window.__game.go('run', 11));
+      await sleep(700);
+      // one claim answered with a real key, its slip on the balloon, and the page saved
+      await page.evaluate(() => {
+        const g = window.__game;
+        const s = g.state();
+        s.enemies.length = 0;
+        s.player.hp = s.player.hpMax = 9999;
+        g.enemies.spawnFamily('urzadzenia', 1);
+        const e = s.enemies[0];
+        Object.assign(e, { x: s.player.x + 120, y: s.player.y - 20, hp: 9000, hpMax: 9000, claim: { textKey: 'enemies.claim.urzadzenia.sensors', type: 'mechaniczny' } });
+      });
+      await page.keyboard.press('q');
+      const slip = await page.locator('.rp-tag text').first().textContent({ timeout: 2500 }).catch(() => null);
+      await page.evaluate(() => {
+        window.__game.state().enemies.length = 0;
+        window.__game.pause();
+        window.__game.go('baza');
+      });
+      await sleep(900);
+      await page.locator('.card-skip').click({ timeout: 500 }).catch(() => undefined);
+      await page.locator('[data-menu=biurko]').click({ timeout: 3000 });
+      await page.locator('.desk-rulings').click({ timeout: 3000 });
+      const book = await page.evaluate(() => ({
+        saved: Object.keys(window.__game.meta().rulings ?? {}),
+        known: document.querySelectorAll('.ru-entry:not(.ru-blank)').length,
+        blank: document.querySelectorAll('.ru-blank').length,
+        text: document.querySelector('.rulings')?.textContent ?? '',
+      }));
+      await page.keyboard.press('Escape');
+      const closed = await page.evaluate(() => document.querySelector('.rulings') === null && document.querySelector('.desk-sheet') !== null);
+      check('an answered claim becomes a precedent and says so on the riposte', slip !== null && slip.length > 5 && !slip.includes('rulings.') && book.saved.includes('enemies.claim.urzadzenia.sensors'), JSON.stringify({ slip, saved: book.saved }));
+      check('the collection opens from the desk: the known in words, the rest blacked out; Esc goes back to the desk', book.known === 1 && book.blank === 23 && !/rulings\.|enemies\./.test(book.text) && closed, JSON.stringify({ ...book, text: book.text.slice(0, 80), closed }));
+    } finally {
+      await ctx.close();
+    }
+  };
+
   const daily = async () => {
     const { ctx, page } = await open({ width: 844, height: 390 });
     try {
@@ -184,7 +229,7 @@ export async function officeLeg({ browser, BASE, UA, check, problems, sleep }) {
     }
   };
 
-  await Promise.all([run(), daily()]);
+  await Promise.all([run(), daily(), law()]);
   console.log(`OFFICE leg: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
 

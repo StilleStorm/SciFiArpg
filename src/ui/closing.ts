@@ -45,12 +45,15 @@ export interface Closing {
 export function createClosing(root: HTMLElement, bus: Bus): Closing {
   let said: Exchange[] = [];
   let dodged = 0;
+  let fresh = 0;
   let box: HTMLElement | null = null;
   const forget = (): void => {
     said = [];
     dodged = 0;
+    fresh = 0;
   };
   bus.on('dispute:answer', (e) => {
+    if (e.ruling === 1) fresh++;
     const reply = replyTo(e.textKey);
     if (reply && !said.some((x) => x.reply === reply)) said.push({ claim: t(e.textKey), reply, type: e.type });
   });
@@ -72,7 +75,7 @@ export function createClosing(root: HTMLElement, bus: Bus): Closing {
     close();
   };
 
-  const show = (d: { number: number; heroId: HeroId; kills: number; answers: number; best: number; dodged: number; time: number; quote: Exchange | undefined }): void => {
+  const show = (d: { number: number; heroId: HeroId; kills: number; answers: number; best: number; dodged: number; fresh: number; time: number; quote: Exchange | undefined }): void => {
     close();
     const finding = findingOf(d.kills, d.answers, d.best);
     box = h('div', 'closing');
@@ -93,6 +96,7 @@ export function createClosing(root: HTMLElement, bus: Bus): Closing {
     row('answers', String(d.answers));
     row('best', String(d.best));
     row('dodged', String(d.dodged));
+    if (d.fresh > 0) row('fresh', String(d.fresh));
     row('time', t('screens.closing.timeValue', { min: Math.floor(d.time / 60), sec: String(Math.floor(d.time % 60)).padStart(2, '0') }));
     right.append(h('p', 'cl-no', t('screens.closing.head', { number: d.number })), h('h1', 'cl-title', t(`screens.closing.finding.${finding}.title`)), h('p', 'cl-lead', t(`screens.closing.finding.${finding}.lead`)), rows);
     if (d.quote) {
@@ -120,7 +124,7 @@ export function createClosing(root: HTMLElement, bus: Bus): Closing {
       if (s.time < MIN_TIME_S || s.kills < 5) return null;
       // the longest exchange heard is the one worth keeping
       const quote = [...said].sort((a, b) => b.reply.length - a.reply.length)[0];
-      const d = { number: s.ticket.number, heroId: s.player.heroId, kills: s.kills, answers: s.dispute?.total ?? 0, best: s.dispute?.best ?? 0, dodged, time: s.time, quote };
+      const d = { number: s.ticket.number, heroId: s.player.heroId, kills: s.kills, answers: s.dispute?.total ?? 0, best: s.dispute?.best ?? 0, dodged, fresh, time: s.time, quote };
       forget();
       return () => show(d);
     },

@@ -1,0 +1,310 @@
+/* Zbiór orzeczeń: the chapters down the left, three columns of rulings on the right */
+.rulings {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  background: var(--sheet);
+  color: var(--ink);
+  pointer-events: auto;
+  font-family: var(--serif);
+}
+.rulings p,
+.rulings h2,
+.rulings h3,
+.rulings ul {
+  margin: 0;
+  padding: 0;
+}
+.ru-left {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 16px);
+  background: #8fa9ad;
+  border-right: 4px solid var(--ink);
+}
+.ru-title {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 16.5px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ru-lead {
+  font-size: 13px;
+  line-height: 1.15;
+  font-style: italic;
+  margin-top: 4px !important;
+}
+.ru-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  margin: 2px 0 6px !important;
+}
+.ru-total b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 26px;
+}
+.ru-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+.ru-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 40px;
+  max-height: 74px;
+  padding: 2px 8px 2px 4px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ru-tab[aria-pressed='true'] {
+  outline: 4px solid var(--accent);
+  outline-offset: -1px;
+}
+.ru-fig {
+  width: 40px;
+  height: 100%;
+  flex: none;
+  overflow: hidden;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ru-scales {
+  fill: #d9c39c;
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.ru-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ru-words strong {
+  font-size: 16px;
+  line-height: 1.1;
+}
+.ru-words em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 12px;
+}
+.ru-back {
+  align-self: flex-start;
+  margin-top: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  background: var(--accent);
+  color: var(--sheet);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  font-family: var(--title);
+  font-size: 15px;
+  cursor: pointer;
+}
+.ru-right {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px calc(env(safe-area-inset-right) + 16px) 20px 16px;
+}
+.ru-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.ru-about {
+  font-size: 16px;
+  line-height: 1.22;
+  font-style: italic;
+  text-wrap: balance;
+}
+.ru-done {
+  flex: none;
+  font-family: var(--title);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border: 3px solid var(--accent);
+  padding: 3px 9px;
+  transform: rotate(-4deg);
+}
+.ru-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.ru-head {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 0;
+  background: var(--sheet);
+  border-bottom: 3px solid var(--ink);
+}
+.ru-head svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.ru-head h3 {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ru-list {
+  list-style: none;
+}
+.ru-entry {
+  padding: 8px 0 7px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.ru-claim {
+  font-size: 15px;
+  line-height: 1.15;
+  font-style: italic;
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+.ru-reply {
+  font-size: 17px;
+  line-height: 1.16;
+  margin: 3px 0 4px !important;
+}
+.ru-mark {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+.rank-2 .ru-mark,
+.rank-3 .ru-mark {
+  font-weight: 700;
+}
+.rank-3 {
+  border-left: 6px solid var(--arg);
+  padding-left: 8px;
+}
+.ru-ink {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  font-size: 16px;
+  padding: 2px 0 6px !important;
+}
+.ru-ink i {
+  height: 0.95em;
+  background: var(--ink);
+}
+.ru-blank .ru-mark {
+  opacity: 0.75;
+}
+@media (min-width: 1100px) and (min-height: 620px) {
+  .rulings {
+    grid-template-columns: 330px 1fr;
+  }
+  .ru-title {
+    font-size: 23px;
+  }
+  .ru-lead {
+    font-size: 17px;
+  }
+  .ru-total b {
+    font-size: 40px;
+  }
+  .ru-tab {
+    max-height: 104px;
+  }
+  .ru-fig {
+    width: 72px;
+  }
+  .ru-words strong {
+    font-size: 21px;
+  }
+  .ru-right {
+    padding: 26px 34px 30px;
+  }
+  .ru-head {
+    top: -26px;
+  }
+  .ru-head h3 {
+    font-size: 16px;
+  }
+  .ru-about {
+    font-size: 20px;
+  }
+  .ru-cols {
+    gap: 26px;
+  }
+  .ru-claim {
+    font-size: 17px;
+  }
+  .ru-reply {
+    font-size: 20px;
+  }
+  .ru-mark {
+    font-size: 12px;
+  }
+  .ru-ink {
+    font-size: 19px;
+  }
+}
+/* the way to it on the desk */
+.desk-rulings {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: #8fa9ad;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.desk-rulings b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+}
+.desk-rulings strong {
+  display: block;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 15px;
+}
+.desk-rulings em {
+  font-family: var(--serif);
+  font-size: 15px;
+}

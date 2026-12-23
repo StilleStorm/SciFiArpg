@@ -1,9 +1,11 @@
 import { t } from '../i18n';
 import { describeMeta, downloadArchive, parseArchive, pickArchive } from '../save/export';
 import type { MetaState } from '../save/save';
+import { answered, RULINGS_ALL, toRulings } from '../world/rulings';
 import { rosterStore } from './rosterStore';
 import { h } from './dom';
 import { openPopup, type Popup } from './popup';
+import { createRulings } from './rulings';
 import { createSheet, type Sheet } from './sheet';
 import './base.css';
 
@@ -40,6 +42,7 @@ export function createBaza(root: HTMLElement, handlers: BazaHandlers): Baza {
   let waiting: TunnelWait | null = null;
   let current: MetaState | null = null;
   let confirm: Popup | null = null;
+  const rulings = createRulings(root);
 
   const exportFile = (): void => {
     if (!current) return;
@@ -119,6 +122,15 @@ export function createBaza(root: HTMLElement, handlers: BazaHandlers): Baza {
       archiveLine(t('screens.baza.archiveExport'), t('screens.baza.archiveExportNote'), 'export', exportFile),
       archiveLine(t('screens.baza.archiveImport'), t('screens.baza.archiveImportNote'), 'import', () => void importFile()),
     );
+    const book = toRulings(meta['rulings']);
+    const law = h('button', 'desk-rulings');
+    law.type = 'button';
+    law.dataset['desk'] = 'rulings';
+    const words = h('span');
+    words.append(h('strong', '', t('rulings.title')), h('em', '', t('rulings.deskNote', { n: answered(book), all: RULINGS_ALL })));
+    law.append(h('b', '', '§'), words);
+    law.addEventListener('click', () => rulings.open(book));
+    left.prepend(law);
     right.append(file, profile, stars);
     const desk = h('div', 'desk');
     desk.append(...(left.childElementCount > 0 ? [left, right] : [right]));
@@ -164,6 +176,7 @@ export function createBaza(root: HTMLElement, handlers: BazaHandlers): Baza {
     },
     close() {
       confirm?.close();
+      rulings.close();
       sheet?.remove();
       sheet = null;
     },

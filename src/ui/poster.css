@@ -360,6 +360,17 @@
   stroke-width: 2;
   fill: none;
 }
+.rp-tag rect {
+  fill: var(--accent);
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+.rp-tag text {
+  font-family: var(--mono);
+  font-weight: 700;
+  fill: var(--sheet);
+  stroke: none;
+}
 .cover-plate {
   position: absolute;
   left: calc(env(safe-area-inset-left) + 3.2vw);

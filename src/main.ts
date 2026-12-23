@@ -79,6 +79,7 @@ import { PAGE_H, PAGE_W } from './world/pages';
 import { bindPageTurn, bindRunEvents } from './world/pageTurn';
 import { bindGates } from './world/gate';
 import { planStopTravel } from './world/stops';
+import { toRulings } from './world/rulings';
 import type { Bookmark } from './save/bookmark';
 import type { RunOptions, RunState } from './world/run';
 import { bindTunnel, carryPurse, closeFor, closeTunnel, createRunHold, cutBaseHole, fateOfHeldRun, openTunnel, type LeaveAction } from './world/tunnel';
@@ -377,7 +378,7 @@ function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): vo
       footnotes.reset();
       setOfficeOpen(null);
       // A resumed ticket keeps its number; the saved character (gear, purse, level, updates) is applied before the stats.
-      const s = game.start(seed, { ...(opts.resume ? {} : { ticketNumber: nextTicketNumber(meta) }), heroId: meta.heroId, character: meta.character, ...opts });
+      const s = game.start(seed, { ...(opts.resume ? {} : { ticketNumber: nextTicketNumber(meta) }), heroId: meta.heroId, character: meta.character, rulings: toRulings(meta['rulings']), ...opts });
       notesFor = `${s.seed}:${s.ticket.number}`;
       hud.invalidate();
       break;
@@ -525,6 +526,7 @@ function enterBase(over: { seed?: number; number?: number; plan?: TicketPlan; ca
     ticketNumber: number,
     heroId: meta.heroId,
     character: meta.character,
+    rulings: toRulings(meta['rulings']),
     ...(held && !over.plan ? { lawId: held.ticket.lawId, pageCount: held.pageCount } : {}),
     ...(resume ? { resume } : {}),
   });

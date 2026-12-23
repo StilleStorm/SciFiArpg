@@ -85,7 +85,9 @@ export interface GameEvents {
   'enemy:rebutted': { id: number };
   /** First hit of another type than the claim on this enemy ("nie na temat"). */
   /** A pad answered a claim (combat/dispute.ts): the hero's riposte is spoken, the claim falls with the blow that follows. */
-  'dispute:answer': { id: number; x: number; y: number; r: number; textKey: string; type: DamageType; streak: number; boss: boolean };
+  'dispute:answer': { id: number; x: number; y: number; r: number; textKey: string; type: DamageType; streak: number; boss: boolean; ruling?: 1 | 2 | 3 };
+  /** The answer completed a chapter of the collection of rulings (world/rulings.ts). */
+  'ruling:chapter': { id: string };
   /** So many answers in a row. */
   'dispute:streak': { n: number };
   /** A pad was fired among standing claims and answered none of them. */

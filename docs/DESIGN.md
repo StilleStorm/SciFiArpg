@@ -691,6 +691,12 @@ and the longest row), five rows of figures, and one exchange from this very run 
 A run under a minute or five kills has nothing to report and shows none.
 
 
+### 9.0b Zbiór orzeczeń (2026-12-23)
+Every claim answered to the point enters a collection of 78 (three families of 24, and the full bench: the bosses and the elites' one line). It lies on the
+desk as a full page: claims struck out over their ripostes, in three columns by argument, the rest blacked out as documents are. A claim cited 5 times becomes a
+*linia orzecznicza* (its riposte +15%), 15 times a *linia ugruntowana* (+30%); a chapter without a gap pays 60 gwiazdek, once. A slip on the riposte says when a
+claim rises. One collection for all case files; a daily ticket neither uses nor fills it, so that everybody argues it alike.
+
 ### 9.1 Death: one of three outcomes, chosen at random when you lose all racja
 - **Zgłoszenie.** A ticket form appears: "Twoje zgłoszenie jest dla nas ważne. Szacowany czas
   oczekiwania: 4 minuty." The timer counts down absurdly (4:00 → 3:59 → 7:12 → 0:03 → done in

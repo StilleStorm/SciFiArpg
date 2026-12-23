@@ -14,6 +14,7 @@ import { installStops, syncStops, ticketHasStops, type Stops } from './stops';
 import { finalePage } from './finale';
 import { mixForPlanet, planetDef, type CampaignState, type TicketPlan } from './campaign';
 import type { QuestState } from './quests';
+import type { Rulings } from './rulings';
 import type { ActiveBuff } from './contentKinds';
 import { installDevices } from './devices';
 import { installMeetings } from './meeting';
@@ -106,6 +107,8 @@ export interface RunState {
   prize?: Item[];
   /** This is the ticket of that day (world/daily.ts): nothing of it goes into the character's file. */
   daily?: { key: string };
+  /** The collection of rulings the hero argues with (world/rulings.ts); absent in a daily ticket, where nobody has an advantage. */
+  rulings?: Rulings;
   /** Devices whose note has been printed on this ticket. */
   devicesTold?: string[];
 }
@@ -128,6 +131,8 @@ export interface RunOptions {
   plan?: TicketPlan;
   /** The ticket of a day (world/daily.ts): no stops, no tunnel, nothing saved. */
   daily?: { key: string };
+  /** The player's collection of rulings (world/rulings.ts); the run gets its own copy. */
+  rulings?: Rulings;
   /** Rooms with devices and meetings, corners with referrals (main.ts turns it on; a bare state in a test has none). */
   office?: boolean;
 }
@@ -186,7 +191,7 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
     zones: [],
     phase,
     ...(opts.office && !final ? { routing: true as const } : {}),
-    ...(opts.daily ? { daily: { key: opts.daily.key } } : {}),
+    ...(opts.daily ? { daily: { key: opts.daily.key } } : opts.rulings ? { rulings: { ...opts.rulings } } : {}),
     ...(plan ? { plan: { ...plan, lawId: ticket.lawId }, mix: mixForPlanet(plan.planet) } : {}),
   };
   if (phase === 'base') {

@@ -1,0 +1,48 @@
+{
+  "title": "Zbiór orzeczeń",
+  "lead": "Teza, na którą padła trafna odpowiedź, trafia do zbioru. Orzeczenie powoływane często waży więcej.",
+  "count": "{n} z {all}",
+  "open": "Otwórz",
+  "back": "Wróć",
+  "deskNote": "Tezy z odpowiedzią: {n} z {all}",
+  "none": "Orzeczenia brak",
+  "chapter": {
+    "urzadzenia": "Urządzenia",
+    "powiadomienia": "Powiadomienia",
+    "wygenerowane": "Wygenerowane",
+    "sklad": "Pełny skład"
+  },
+  "about": {
+    "urzadzenia": "Prawo wymaga, żeby urządzenie działało. Urządzenie ma w tej sprawie zdanie odrębne.",
+    "powiadomienia": "Powiadomienia uznaje się za doręczone z chwilą, gdy przestały być potrzebne.",
+    "wygenerowane": "Dowód z obrazu dopuszcza się, o ile obraz ma tyle rąk co strona.",
+    "sklad": "Sprawy, w których sąd zebrał się w całości, żeby nikt nie mógł powiedzieć, że go nie było."
+  },
+  "type": {
+    "mechaniczny": "Mechaniczne",
+    "regulaminowy": "Regulaminowe",
+    "egzystencjalny": "Egzystencjalne"
+  },
+  "rank": {
+    "1": "precedens",
+    "2": "linia orzecznicza, waga +15%",
+    "3": "linia ugruntowana, waga +30%"
+  },
+  "tag": {
+    "1": "nowy precedens",
+    "2": "linia orzecznicza",
+    "3": "linia ugruntowana"
+  },
+  "cited": {
+    "one": "powołano raz",
+    "few": "powołano {count} razy",
+    "many": "powołano {count} razy"
+  },
+  "complete": "KOMPLET",
+  "firstNote": "Odpowiedź wpisano do zbioru orzeczeń. Zbiór leży na biurku w bazie i nabiera mocy.",
+  "chapterNote": {
+    "one": "Rozdział „{name}” skompletowano. Autorowi wypłacono {count} gwiazdkę i odebrano prawa autorskie.",
+    "few": "Rozdział „{name}” skompletowano. Autorowi wypłacono {count} gwiazdki i odebrano prawa autorskie.",
+    "many": "Rozdział „{name}” skompletowano. Autorowi wypłacono {count} gwiazdek i odebrano prawa autorskie."
+  }
+}

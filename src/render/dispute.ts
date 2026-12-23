@@ -10,7 +10,7 @@ import type { RunState } from '../world/run';
 import { readableUnits, freeViewRect, keepOutBlocks, type Camera } from './camera';
 import { wrapClaim } from './enemyFigures';
 import { marginNote } from './ink';
-import { avoidBoxes } from './keepOut';
+import { avoidBoxes, type Box, overlaps } from './keepOut';
 import { drawBalloon } from './balloon';
 import { ARG_CLASS } from './palette';
 import { el, n2, wobblyLine } from './svg';
@@ -31,6 +31,22 @@ export const replyKey = (claimKey: string): string => claimKey.replace('enemies.
 export function replyTo(claimKey: string): string {
   const key = replyKey(claimKey);
   return known(key) ? t(key) : '';
+}
+
+/** What one covered figure, one covered standing claim and one unit of giving way cost a side. */
+const COVER = 100;
+const COVER_CLAIM = 60;
+const GIVE_WAY = 2.2;
+
+/** The price of a balloon lying at `box`: the figures it hides, those still arguing more, and how far it had to give way (over the hero). Pure. */
+export function balloonCost(box: Box, off: number, list: readonly { x: number; y: number; r: number; arguing: boolean }[]): number {
+  let cost = off * GIVE_WAY;
+  for (const e of list) {
+    const head = { x0: e.x - e.r, y0: e.y - e.r * 2.2, x1: e.x + e.r, y1: e.y + e.r * 0.6 };
+    if (overlaps(box, head)) cost += COVER;
+    if (e.arguing && overlaps(box, { x0: e.x - 50, y0: head.y0 - 60, x1: e.x + 50, y1: head.y0 })) cost += COVER_CLAIM;
+  }
+  return cost;
 }
 
 interface Balloon {
@@ -60,14 +76,19 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     const at = spot(b, b.below, s.player);
     b.g.setAttribute('transform', `translate(${n2(at.x)} ${n2(at.y)})`);
   };
-  const say = (claim: string, text: string, type: DamageType, away: boolean, s: RunState): void => {
+  const say = (claim: string, text: string, type: DamageType, away: boolean, s: RunState, tag?: string): void => {
     drop();
     const size = readableUnits(19, 17);
-    const draw = (side: boolean): ReturnType<typeof drawBalloon> => drawBalloon({ lines: wrapClaim(text, 24), over: claim, size, type, voice: 'riposte', tail: side ? 'up' : 'down', rng: pick.fork(text) });
-    // on the side away from the opponent, unless the edge of the screen would push it over the hero
+    const draw = (side: boolean): ReturnType<typeof drawBalloon> => drawBalloon({ lines: wrapClaim(text, 24), over: claim, size, type, voice: 'riposte', tail: side ? 'up' : 'down', rng: pick.fork(text), ...(tag ? { tag } : {}) });
+    // on the side that hides the fewest figures and keeps off the hero; when both are as good, away from the opponent
     let below = away;
     let { g, w, h } = draw(below);
-    if (spot({ w, h }, below, s.player).off > spot({ w, h }, !below, s.player).off + 12) {
+    const list = s.enemies.filter((e) => e.hp > 0).map((e) => ({ x: e.x, y: e.y, r: e.r, arguing: e.claim !== undefined && e.claim.struck !== true }));
+    const price = (side: boolean): number => {
+      const at = spot({ w, h }, side, s.player);
+      return balloonCost({ x0: at.x - w / 2, y0: at.y - h, x1: at.x + w / 2, y1: at.y }, at.off, list);
+    };
+    if (price(below) > price(!below) + 26) {
       below = !below;
       ({ g, w, h } = draw(below));
     }
@@ -89,7 +110,7 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     const s = deps.getState();
     if (!s) return;
     const text = replyTo(e.textKey);
-    if (text) say(t(e.textKey), text, e.type, e.y < s.player.y - 14, s);
+    if (text) say(t(e.textKey), text, e.type, e.y < s.player.y - 14, s, e.ruling ? t(`rulings.tag.${e.ruling}`) : undefined);
     // the pen goes from the hero to the refuted: who was answered is seen at once
     const p = s.player;
     const d = wobblyLine(pick, p.x, p.y - 20, e.x, e.y - 14, 4, 2.4);

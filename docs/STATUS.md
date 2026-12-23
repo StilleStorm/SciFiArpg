@@ -33,6 +33,7 @@ The idea was good, the look and the play were not readable, so the jokes were lo
 - **Costumes, coloured clutter, the jury, a readable plan** (DESIGN 3.9, 5.2).
 - **The office** (DESIGN 4.0b, 5.2c): devices as weapons, referral cards at each corner, naradas, the courts with their appeals.
 - **Zgłoszenie dnia** (DESIGN 4.0c): a daily scored ticket from the cover or the notice board.
+- **Zbiór orzeczeń** (DESIGN 9.0b): the collection of answered claims on the desk; a claim cited often weighs more.
 - **A lock fixed**: since the rooms went live (`cd30adf`), the key folder of the gated pages on planets 2 and 6 could be laid in the void between rooms; 16 of 28 seeds
   tried could not be finished. Fixed in `world/base.ts reachableCells`, guarded by `world/reach.test.ts`. Live only after the next release.
 - Live: `cd30adf`. Rollback points: `fb8b5e4`, and `1f7b8f5` from before the rework.

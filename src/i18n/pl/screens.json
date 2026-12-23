@@ -283,7 +283,7 @@
     },
     "what": {
       "tablica": "zlecenia do wzięcia",
-      "biurko": "sprawa i umiejętności",
+      "biurko": "akta i orzeczenia",
       "kiosk": "zakupy",
       "paczkomat": "odbiór przesyłek",
       "urzednik": "rozmowa",
@@ -589,6 +589,7 @@
     "answers": "Odpowiedzi na temat",
     "best": "Najdłuższy ciąg trafnych",
     "dodged": "Tematy zmienione w porę",
+    "fresh": "Nowe precedensy",
     "time": "Czas rozpatrzenia",
     "timeValue": "{min} min {sec} s",
     "quote": "Do akt włączono wymianę zdań",

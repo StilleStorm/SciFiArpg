@@ -17,6 +17,8 @@ export interface BalloonOpts {
   /** Where along the bottom (or top) the tail sits, units from the middle. */
   tailX?: number;
   rng: Rng;
+  /** A slip of paper pinned to the upper corner: what the answer has become. */
+  tag?: string;
 }
 
 /** The balloon hangs from (0, 0): the middle of its bottom edge. */
@@ -49,6 +51,13 @@ export function drawBalloon(o: BalloonOpts): { g: SVGGElement; w: number; h: num
   const sign = el('g', { transform: `translate(${n2(-w / 2)} ${n2(-h)}) scale(${n2(k)})` });
   sign.append(el('circle', { r: 13, class: 'arg-disc' }), el('path', { d: ARG_SIGN[o.type], class: 'arg-sign' }));
   inner.append(sign);
+  if (o.tag) {
+    const ts = size * 0.66;
+    const tw = o.tag.length * ts * 0.6 + 14 * k;
+    const slip = el('g', { class: 'rp-tag', transform: `translate(${n2(w / 2 - tw * 0.72)} ${n2(-h - ts * 1.1)}) rotate(2)` });
+    slip.append(el('rect', { x: 0, y: 0, width: n2(tw), height: n2(ts * 1.7) }), el('text', { x: n2(tw / 2), y: n2(ts * 1.18), 'font-size': n2(ts), 'text-anchor': 'middle' }, [o.tag]));
+    inner.append(slip);
+  }
   g.append(inner);
   return { g, w, h };
 }

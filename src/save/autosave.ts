@@ -6,6 +6,7 @@
  */
 import type { Bus } from '../core/events';
 import { bookmarkAllowed } from '../world/base';
+import { mergeRulings, toRulings } from '../world/rulings';
 import type { RunState } from '../world/run';
 import { bookmarkOf } from './bookmark';
 import { serializeCharacter } from './character';
@@ -13,7 +14,7 @@ import { recordRun } from './history';
 import type { MetaState, RunOutcome } from './save';
 
 /** The meta state with the character as the run has it now. The applicant of a daily ticket is nobody's character: the file stays as it was. */
-export const withCharacter = (meta: MetaState, s: RunState): MetaState => (s.daily ? meta : { ...meta, character: serializeCharacter(s) });
+export const withCharacter = (meta: MetaState, s: RunState): MetaState => (s.daily ? meta : { ...meta, character: serializeCharacter(s), ...(s.rulings ? { rulings: mergeRulings(toRulings(meta['rulings']), s.rulings) } : {}) });
 
 /**
  * The meta state with a bookmark of the run as it stands. Only the run proper is bookmarked: in the base page of a
