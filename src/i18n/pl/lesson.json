@@ -4,10 +4,10 @@
   "walk": "Dotknij ziemi, a postać tam pójdzie. Do wyjścia prowadzi czerwona strzałka.",
   "walkStick": "Przytrzymaj kciuk na ziemi i przesuń go, a postać pójdzie w tę stronę. Do wyjścia prowadzi czerwona strzałka.",
   "walkDesk": "Kliknij miejsce, a postać tam pójdzie. Do wyjścia prowadzi czerwona strzałka.",
-  "claim": "Zjawisko postawiło tezę. Odpowiada się polem, które nosi ten sam znak. Do czasu odpowiedzi świat wstrzymano.",
+  "claim": "Zjawisko postawiło tezę. Odpowiada się polem oznaczonym tym samym znakiem. Do czasu udzielenia odpowiedzi świat wstrzymano.",
   "claimDo": "Dotknij wskazanego pola.",
   "claimDoDesk": "Naciśnij {key}.",
-  "dodge": "Czerwona plama zapowiada argument siłowy. Unik pozwala odejść od tematu, zanim temat dojdzie. Świat wstrzymano po raz drugi. Trzeciego nie przewidziano.",
+  "dodge": "Czerwona plama zapowiada argument siłowy. Unik pozwala odejść od tematu, zanim temat podejdzie. Świat wstrzymano po raz drugi. Trzeciego nie przewidziano.",
   "dodgeDo": "Dotknij pola „Unik”.",
   "dodgeDoDesk": "Naciśnij spację."
 }
