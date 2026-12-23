@@ -6,9 +6,11 @@
  */
 import { isSilenced, isStunned } from '../combat/status';
 import { meterSpend, tickMeter, ultimateReady } from '../combat/meter';
+import type { DamageType } from '../combat/damage';
 import type { Bus } from '../core/events';
 import { t } from '../i18n';
 import type { RunState } from '../world/run';
+import { withCastSource } from './castSource';
 import { heroById } from './registry';
 import type { ParagraphNo } from './paragraphs';
 import type { ActiveUlt, UltRun } from './state';
@@ -95,7 +97,7 @@ export function castUltimate(s: RunState, bus: Bus): boolean {
   if (patch.cost && !paragraphsFree(s.buffs)) p.hp = Math.max(Math.min(1, p.hp), p.hp - patch.cost); // zwolnienie waives the price
   run.active.push(u);
   const env = envOf(s, bus, def, u);
-  def.cast(env);
+  withCastSource({ id: def.id, type: env.type }, () => def.cast(env));
   if (def.stampOnLand) u.stampWait = true;
   else emitUltStamp(s, bus, def);
   bus.emit('margin:note', { text: t(def.noteKey, { number: 1000 + (s.seed % 9000) }), x: p.x, y: ultNoteY(s.enemies, p.x, p.y, p.r, def.noteClear) });
@@ -197,10 +199,11 @@ export function stepUltimates(s: RunState, bus: Bus, dt: number): void {
     }
     const env = envOf(s, bus, def, u);
     u.left -= dt;
-    def.tick?.(env, dt);
+    const later = { id: '', type: env.type }; // what it does while it runs is drawn in its argument (render/heroFx.ts)
+    withCastSource(later, () => def.tick?.(env, dt));
     if (u.left <= 1e-9) {
       run.active.splice(i, 1);
-      def.end?.(env);
+      withCastSource(later, () => def.end?.(env));
       if (u.stampWait) u.stampNow = true; // a landing that never came still gets its stamp
     }
     if (u.stampNow) {
@@ -209,6 +212,12 @@ export function stepUltimates(s: RunState, bus: Bus, dt: number): void {
       emitUltStamp(s, bus, def);
     }
   }
+}
+
+/** The argument of a running ultimate: its active paragraph's type, else its own. */
+export function ultimateType(s: RunState, u: Pick<ActiveUlt, 'id' | 'para'>): DamageType | null {
+  const def = heroById(s.player.heroId).ultimates?.find((d) => d.id === u.id);
+  return def ? (def.list[u.para - 1]?.patch.type ?? def.type) : null;
 }
 
 /** What the running ultimate does to the auto-attack: the number of shots and whether every line pierces. Null when none runs. */

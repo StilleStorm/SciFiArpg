@@ -9,6 +9,7 @@ import type { RunState } from '../world/run';
 import { resolveDirection, type Aim } from './aim';
 import { skillAt, type HeroDef, type SkillDef, type SkillIndex } from './defs';
 import { inArgument } from './argument';
+import { withCastSource } from './castSource';
 import { patchAt } from './grants';
 import { applyParagraph } from './paragraphs';
 import type { SkillFn } from './module';
@@ -32,7 +33,10 @@ export type Step = (e: CastEnv) => void | false;
 export function cast(i: SkillIndex, steps: readonly Step[]): SkillFn {
   return (s, bus, hero, aim) => {
     const env: CastEnv = { c: { s, bus }, s, bus, p: s.player, hero, sk: inArgument(applyParagraph(skillAt(hero, i), patchAt(s, i))), i, aim };
-    for (const step of steps) if (step(env) === false) return false;
+    return withCastSource({ id: env.sk.id, type: env.sk.type }, () => {
+      for (const step of steps) if (step(env) === false) return false;
+      return undefined;
+    });
   };
 }
 
