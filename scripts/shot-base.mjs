@@ -52,11 +52,6 @@ const HISTORY = [
 async function overview(page) {
   await page.evaluate(() => {
     document.getElementById('stage').setAttribute('viewBox', '-30 -20 960 740');
-    const f = document.getElementById('wobble');
-    f.setAttribute('x', '-30');
-    f.setAttribute('y', '-20');
-    f.setAttribute('width', '960');
-    f.setAttribute('height', '740');
     for (const sel of ['.hud', '.foot', '.pads']) document.querySelector(sel)?.classList.add('hidden');
   });
   await sleep(300);

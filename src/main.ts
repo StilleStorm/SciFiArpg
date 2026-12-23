@@ -18,7 +18,7 @@ import { cssToWorld } from './render/keepOut';
 import { setFloor, type Taken } from './render/quiet';
 import { installPaper } from './render/paper';
 import { stationArt } from './render/stations';
-import { createWobble, getStage, setTheme } from './render/stage';
+import { getStage, setTheme } from './render/stage';
 import { tickTweens } from './render/tween';
 import { bindAutosave, savable, settleRun, withBookmark, withCharacter, withoutBookmark } from './save/autosave';
 import { markRewritten, nextTicketNumber } from './save/history';
@@ -105,9 +105,8 @@ const bus = createBus();
  * zones, the 1200x1600 boss page); the sheet default only covers the title before the first page exists.
  */
 const bounds = { w: PAGE_W, h: PAGE_H };
-const camera = createCamera(stage.svg, stage.wobble, bounds, stage.ground);
+const camera = createCamera(stage.svg, bounds, stage.ground);
 camera.resize();
-const wobble = createWobble(stage);
 let meta = loadMeta();
 let screen: Screen = 'title';
 /** The run that waits while the player is in the base through the service tunnel (DESIGN 4.1): the same object, in memory only. */
@@ -882,7 +881,6 @@ const loop = createLoop({
   },
   render: (dt) => {
     tickTweens(dt * 1000);
-    wobble.tick(dt * 1000);
     game.render(dt);
     posters.frame(screen === 'run' ? game.state : null);
     dispute.frame();

@@ -92,27 +92,25 @@ export interface Camera {
   viewRect(): { x0: number; y0: number; x1: number; y1: number };
   follow(tx: number, ty: number, dtSec: number): void;
   snap(tx: number, ty: number): void;
-  /** Write viewBox and filter region to the DOM. */
+  /** Write the view to the DOM. */
   apply(): void;
   screenToWorld(clientX: number, clientY: number): Vec;
 }
 
 const n3 = (v: number): string => String(Math.round(v * 1000) / 1000);
-/** A length in css px, moved to the nearest whole device pixel. */
-const toDevice = (v: number): number => {
-  const d = window.devicePixelRatio || 1;
-  return Math.round(v * d) / d;
-};
 
 export function createCamera(
   svg: SVGSVGElement,
-  filter: SVGFilterElement,
   bounds: { w: number; h: number },
   ground?: SVGSVGElement,
 ): Camera {
   let lastView = '';
   let lastSheet = '';
-  let lastFilter = '';
+  /** The window as it was at the last `resize()`: asking for `innerWidth` in the frame makes the browser lay the screen out at once. */
+  let winW = Math.max(1, typeof window === 'undefined' ? MIN_VIEW_W : window.innerWidth);
+  let dpr = 1;
+  /** A length in css px, moved to the nearest whole device pixel. */
+  const toDevice = (v: number): number => Math.round(v * dpr) / dpr;
 
   const cam: Camera = {
     x: bounds.w / 2,
@@ -125,7 +123,9 @@ export function createCamera(
     bounds,
     resize() {
       setViewSize(viewSizeFor(window.innerWidth, window.innerHeight, cam.least, cam.leastW));
-      setViewZoom(Math.max(1, window.innerWidth) / viewSize.w);
+      winW = Math.max(1, window.innerWidth);
+      dpr = window.devicePixelRatio || 1;
+      setViewZoom(winW / viewSize.w);
       cam.w = viewSize.w;
       cam.h = viewSize.h;
     },
@@ -145,7 +145,7 @@ export function createCamera(
       const left = axisX(cam.x, cam.w, bounds.w, cam.h);
       const top = axis(cam.y, cam.h, bounds.h, cam.w > cam.h ? OVERSCAN_TOP_LANDSCAPE : OVERSCAN, cam.w > cam.h ? OVERSCAN_BOTTOM_LANDSCAPE : OVERSCAN);
       // css px per unit, and the view set on whole device pixels: the sheet and the figures move in the same steps
-      const k = Math.max(1, window.innerWidth) / cam.w;
+      const k = winW / cam.w;
       const [px, py] = [toDevice(left * k), toDevice(top * k)];
       const view = `${n3(px / k)} ${n3(py / k)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`;
       if (view !== lastView) {
@@ -160,16 +160,6 @@ export function createCamera(
         ground.setAttribute('viewBox', `${-GROUND_MARGIN} ${-GROUND_MARGIN} ${w} ${h}`);
         ground.style.width = `${n3(w * k)}px`;
         ground.style.height = `${n3(h * k)}px`;
-      }
-      // The wobble filter only needs to cover what is on screen.
-      const f = `${(left - 8).toFixed(0)} ${(top - 8).toFixed(0)} ${(cam.w + 16).toFixed(0)} ${(cam.h + 16).toFixed(0)}`;
-      if (f !== lastFilter) {
-        lastFilter = f;
-        const [fx = '0', fy = '0', fw = '0', fh = '0'] = f.split(' ');
-        filter.setAttribute('x', fx);
-        filter.setAttribute('y', fy);
-        filter.setAttribute('width', fw);
-        filter.setAttribute('height', fh);
       }
     },
     screenToWorld(clientX, clientY) {

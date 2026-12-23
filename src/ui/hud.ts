@@ -156,6 +156,19 @@ export function reputacjaText(s: RunState): string {
   return `${p.level} \u00b7 ${progress}`;
 }
 
+/**
+ * The width of a blank, told by the browser when it changes. Reading `clientWidth` in the frame made it lay the whole screen out
+ * once more every frame, because the camera and the figures had just been moved.
+ */
+function widthOf(node: HTMLElement): () => number {
+  if (typeof ResizeObserver === 'undefined') return () => node.clientWidth;
+  let w = 0;
+  new ResizeObserver(() => {
+    w = node.clientWidth;
+  }).observe(node);
+  return () => w;
+}
+
 /** `onUpdateTap` is called when the player taps the "aktualizacja dostepna" line under Reputacja, `onPause` when the margin note "Pauza" is tapped, `onTunnel` for "Tunel". */
 export function createHud(
   root: HTMLElement,
@@ -205,6 +218,9 @@ export function createHud(
   aSvg.append(aWhole, aLeft);
   argument.blank.append(aSvg);
 
+  const racjaWidth = widthOf(racja.blank);
+  const argumentWidth = widthOf(argument.blank);
+
   /** The Argument line comes with the first ultimate it fills. */
   let armed: boolean | null = null;
   const cache = { racja: '', bracket: '', ratio: -1, aRatio: -1, aWidth: 0, width: 0, reputacja: '', gwiazdki: '', strona: '', upd: false, phase: '' };
@@ -253,7 +269,7 @@ export function createHud(
         upd.classList.toggle('hidden', !waiting);
       }
       const aRatio = Math.round(meterOf(p) * 100) / 100;
-      const aWidth = argument.blank.clientWidth;
+      const aWidth = argumentWidth();
       if (aWidth > 0 && (aRatio !== cache.aRatio || aWidth !== cache.aWidth)) {
         cache.aRatio = aRatio;
         cache.aWidth = aWidth;
@@ -264,7 +280,7 @@ export function createHud(
         argument.root.classList.toggle('full', aRatio >= 1);
       }
       const ratio = Math.max(0, p.hp) / p.hpMax;
-      const width = racja.blank.clientWidth;
+      const width = racjaWidth();
       if (width > 0 && (ratio !== cache.ratio || width !== cache.width)) {
         cache.ratio = ratio;
         const low = s.phase === 'run' && ratio < LOW_RACJA && ratio > 0;
