@@ -136,7 +136,8 @@ The core rule (a claim is answered from the pad with the same sign) was told by 
 is first needed, with the world held (`ui/lesson.ts`): a dark sheet with windows cut in it shows the opponent, the claim, the hero and the pad, and a line in the
 colour of the argument is drawn from sign to sign. The pad (or its key) is the only way on, so the first riposte of a new player always lands. The first raised
 blow is taught the same way with *Unik*. Walking is a hand on the ground after 1.4 s of standing still; it holds nothing. *Znam procedurę* skips all of it;
-Ustawienia, *Pouczenia* gives it again. Taught steps are kept in `settings.lessons`; a file with a Historia is taken to know them.
+Ustawienia, *Pouczenia* gives it again. A blow whose red patch lies behind the hero is not taken for the lesson; and whoever raises a blow in front of the hero is drawn over him
+for as long as the arm is up (`enemyFigures.ts`, depth rank 2). Taught steps are kept in `settings.lessons`; a file with a Historia is taken to know them.
 
 ---
 

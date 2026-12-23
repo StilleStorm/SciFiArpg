@@ -74,6 +74,11 @@ export function slipSpot(w: number, h: number, view: { w: number; h: number }, b
 }
 
 const pen = createRng(0x1e55);
+/** The red patch lies at the feet of whoever raises the blow: hidden when they stand right behind the hero, who is drawn over them. */
+export const patchShows = (foe: Vec, hero: Vec): boolean => Math.abs(foe.x - hero.x) > 34 || foe.y > hero.y - 6;
+/** When only hidden ones were raised for this long, s (about three blows), the lesson takes any. */
+const HIDDEN_S = 3 * DODGE_WINDUP;
+
 /** A window cut with scissors: a box with its corners taken off, none of the cuts quite straight. */
 function cut(b: Box): string {
   const c = Math.min(16, (b.x1 - b.x0) / 4, (b.y1 - b.y0) / 4);
@@ -114,6 +119,7 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   let heard = 0;
   let hand: SVGGElement | null = null;
   let page: object | null = null;
+  let hidden = 0;
 
   const world = (): DOMMatrix | null => document.querySelector<SVGGElement>('#world')?.getScreenCTM() ?? null;
   const boxOf = (n: Element, by = 0): Box => {
@@ -314,7 +320,9 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
         return;
       }
       if (deps.due('dodge') && dodgeLeft(s) === 0 && replyBox() === null) {
-        const foe = s.enemies.find((e) => e.windup !== undefined && e.windup < DODGE_WINDUP && Math.hypot(e.x - s.player.x, e.y - s.player.y) < DODGE_NEAR && inSight(e));
+        const raised = s.enemies.filter((e) => e.windup !== undefined && e.windup < DODGE_WINDUP && Math.hypot(e.x - s.player.x, e.y - s.player.y) < DODGE_NEAR && inSight(e));
+        if (raised.length > 0) hidden += dt;
+        const foe = raised.find((e) => patchShows(e, s.player)) ?? (hidden > HIDDEN_S ? raised[0] : undefined);
         const pad = document.querySelector<HTMLElement>('.pad.dodge');
         if (foe && pad) open(s, 'dodge', foe, pad, 'Space', '');
       }

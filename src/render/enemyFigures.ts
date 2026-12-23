@@ -1431,7 +1431,8 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     st.bubble.classList.toggle('bubble-off', !on);
   }
   // a figure that speaks stands above the silent ones in the layer, so no body is drawn over its words (render/view.ts keeps the order)
-  const rank = on && claimKey !== '' ? 1 : 0;
+  // the hero is on top of everybody (rank 2), except of who raises a blow in front of him: the arm and the red patch are what is to be seen
+  const rank = raised ? 2 : on && claimKey !== '' ? 1 : 0;
   if (rank !== st.rank) {
     st.rank = rank;
     setDepth(g, st.feet, rank);

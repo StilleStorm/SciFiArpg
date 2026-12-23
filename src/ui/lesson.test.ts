@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { overlaps } from '../render/keepOut';
-import { slipSpot } from './lesson';
+import { patchShows, slipSpot } from './lesson';
 
 describe('Pouczenie', () => {
   const view = { w: 844, h: 390 };
   const box = (s: { x: number; y: number }) => ({ x0: s.x, y0: s.y, x1: s.x + 350, y1: s.y + 150 });
   it('lies in the lower left corner when nothing is there', () => {
     expect(slipSpot(350, 150, view, [])).toEqual({ x: 14, y: 226 });
+  });
+  it('teaches the dodge on a blow whose red patch is not behind the hero', () => {
+    const hero = { x: 500, y: 500 };
+    expect(patchShows({ x: 505, y: 440 }, hero)).toBe(false);
+    expect(patchShows({ x: 560, y: 470 }, hero)).toBe(true);
+    expect(patchShows({ x: 500, y: 550 }, hero)).toBe(true);
   });
   it('keeps off the windows and the pad', () => {
     const hero = { x0: 300, y0: 180, x1: 420, y1: 330 };
