@@ -258,15 +258,42 @@ button {
   font-family: var(--serif);
   font-weight: 500;
 }
-.answer-line {
+/* cut paper of a cast (render/cutPaper.ts): every piece flat, inked and with the cream edge of the sheet it was cut from */
+.cut-paper {
   fill: none;
-  stroke: var(--arg);
+  stroke: var(--ink);
+  stroke-width: 3.4;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.answer-ring {
-  fill: none;
-  stroke: var(--arg);
+.cp-edge {
+  fill: var(--sheet);
+  stroke: var(--sheet);
+  stroke-width: 10;
 }
+.cp-arg {
+  fill: var(--arg);
+}
+.cp-shade {
+  fill: color-mix(in srgb, var(--arg) 68%, var(--ink));
+}
+.cp-sheet {
+  fill: var(--sheet);
+}
+.cp-ink {
+  fill: var(--ink);
+}
+.cp-blank {
+  fill: var(--sheet);
+  fill-opacity: 0.66;
+}
+.cp-pen {
+  stroke-width: 2.6;
+}
+.cp-mark {
+  stroke-width: 5.4;
+}
+/* end of the cast */
 /* the white fibre along a rip (render/tear.ts) */
 .rip {
   fill: none;
