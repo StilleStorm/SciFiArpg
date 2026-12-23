@@ -1,7 +1,9 @@
 /**
  * The way out: while nothing disputes the hero's case and the folded corner is off the screen, a red arrow stands at the edge of the
- * screen in its direction. It steps aside for the pads and the notes like any other print, and leaves when a phenomenon comes near.
+ * screen in its direction. While a gate shuts the corner the arrow leads to what opens the gate and says so with a small mark
+ * (a folder, a title). It steps aside for the pads and the notes like any other print, and leaves when a phenomenon comes near.
  */
+import { type WayKind, wayOn } from '../world/gate';
 import { alongRoute, routeTo } from '../world/route';
 import type { RunState } from '../world/run';
 import { type Camera, freeViewRect, keepOutBlocks } from './camera';
@@ -16,6 +18,13 @@ const LOOK_AHEAD = 260;
 const FAR = 4000;
 /** The corner counts as on the screen this far past its edge. */
 const SEEN = 70;
+
+/** The mark by the arrow: what it leads to when that is not the way out itself. */
+const MARKS: Record<WayKind, string> = {
+  exit: '',
+  teczka: 'M-7 6V-6H-2L0 -3.5H7V6ZM-7 -1H7',
+  elite: 'M-7 6H7V3H-7ZM-7 1L-6 -6L-2.5 -2L0 -7L2.5 -2L6 -6L7 1Z',
+};
 
 /** The arrow's place on the edge of `view`, or null when `at` is on the screen. Pure. */
 export function pointerAt(view: { x0: number; y0: number; x1: number; y1: number }, at: { x: number; y: number }, margin = R + 14): { x: number; y: number; deg: number } | null {
@@ -34,6 +43,9 @@ export function pointerAt(view: { x0: number; y0: number; x1: number; y1: number
 export function createExitPointer(layer: () => SVGGElement, camera: Camera): { frame(s: RunState): void } {
   let g: SVGGElement | null = null;
   let arrow: SVGGElement | null = null;
+  let badge: SVGGElement | null = null;
+  let mark: SVGPathElement | null = null;
+  let kind: WayKind = 'exit';
   let on = false;
   let page: object | null = null;
   let asked = 0;
@@ -45,7 +57,7 @@ export function createExitPointer(layer: () => SVGGElement, camera: Camera): { f
   };
   return {
     frame(s) {
-      const exit = s.page.exit;
+      const exit = wayOn(s);
       const p = s.player;
       if (s.phase !== 'run' || !exit || s.turning || s.enemies.some((e) => Math.hypot(e.x - p.x, e.y - p.y) < CALM_DIST)) {
         show(false);
@@ -54,7 +66,7 @@ export function createExitPointer(layer: () => SVGGElement, camera: Camera): { f
       const view = freeViewRect(camera);
       const seen = pointerAt(view, exit) === null;
       // the arrow shows the road, not the bird's way: through the doors, a good step ahead (thought over twice a second)
-      if (!seen && (s.page !== page || Math.abs(s.time - asked) > 0.5)) {
+      if (!seen && (s.page !== page || exit.kind !== kind || Math.abs(s.time - asked) > 0.5)) {
         page = s.page;
         asked = s.time;
         ahead = alongRoute(p, routeTo(s.page, p, exit, p.r), LOOK_AHEAD);
@@ -67,7 +79,16 @@ export function createExitPointer(layer: () => SVGGElement, camera: Camera): { f
       }
       if (!g || !arrow) {
         arrow = el('g', {}, [el('path', { d: 'M-14 0H10M1 -10L13 0L1 10', class: 'exit-pointer-arrow' })]);
-        g = el('g', { class: 'exit-pointer' }, [el('circle', { r: R }), arrow]);
+        mark = el('path', { d: '', class: 'exit-pointer-sign' });
+        badge = el('g', { class: 'exit-pointer-badge', transform: `translate(${R - 5} ${-R + 5})` }, [el('circle', { r: 14 }), mark]);
+        g = el('g', { class: 'exit-pointer' }, [el('circle', { r: R }), arrow, badge]);
+        kind = 'exit';
+        badge.style.display = 'none';
+      }
+      if (exit.kind !== kind) {
+        kind = exit.kind;
+        mark?.setAttribute('d', MARKS[kind]);
+        if (badge) badge.style.display = kind === 'exit' ? 'none' : '';
       }
       const l = layer();
       if (g.parentNode !== l) l.append(g);

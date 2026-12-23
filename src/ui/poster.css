@@ -751,6 +751,14 @@
   stroke: var(--sheet);
   stroke-width: 5;
 }
+.exit-pointer .exit-pointer-badge circle {
+  fill: var(--sheet);
+}
+.exit-pointer-sign {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
 /* the plan of the page hangs under the form, and shows two things: you, and the way out */
 .page-plan,
 :root .lefty .page-plan {

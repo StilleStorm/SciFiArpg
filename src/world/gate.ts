@@ -90,6 +90,33 @@ export function gateHolds(s: RunState, g: PageGate): boolean {
   }
 }
 
+export type WayKind = 'exit' | 'teczka' | 'elite';
+
+/**
+ * Where the road leads now: the exit corner, or, while a gate shuts it, whatever opens the gate (the key folder, the nearest folder, the
+ * named elite). A gate that is opened elsewhere (a side ticket, a boss) keeps the corner, where its note says what is missing. Null without an exit.
+ */
+export function wayOn(s: RunState): { x: number; y: number; kind: WayKind } | null {
+  const e = s.page.exit;
+  if (!e) return null;
+  const g = s.page.gate;
+  if (g && gateHolds(s, g)) {
+    if (g.kind === 'teczka') {
+      let best: { x: number; y: number } | null = null;
+      for (const c of s.page.content ?? []) {
+        if (c.kind !== 'teczka' || c.opened || (g.keyTeczka && c.key !== true)) continue;
+        if (!best || dist(c, s.player) < dist(best, s.player)) best = c;
+      }
+      if (best) return { x: best.x, y: best.y, kind: 'teczka' };
+    }
+    if (g.kind === 'elite') {
+      const who = s.enemies.find((x) => x.id === g.eliteId && x.hp > 0);
+      if (who) return { x: who.x, y: who.y, kind: 'elite' };
+    }
+  }
+  return { x: e.x, y: e.y, kind: 'exit' };
+}
+
 /** The barrier: an arc of colliders across the exit corner (see `colliders` in pages.ts for the shape). */
 export function gateObstacle(page: Page, look?: string): Obstacle | null {
   const e = page.exit;

@@ -20,7 +20,8 @@ interface Grid {
 }
 const grids = new WeakMap<Page, Grid>();
 
-const inRoom = (page: Page, x: number, y: number): boolean =>
+/** Whether a point lies on a floor: a page of rooms has nothing to stand on between them. */
+export const inRoom = (page: Page, x: number, y: number): boolean =>
   page.gen < 2 || page.zones.length < 2 || page.zones.some((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
 
 function gridOf(page: Page, r: number): Grid {

@@ -17,6 +17,7 @@ import { t } from '../i18n';
 import type { Bookmark } from '../save/bookmark';
 import { planetDef } from './campaign';
 import { atExit, colliders, PAGE_INSET, type Circle, type Corner, type Obstacle, type ObstacleKind, type Page } from './pages';
+import { inRoom } from './route';
 import type { RunState } from './run';
 
 /** The base page is one street, about one landscape screen. */
@@ -255,7 +256,7 @@ export function walkableAt(page: Page, p: Vec, r = WALK_R): boolean {
   return true;
 }
 
-/** Every grid cell (centre) the player can walk to from `from`, by an 8-neighbour flood fill on a grid of `step` units. */
+/** Every grid cell (centre) the player can walk to from `from`, on the floors of the rooms only, by an 8-neighbour flood fill on a grid of `step` units. */
 export function reachableCells(page: Page, from: Vec, step = 10, r = WALK_R): Vec[] {
   const cols = Math.floor(page.w / step);
   const rows = Math.floor(page.h / step);
@@ -267,7 +268,7 @@ export function reachableCells(page: Page, from: Vec, step = 10, r = WALK_R): Ve
     for (let c = 0; c < cols; c++) {
       const px = c * step + step / 2;
       const py = rw * step + step / 2;
-      open[rw * cols + c] = px < lo || px > page.w - lo || py < lo || py > page.h - lo ? 0 : 1;
+      open[rw * cols + c] = px < lo || px > page.w - lo || py < lo || py > page.h - lo || !inRoom(page, px, py) ? 0 : 1;
     }
   for (const o of page.obstacles)
     for (const q of o.colliders) {
