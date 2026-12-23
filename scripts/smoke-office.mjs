@@ -165,6 +165,9 @@ export async function officeLeg({ browser, BASE, UA, check, problems, sleep }) {
       await page.locator('.card-skip').click({ timeout: 3000 }).catch(() => undefined);
       await sleep(400);
       await page.evaluate(() => window.__game.go('run', 11));
+      // the clause is drawn: the one of the cookies opens with its banner, and a player answers it first
+      const banner = await page.waitForFunction(() => window.__game.state()?.modal === 'cookies' && document.querySelector('.pop-wrap button') !== null, null, { timeout: 1500 }).then(() => true, () => false);
+      if (banner) await page.locator('.pop-wrap button').last().click({ timeout: 3000 });
       const at = await page.waitForFunction(() => {
         const s = window.__game.state();
         return s?.phase === 'run' && s.status === 'running' && !s.modal && !s.turning && s.time > 0.5;
