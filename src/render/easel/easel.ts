@@ -28,7 +28,8 @@ export interface Easel {
   boxOf(node: Element): Box | null;
   /** Day turned to night, or the letters arrived: everything is inked anew. */
   restyle(): void;
-  readonly stats: { roots: number; sheets: number; painted: number; laid: number; direct: number };
+  /** Of the last frame; `sheets` are the pictures kept, `kept` their size in millions of pixels (4 MB each). */
+  readonly stats: { roots: number; sheets: number; kept: number; painted: number; laid: number; direct: number };
 }
 
 type Kind = 'g' | 'shape' | 'text' | 'none';
@@ -136,7 +137,7 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
   const items = new WeakMap<Node, Item>();
   const shapes = new Map<string, Shape>();
   const spare: Sheet[] = [];
-  const stats = { roots: 0, sheets: 0, painted: 0, laid: 0, direct: 0 };
+  const stats = { roots: 0, sheets: 0, kept: 0, painted: 0, laid: 0, direct: 0 };
   let density = 1;
   let frame = 0;
   let changed = true;
@@ -709,13 +710,18 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
       if (!changed && !pending && v.x === last.x && v.y === last.y && v.k === last.k) return;
       changed = false;
       last = { ...v };
-      Object.assign(stats, { painted: 0, laid: 0, direct: 0, roots: 0 });
+      Object.assign(stats, { painted: 0, laid: 0, direct: 0, roots: 0, sheets: spare.length, kept: spare.reduce((n, s) => n + (s.el.width * s.el.height) / 1e6, 0) });
       main.setTransform(1, 0, 0, 1, 0, 0);
       main.globalAlpha = 1;
       main.clearRect(0, 0, el.width, el.height);
       for (const l of book) {
         stats.roots += l.roots.length;
-        for (const r of l.roots) lay(main, r, v, el.width, el.height);
+        for (const r of l.roots) {
+          lay(main, r, v, el.width, el.height);
+          if (!r.sheet) continue;
+          stats.sheets++;
+          stats.kept += (r.sheet.el.width * r.sheet.el.height) / 1e6;
+        }
       }
     },
     settle() {
