@@ -37,10 +37,18 @@ const paint = (node: SVGElement, fill: Fill): void => {
   }
 };
 
+/** A paper shape smaller than this (design units squared) is a label or a window, not a body. */
+const SMALL_CUT = 700;
+
 export function kit(o: Obstacle, r: Rng, base = 100): Kit {
   const u = o.size / base;
   const g = el('g', { transform: `translate(${n2(o.x)} ${n2(o.y)}) scale(${u.toFixed(4)})` });
-  const sw = (w: number): number => Math.round((w / u) * 100) / 100;
+  // the first paper shape is the body of the prop and takes its hue; the small sheets on it (windows, labels, badges) stay cream
+  let cuts = 0;
+  const small = (node: SVGElement, fill: Fill, area: number): void => {
+    if (fill === 'paper' && cuts++ > 0 && area < SMALL_CUT) node.style.fill = 'var(--sheet)';
+  };
+  const sw = (w: number): number => Math.round((w * 1.25 / u) * 100) / 100;
   const api: Kit = {
     g,
     u,
@@ -49,6 +57,9 @@ export function kit(o: Obstacle, r: Rng, base = 100): Kit {
       const jittered = pts.map(([x, y]) => ({ x: x + r.range(-j, j), y: y + r.range(-j, j) }));
       const node = el('path', { d: polyline(jittered, opts.closed ?? true), 'stroke-width': sw(opts.w ?? 1.5) });
       paint(node, opts.fill ?? 'none');
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      small(node, opts.fill ?? 'none', (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)));
       g.append(node);
       return node;
     },
@@ -66,6 +77,7 @@ export function kit(o: Obstacle, r: Rng, base = 100): Kit {
     disc(cx, cy, rad, opts = {}) {
       const node = el('circle', { cx: n2(cx), cy: n2(cy), r: n2(rad), 'stroke-width': sw(opts.w ?? 1.5) });
       paint(node, opts.fill ?? 'none');
+      small(node, opts.fill ?? 'none', rad * rad * 4);
       g.append(node);
       return node;
     },

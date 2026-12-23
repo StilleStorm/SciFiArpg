@@ -14,6 +14,7 @@ import { drawStopPost } from './stop';
 import { tween, easeIn } from './tween';
 import { gateFigureAt } from '../world/gate';
 import { STAIN_HUES, washGroup } from './wash';
+import { hueOf, laySheet, tint } from './palette';
 import { drawWalls } from './walls';
 
 const solid = (node: SVGElement, fill: string): void => {
@@ -743,6 +744,8 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
   });
   solid(beyond, 'var(--paper-edge)');
   // paper grain, in world space so it moves with the page
+  const sheet = laySheet(layer, page.location);
+  const ground = el('rect', { x: 0, y: 0, width: w, height: h, stroke: 'none', style: 'fill: var(--ground)' });
   const grain = el('rect', { x: 0, y: 0, width: w, height: h, fill: 'url(#paper)', stroke: 'none' });
   // hatched edge strip between the paper's edge and the inner frame
   const strip = el('path', {
@@ -766,16 +769,23 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
   // a hit's blot dries into the paper: under the figures and pickups, above the obstacles; a new page starts clean (L1 B7, R15)
   const dried = el('g', { class: 'dried-blots' });
   clearBlots(dried);
-  layer.append(beyond, grain, print, drawStains(page), ink, dried);
+  layer.append(beyond, ground, grain, print, drawStains(page), ink, dried);
   ink.append(strip, frame2, frame);
   if (floor) ink.append(floor);
 
   // the zone borders: continuous runs (render/walls.ts) in place of their beads
   const runs = page.walls ?? [];
-  for (const w of drawWalls(runs)) ink.append(tagObstacle(w, 'wall'));
+  for (const w of drawWalls(runs)) {
+    tint(w, sheet.hues[0]);
+    ink.append(tagObstacle(w, 'wall'));
+  }
   for (const o of page.obstacles) {
     if (o.wall && runs.length > 0) continue;
     const r = createRng(o.seed);
+    const cut = <T extends SVGElement>(g: T): T => {
+      tint(g, hueOf(sheet, o.seed));
+      return g;
+    };
     switch (o.kind) {
       case 'blot':
         ink.append(tagObstacle(drawBlot(o, r), o.kind));
@@ -799,13 +809,13 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
         ink.append(tagObstacle(drawClip(o), o.kind));
         break;
       case 'kiosk':
-        ink.append(tagObstacle(drawKiosk(o, r), o.kind));
+        ink.append(tagObstacle(cut(drawKiosk(o, r)), o.kind));
         break;
       case 'gate':
         ink.append(...gateDrawings(o, page));
         break;
       case 'prop':
-        ink.append(footprinted(tagObstacle(drawProp(o, r), o.kind), o));
+        ink.append(footprinted(tagObstacle(cut(drawProp(o, r)), o.kind), o));
         break;
     }
   }

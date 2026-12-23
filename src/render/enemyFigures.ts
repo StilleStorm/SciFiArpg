@@ -23,23 +23,24 @@ import { avoidBoxesTiered, inflate, type Box } from './keepOut';
 import { currentViewSize, readableUnits, viewZoom } from './camera';
 import { drawIn, eraseOut, marginNote, stamp } from './ink';
 import { syncStatusMarkers } from './statusMarkers';
+import { ARG_CLASS, ARG_SIGN } from './palette';
 import { el, n2, wobblyCircle } from './svg';
 import { easeOut, tween } from './tween';
 import { setDepth, type Builder } from './view';
-import { FAMILY_HUE, washGroup } from './wash';
 
 const SPIN_S = 0.55;
 const INK_FILL = 'fill: var(--ink); stroke: none';
-const PAPER_FILL = 'fill: var(--paper); fill-opacity: 1; stroke: none';
+/** The cut-out edge of a figure: a rim of bare paper round every silhouette, so it lifts off the ground whatever stands behind it. */
+const RIM = 4.5;
 
 /**
  * Line weights on the page, in world units after the figure's scale (DESIGN 3.2: 1.25-2.5). A boss's contour is the
  * heaviest line on the page, an elite's next, a common enemy's above the props'; detail is the thin pen everywhere.
  */
 const PEN = {
-  common: { line: 1.85, thin: 1.25 },
-  elite: { line: 2.1, thin: 1.3 },
-  boss: { line: 2.4, thin: 1.35 },
+  common: { line: 2.7, thin: 1.5 },
+  elite: { line: 3.1, thin: 1.6 },
+  boss: { line: 3.6, thin: 1.9 },
 } as const;
 type Pen = { line: number; thin: number };
 /** An elite is drawn this much larger again than ELITE_SCALE says (drawing only: its radius is set in enemies/make.ts). */
@@ -196,6 +197,19 @@ interface FigState {
 
 const states = new WeakMap<SVGGElement, FigState>();
 
+/**
+ * The colour of a figure is the type of the claim it stands on (render/palette.ts): the body is cut from that colour. A struck
+ * claim leaves it bare paper, a figure with nothing more to say.
+ */
+function paintClaim(e: Enemy, g: SVGGElement): void {
+  const c = e.claim;
+  const cls = !c ? '' : c.struck === true ? 'arg-none' : ARG_CLASS[c.type];
+  if (g.dataset['arg'] === cls) return;
+  g.dataset['arg'] = cls;
+  g.classList.remove(...Object.values(ARG_CLASS), 'arg-none');
+  if (cls) g.classList.add(cls);
+}
+
 function assemblyOf(e: Enemy): Assembly {
   const hero = faceHeroOf(e); // the Anomalia in the hero's own face (phase 2 of the finale)
   const face = hero ? faceDrawing(hero, e.seed) : null;
@@ -222,7 +236,7 @@ function addArt(
   // ART 2.4: paper, wash, hatch, contour, detail, ink dots. The paper keeps its full cover while the strokes fade (existence).
   // A body whose part gives no paper silhouette is covered by its own contour, filled.
   const paper = art.paper ?? (closePaper ? art.line : undefined);
-  if (paper) parent.append(el('path', { d: paper, style: PAPER_FILL }));
+  if (paper) parent.append(el('path', { d: paper, class: 'cut', 'stroke-width': n2((RIM * 2) / sc) }));
   if (washes) parent.append(...washes);
   if (art.hatch) parent.append(el('path', { d: art.hatch, fill: hatchUrl(sc), stroke: 'none' }));
   let contour: SVGPathElement | null = null;
@@ -274,9 +288,11 @@ export function wrapClaim(text: string, max = 15): string[] {
 }
 
 /** Bubble type: 16 units of italic Garamond, 17 units per line; readable at 1 unit = 1 css px (portrait on a phone). */
-const BUBBLE_FONT = 16;
-const BUBBLE_LINE = 17;
-const CHAR_W = 7;
+const BUBBLE_FONT = 18;
+const BUBBLE_LINE = 19;
+const CHAR_W = 8;
+/** The round badge with the sign of the claim's type, on the bubble's left edge. */
+const BADGE_R = 12;
 
 function bubbleBox(lines: string[]): { w: number; h: number } {
   return { w: Math.max(...lines.map((l) => l.length), 4) * CHAR_W + 16, h: lines.length * BUBBLE_LINE + 9 };
@@ -405,42 +421,6 @@ function strikeBubble(bubble: SVGGElement, animate: boolean): void {
   line.style.strokeDasharray = String(len);
   line.style.strokeDashoffset = String(len);
   tween(160, (p) => (line.style.strokeDashoffset = String(len * (1 - p))), { ease: easeOut });
-}
-
-// ---------- paint ----------
-
-/**
- * DESIGN 3.4: one pale wash in the family's hue, offset from the contour, under every stroke (the first child of
- * `under`, which is not mirrored, so the stain does not jump when the enemy turns). Elites get a second, smaller
- * wash somewhere else; bosses two larger ones, 0.1 more opaque. Seeded from the enemy, so it is always the same stain.
- */
-function addWash(under: SVGGElement, e: Enemy, hw: number, H: number, feet: number): void {
-  const rng = createRng(e.seed).fork('wash');
-  const hue = FAMILY_HUE[e.family];
-  // E10: a boss is drawn large now, and its stain lives in its own group, so it would tint a hero standing at it: no
-  // extra strength, and the radius held near the figure's own size
-  const r = 0.8 * ((hw + H / 2) / 2) * (e.boss ? 0.8 : 1);
-  const bonus = 0;
-  const cy = feet - H * 0.5;
-  const list = [washGroup(rng, hue, r, { cy, bonus })];
-  if (e.elite !== undefined || e.boss === true) list.push(washGroup(rng, hue, r * 0.5, { cy, bonus, offset: [r * 0.3, r * 0.5] }));
-  under.prepend(...list);
-}
-
-/**
- * ART 2.4: the stain of a common or elite figure lies in its torso, over the paper and under the ink: at most 0.9 of the body's
- * half extent, pushed 3 to 4 units down and to the right, so it leaves the contour on one side only. Body units; seeded as before.
- */
-function bodyWash(e: Enemy, bodyHw: number, bodyH: number, sc: number): SVGGElement[] {
-  const rng = createRng(e.seed).fork('wash');
-  const hue = FAMILY_HUE[e.family];
-  const r = 0.72 * ((bodyHw + bodyH / 2) / 2);
-  const off = 2.5 / sc;
-  const cx = off;
-  const cy = -bodyH / 2 + off;
-  const list = [washGroup(rng, hue, r, { cx, cy, offset: [0, 1 / sc] })];
-  if (e.elite !== undefined) list.push(washGroup(rng, hue, r * 0.5, { cx, cy, offset: [r * 0.3, r * 0.5] }));
-  return list;
 }
 
 // ---------- the figure ----------
@@ -695,7 +675,7 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   for (const L of layout.layers) {
     const lg = el('g', { transform: L.tf });
     const isBody = L.role === 'body';
-    const c = addArt(lg, L.art, pen, sc, detailDash, isBody, isBody && !e.boss ? bodyWash(e, layout.bodyHw, bodyH, sc) : null, isBody && !e.boss);
+    const c = addArt(lg, L.art, pen, sc, detailDash, isBody, null, isBody);
     if (isBody) contour = c;
     for (const tx of L.texts) addText(lg, tx);
     const rear = L.role === 'arm' && L.tf.includes('scale(-1 1)');
@@ -735,7 +715,7 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     torso.append(lostStars);
   }
   // the Planeta's measuring arcs are its tell: no stain under them, the outline and the arcs stay sharp on clean paper
-  if (e.boss && !facePartsOf(e)) addWash(under, e, hw, H, feet);
+  under.append(el('ellipse', { class: 'ground-shade', cx: 0, cy: n2(feet), rx: n2(hw * 1.15), ry: n2(Math.max(6, hw * 0.32)) }));
   if (boss && !facePartsOf(e)) under.append(groundLine(e, layout.bodyHw * sc, feet));
   if (boss === 'weryfikacja') buildGrid(under, e);
   if (boss === 'hipoteza' && !wearsOwnBody(e)) buildRing(under, e);
@@ -1345,6 +1325,7 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
   let st = states.get(g);
   if (!st) return;
   const rt = rtOf(e);
+  paintClaim(e, g);
   if (st.tier !== e.tier) {
     // escalation: the whole contraption is drawn again, bigger
     st = buildFigure(e, g);
@@ -1452,7 +1433,7 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
         for (const p of st.dashPaths) p.removeAttribute('stroke-dasharray');
         if (st.ghost) st.ghost.style.display = 'none';
       } else {
-        const op = n2(Math.max(0.6, (e.boss ? 0.75 : 0.55) + (e.boss ? 0.25 : 0.45) * x));
+        const op = n2(0.8 + 0.2 * x);
         st.fig.setAttribute('stroke-opacity', op);
         st.fig.setAttribute('fill-opacity', op);
         const dotted = st.asm.dotted;

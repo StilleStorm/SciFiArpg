@@ -19,18 +19,20 @@ import '../ui/forms.css';
 
 const LEG_PERIOD_MS = 150;
 /** Heroes, summons and hero copies are drawn this much larger on the page (the profile card keeps 1). */
-export const HERO_SCALE = 1.15;
+export const HERO_SCALE = 1.25;
 
 /**
  * Line weights of a hero drawing, in world units after every scale (a css px at the portrait zoom): the contour, and the inner
  * detail (faces, rivets, buttons, typed lines). DESIGN 3.2 asks 1.25 to 2.5; the figure's own scale is divided out, so every
  * hero is drawn by the same pen whatever its size (L1 H2, R8; ART-direction 2.1: 2.4 and 1.3).
  */
-export const HERO_CONTOUR_PX = 2.4;
-export const HERO_DETAIL_PX = 1.3;
+export const HERO_CONTOUR_PX = 3;
+export const HERO_DETAIL_PX = 1.6;
 /** A figure without a rig recoils about this point under it, figure units. */
 const LEGACY_FEET = 17;
 const PAPER = 'var(--paper)';
+/** The cut-out edge of the figure, figure units. */
+const CUT_RIM = 8;
 const INK = 'var(--ink)';
 
 const parts = new WeakMap<SVGGElement, Parts>();
@@ -40,7 +42,7 @@ const DRIVE_FX: DriveFx = { driveLash, driveLaser, setStroke };
 
 /** The lists of a drawing in the order of ART-direction 2.4: paper, (wash), hatch, contour, detail, ink shapes, dots. */
 function appendInk(g: SVGGElement, def: FigureDef | PartDef, detailW: string, wash: SVGGElement | null): void {
-  for (const d of def.paper ?? []) g.append(el('path', { d, fill: PAPER, stroke: 'none' }));
+  for (const d of def.paper ?? []) g.append(el('path', { d, class: 'cut', 'stroke-width': CUT_RIM }));
   if (wash) g.append(wash);
   for (const d of def.hatch ?? []) g.append(el('path', { d, fill: 'url(#hatch)', stroke: 'none' }));
   for (const [cx, cy, r] of def.hatchCircles ?? []) g.append(el('path', { d: circlePath(cx, cy, r), fill: 'url(#hatch)', stroke: 'none' }));

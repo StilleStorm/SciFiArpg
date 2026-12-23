@@ -50,9 +50,17 @@
 
 /* Day edition. Night edition swaps the same variables; the toggle sets data-theme on <html>. */
 :root {
-  --paper: #f3ecd8;
-  --paper-edge: #e0d5b6;
-  --ink: #1b1711;
+  --paper: #fbf4e1;
+  --sheet: #fbf4e1;
+  --paper-edge: #38424a;
+  --ink: #17130e;
+  /* the three arguments (render/palette.ts): the only loud colours on the page; a claim, the enemy that makes it and the pad that answers it share one */
+  --mech: #f47f45;
+  --reg: #6db1ea;
+  --egz: #fbc934;
+  --struck: #e9e4d6;
+  --ground: var(--ground-day, #c4d3a9);
+  --shade: var(--shade-day, #aabb8e);
   --ink-wet: #6b604f;
   --accent: #b3261e;
   --accent-dry: #9a2c24;
@@ -73,32 +81,37 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='day']) {
-    --paper: #2a2420;
-    --paper-edge: #1e1915;
-    --ink: #e6dcc4;
-    --ink-wet: #9a8f78;
-    --accent: #c9493f;
-    --accent-dry: #b4463d;
-    --wash-alpha: 0.7;
-    --wash-indigo: #5b83bd;
-    --wash-violet: #9a78c4;
-    --wash-green: #6a9a6e;
-    color-scheme: dark;
+    --paper: #ddd0ae;
+    --sheet: #ddd0ae;
+    --paper-edge: #1b2026;
+    --ink: #14100c;
+    --ink-wet: #5d5343;
+    --accent: #a3231c;
+    --accent-dry: #8d2720;
+    --mech: #dc6c37;
+    --reg: #5c9ccf;
+    --egz: #e0b02b;
+    --struck: #c9c0a8;
+    --ground: color-mix(in srgb, var(--ground-day, #c4d3a9) 52%, #2b3644);
+    --shade: color-mix(in srgb, var(--shade-day, #aabb8e) 48%, #222b37);
+    --wash-alpha: 0.8;
   }
 }
 :root[data-theme='night'] {
-  --paper: #2a2420;
-  --paper-edge: #1e1915;
-  --ink: #e6dcc4;
-  --ink-wet: #9a8f78;
-  --accent: #c9493f;
-  --accent-dry: #b4463d;
-  --wash-alpha: 0.7;
-  /* the same hues, lifted a little so a stain still shows on dark paper */
-  --wash-indigo: #5b83bd;
-  --wash-violet: #9a78c4;
-  --wash-green: #6a9a6e;
-  color-scheme: dark;
+  --paper: #ddd0ae;
+  --sheet: #ddd0ae;
+  --paper-edge: #1b2026;
+  --ink: #14100c;
+  --ink-wet: #5d5343;
+  --accent: #a3231c;
+  --accent-dry: #8d2720;
+  --mech: #dc6c37;
+  --reg: #5c9ccf;
+  --egz: #e0b02b;
+  --struck: #c9c0a8;
+  --ground: color-mix(in srgb, var(--ground-day, #c4d3a9) 52%, #2b3644);
+  --shade: color-mix(in srgb, var(--shade-day, #aabb8e) 48%, #222b37);
+  --wash-alpha: 0.8;
 }
 /* A wash: the night edition dims the stain, a summon's stain is half of that */
 /* ART 2.4: no opacity on a group (it forces an offscreen layer); the strength goes into each blob's own fill-opacity */
@@ -151,6 +164,37 @@ button {
   height: 100%;
   display: block;
 }
+/* ---------- the poster: cut paper on a flat ground (render/palette.ts) ---------- */
+.tinted {
+  --paper: var(--hue);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) .tinted {
+    --paper: color-mix(in srgb, var(--hue) 62%, #2b3644);
+  }
+}
+:root[data-theme='night'] .tinted {
+  --paper: color-mix(in srgb, var(--hue) 62%, #2b3644);
+}
+.arg-mech { --arg: var(--mech); }
+.arg-reg { --arg: var(--reg); }
+.arg-egz { --arg: var(--egz); }
+.arg-none { --arg: var(--struck); }
+[data-part='fig'] {
+  --paper: var(--arg, var(--sheet));
+}
+.cut {
+  fill: var(--paper);
+  stroke: var(--sheet);
+  stroke-opacity: 1;
+  fill-opacity: 1;
+  paint-order: stroke;
+}
+.ground-shade {
+  fill: var(--shade);
+  stroke: none;
+}
+
 #page,
 #world,
 #fx,

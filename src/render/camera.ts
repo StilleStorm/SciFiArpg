@@ -8,9 +8,9 @@ import { cssToWorld, screenLayout, type Box } from './keepOut';
  * the same rule as `ui/layout.ts` `orientationOf`) shows at least 520 tall and the window's width at that scale
  * (844 x 390 -> about 1125 x 520 units), so the 1200-unit page fills the width and the figures read a third larger.
  */
-export const MIN_VIEW_W = 390;
-export const MIN_VIEW_H = 700;
-export const MIN_VIEW_H_LANDSCAPE = 520;
+export const MIN_VIEW_W = 350;
+export const MIN_VIEW_H = 640;
+export const MIN_VIEW_H_LANDSCAPE = 450;
 
 /** World size of the view for a window of vw x vh css px: at least MIN_VIEW_W x the orientation's minimum height. */
 export function viewSizeFor(vw: number, vh: number): { w: number; h: number } {
