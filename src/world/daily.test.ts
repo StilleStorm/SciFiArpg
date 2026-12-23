@@ -63,12 +63,12 @@ describe('the score and the book', () => {
   it('counts answers above blows, and time only for a closed ticket', () => {
     const s = start('2026-12-23');
     s.kills = 50;
-    s.pageIndex = 3;
-    s.time = 420;
+    s.pageIndex = 2;
+    s.time = 300;
     s.dispute = { streak: 0, best: 12, until: 0, total: 40, top: 4 };
     const lost = scoreOf(s, false).total;
     const won = scoreOf(s, true).total;
-    expect(lost).toBe(50 * 10 + 40 * 15 + 12 * 40 + 4 * 150 + 3 * 200);
+    expect(lost).toBe(50 * 10 + 40 * 15 + 12 * 40 + 4 * 150 + 2 * 200);
     expect(won).toBe(lost + 200 + 1500 + 300 * 2);
     s.hero.deaths = 1;
     expect(scoreOf(s, false).total).toBe(lost - 150);

@@ -38,7 +38,7 @@ for (let i = 0; i < 100; i++) {
 }
 
 /** One whole ticket, played in the page. Returns the row. */
-async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode, finaleLevel, aim, loadout, ult, para }) {
+async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode, finaleLevel, aim, loadout, ult, para, skill }) {
   const g = window.__game;
   const LAWS = { 0: 'wymagana-aktualizacja' };
   const lawId = LAWS[planet] ?? undefined;
@@ -74,6 +74,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
   const seenPick = new Set();
   const seenPotw = new Set();
   const opened = new Set();
+  let think = null;
   let held = 0;
   let lastX = 0;
   let lastY = 0;
@@ -334,7 +335,20 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
       });
     }
     const near = s.enemies.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) < 420);
-    if (near.length > 0) {
+    if (skill > 0 && near.length > 0) {
+      // BAL_SKILL (0..1): a person instead of a machine. One claim at a time, answered 0.75 to 1.5 s after it was seen, and the wrong pad now and then
+      const PAD = { mechaniczny: 1, regulaminowy: 2, egzystencjalny: 3 };
+      const standing = near.filter((e) => e.claim && !e.claim.struck && Math.hypot(e.x - p.x, e.y - p.y) < 320);
+      if (!think && standing.length > 0) {
+        const e = standing.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+        const right = PAD[e.claim.type] ?? 1;
+        think = { at: s.time + 0.75 + Math.random() * 0.75, slot: Math.random() < skill ? right : 1 + Math.floor(Math.random() * 3) };
+      } else if (!think) think = { at: s.time + 2.2, slot: 1 + Math.floor(Math.random() * 3) };
+      if (think && s.time >= think.at) {
+        if (g.hero.cast(think.slot, { kind: 'auto' })) row.casts++;
+        think = null;
+      }
+    } else if (near.length > 0) {
       // BAL_AIM=auto casts every pad on the auto aim (the S16 bot). nearest (S19): a kierunek skill gets the direction to the nearest
       // enemy, a wskazanie skill that enemy's position. claim: the same, but the enemy whose standing claim the skill rebuts comes first
       // (a thumb that reads the bubbles). An auto skill is always the auto cast.
@@ -456,7 +470,7 @@ async function playHero(heroId) {
   await page.waitForFunction(() => !!window.__game, null, { timeout: 15000 });
   for (let i = 0; i < RUNS; i++) {
     const seed = process.env.BAL_SEED ? Number(process.env.BAL_SEED) + i : 9100 + i * 131 + ['pralka', 'konsultant', 'petlowiec', 'kartograf', 'nalesnik'].indexOf(heroId) * 7;
-    const row = await page.evaluate(playTicket, { aim: AIM, loadout: LOADOUT, para: PARA, ult: ULT_NO > 0 ? ULTS[heroId]?.[ULT_NO - 1] ?? null : null, heroId, seed, planet: PLANET, priority: PRIORITY, wallMs: Number(process.env.BAL_RUN_MS ?? 100000), trace: process.env.BAL_TRACE ?? '', mode: process.env.BAL_MODE ?? 'ticket', finaleLevel: Number(process.env.BAL_LEVEL ?? (process.env.BAL_MODE === 'finale' ? 12 : 1)) });
+    const row = await page.evaluate(playTicket, { skill: Number(process.env.BAL_SKILL ?? 0), aim: AIM, loadout: LOADOUT, para: PARA, ult: ULT_NO > 0 ? ULTS[heroId]?.[ULT_NO - 1] ?? null : null, heroId, seed, planet: PLANET, priority: PRIORITY, wallMs: Number(process.env.BAL_RUN_MS ?? 100000), trace: process.env.BAL_TRACE ?? '', mode: process.env.BAL_MODE ?? 'ticket', finaleLevel: Number(process.env.BAL_LEVEL ?? (process.env.BAL_MODE === 'finale' ? 12 : 1)) });
     if (process.env.BAL_VERBOSE) console.log(`${heroId} #${i} won=${row.won} t=${row.tEnd}s wall=${((Date.now() - t0) / 1000).toFixed(0)}s lvl=${row.level} deaths=${row.deaths} pages=${row.pages} dbg=${JSON.stringify(row.dbg ?? null).slice(0, 700)}`);
     rows.push(row);
     await page.evaluate(() => window.__game.go('baza')).catch(() => undefined);

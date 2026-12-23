@@ -26,9 +26,9 @@ export interface DailyTicket {
   level: number;
 }
 
-export const DAILY_PAGES = 4;
-/** A day is meant to bite: the case is urgent. */
-export const DAILY_PRIORITY: PriorityId = 'wysoki';
+export const DAILY_PAGES = 3;
+/** A day is meant to bite: the case is critical. */
+export const DAILY_PRIORITY: PriorityId = 'krytyczny';
 /** Updates left for the player to choose at the start; the lower ones are installed by the date. */
 export const DAILY_PICKS = 2;
 /** The planets a daily ticket may go to: the first six, whose enemies a fitted applicant of `levelFor` can answer. */
@@ -133,7 +133,7 @@ export interface DailyScore {
 
 export const POINTS = { kill: 10, answer: 15, row: 40, instance: 150, page: 200, won: 1500, second: 2, death: -150 } as const;
 /** A ticket closed inside this many seconds earns for every one left. */
-export const DAILY_DUE_S = 720;
+export const DAILY_DUE_S = 600;
 
 export function scoreOf(s: Pick<RunState, 'kills' | 'dispute' | 'pageIndex' | 'time' | 'hero'>, won: boolean): DailyScore {
   const d = s.dispute;
@@ -154,7 +154,7 @@ export function scoreOf(s: Pick<RunState, 'kills' | 'dispute' | 'pageIndex' | 't
 }
 
 /** From here each grade begins; the last is rare on purpose. */
-export const GRADE_AT: readonly number[] = [600, 1800, 3600, 5400, 7200];
+export const GRADE_AT: readonly number[] = [800, 2200, 4000, 6000, 8000];
 export const gradeOf = (total: number): number => GRADE_AT.filter((n) => total >= n).length;
 
 // ---------- the book ----------
