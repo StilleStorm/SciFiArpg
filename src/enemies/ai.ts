@@ -323,7 +323,7 @@ function steerStep(s: RunState, e: Enemy, tx: number, ty: number, speed: number,
 }
 
 /** Two figures stand at least this far apart, centre to centre, so each can be seen and read. */
-const ELBOW = 58;
+const ELBOW = 64;
 /** Keep apart from neighbours so a wave does not stack on one pixel. */
 function separate(e: Enemy, grid: Grid<Enemy>, near: Enemy[]): void {
   near.length = 0;

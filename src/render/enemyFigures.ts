@@ -18,7 +18,7 @@ import { box, circ, hatchRect, partHash, pl, poly, type Art, type PartText } fro
 import { rtOf } from '../enemies/runtime';
 import { t } from '../i18n';
 import { ENEMY_ATTACK_MS, ENEMY_POSE, LEAN_DEG, LUNGE, REAL_POSE_MS, RECOIL_POSE, RECOIL_SHARE, attackAt, enemyAttackPose, enemyOffset, recoilAt, recoilLevel } from './attackFx';
-import { bubbleBlocks, bubblePlaced, bubbleRect, bubbleShown, bubbleSoftBlocks, captionShown } from './bubbleFocus';
+import { bubbleBlocks, bubblePlaced, bubbleRect, bubbleShown, bubbleSoftBlocks, captionPlaced, captionShown } from './bubbleFocus';
 import { avoidBoxesTiered, inflate, type Box } from './keepOut';
 import { readableUnits, viewZoom } from './camera';
 import { drawIn, marginNote, stamp } from './ink';
@@ -1412,6 +1412,7 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
     st.capOn = !st.capOn;
     st.over.classList.toggle('cap-off', !st.capOn);
   }
+  if (e.elite && !e.boss && st.capOn) captionPlaced({ x0: e.x - 46, y0: e.y + st.feet + 8, x1: e.x + 46, y1: e.y + st.feet + 26 });
   const on = bubbleShown(e);
   if (on) [st.bubbleSx, st.bubbleSy] = bubbleShift(e, st);
   const k = bubbleScale();

@@ -384,6 +384,10 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
 - `combat/instance.ts`: `INSTANCE_AT`, `instanceOf(s)`, `tickInstance`, `appealOf(n, awake)`; bus `instance:changed|echo|appeal`.
 - `world/daily.ts`: pure (`dailyFor(key)`, `fitDaily`, `scoreOf`, `gradeOf`, `enterResult`, `streakOf`); the book is `meta['daily']`. `RunState.daily` marks the mode:
   `save/autosave.ts`, `world/tunnel.ts` and the stops do nothing for it. `ui/daily.ts` (call, result, count, the slip on cover and board). Hook: `__game.daily`.
+- `enemies/turns.ts`: `callTurns(s, bus, shoots)` at the start of `updateEnemyAi` sets `EnemyRt.waits`; `servedAtOnce(s)`, `waitStep(dx, dy)`; the chase branch of
+  `tickEnemy` obeys it. `render/quiet.ts`: `setFloor(() => Floor | null)` (main.ts) says what is on the page, `settle(x, y, w, h)` finds the spot (used by the `stamp`
+  handler in `render/bindings.ts` and by `marginNote`), pure `quietSpot`, `coverCost`. `render/bubbleFocus.ts`: `setReply(box)` from `render/dispute.ts`,
+  `captionShown(e)`, `captionPlaced(box)`. `render/ink.ts hushStamps(rect)`.
 - `world/rulings.ts`: `CHAPTERS` (from `enemies/families.ts CLAIMS`), `cite(book, key)` called by `combat/dispute.ts riposte`, `toRulings`, `mergeRulings`; the book is
   `meta['rulings']`, the run argues with its own copy (`RunState.rulings`) and `save/autosave.ts withCharacter` merges it back. `ui/rulings.ts` opens from the desk.
 - `world/gate.ts wayOn(s)` is where the road leads now. `world/base.ts reachableCells` stays on the floors of the rooms (`route.ts inRoom`): use it, never a

@@ -1,6 +1,8 @@
 /**
  * The way round things: a walk to a clicked point goes through doors and past fences instead of leaning on them. A straight line when
- * nothing stands in it, else A* over a coarse grid of the page's colliders, pulled taut. Pure: page + points in, waypoints out.
+ * nothing stands in it, else A* over a coarse grid of the page's colliders, pulled taut. The mouths of the pneumatic post are walked
+ * round too, unless the point clicked lies in one: a walk to the exit must not end at the other end of the page.
+ * Pure: page + points in, waypoints out.
  */
 import type { Vec } from '../core/vec';
 import { type Page, pageColliders } from './pages';
@@ -8,6 +10,12 @@ import { type Page, pageColliders } from './pages';
 const CELL = 20;
 /** Extra room past the body, so a taut route does not scrape along a corner. */
 const SLACK = 2;
+
+/** Room kept from the middle of a mouth of the post, units; it takes whoever comes nearer than `DEVICE.tubeR` (world/devices.ts). */
+export const MOUTH = 48;
+/** The mouths of the post on this page, but for the one `b` was clicked in. */
+const mouths = (page: Page, b: Vec): Vec[] =>
+  (page.devices ?? []).flatMap((d) => (d.kind === 'poczta' && d.to ? [{ x: d.x, y: d.y }, d.to] : [])).filter((m) => Math.hypot(m.x - b.x, m.y - b.y) >= MOUTH);
 
 interface Grid {
   key: object;
@@ -47,23 +55,29 @@ function gridOf(page: Page, r: number): Grid {
       }
     }
   }
+  for (const m of mouths(page, { x: Infinity, y: Infinity })) {
+    for (let y = Math.max(0, Math.floor((m.y - MOUTH) / CELL)); y <= Math.min(rows - 1, Math.floor((m.y + MOUTH) / CELL)); y++) {
+      for (let x = Math.max(0, Math.floor((m.x - MOUTH) / CELL)); x <= Math.min(cols - 1, Math.floor((m.x + MOUTH) / CELL)); x++) {
+        if (Math.hypot((x + 0.5) * CELL - m.x, (y + 0.5) * CELL - m.y) < MOUTH) shut[y * cols + x] = 1;
+      }
+    }
+  }
   const g = { key, r, cols, rows, shut, cost: new Float32Array(cols * rows), from: new Int32Array(cols * rows) };
   grids.set(page, g);
   return g;
 }
 
-/** Whether a body of radius `r` walks from `a` to `b` without touching a collider (one it already touches at `a` does not count). */
-export function clearWay(page: Page, a: Vec, b: Vec, r: number): boolean {
+/** Whether a body of radius `r` walks from `a` to `b` without touching a collider (one it already touches at `a` does not count) or stepping into a mouth of `shun`. */
+export function clearWay(page: Page, a: Vec, b: Vec, r: number, shun: readonly Vec[] = []): boolean {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy;
-  for (const c of pageColliders(page).all) {
-    const R = c.r + r;
+  const meets = (c: Vec, R: number): boolean => {
     const k = len2 > 0 ? Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / len2)) : 0;
-    if (k === 0) continue;
-    if (Math.hypot(a.x + dx * k - c.x, a.y + dy * k - c.y) < R) return false;
-  }
-  return true;
+    return k > 0 && Math.hypot(a.x + dx * k - c.x, a.y + dy * k - c.y) < R;
+  };
+  for (const c of pageColliders(page).all) if (meets(c, c.r + r)) return false;
+  return !shun.some((m) => meets(m, MOUTH - SLACK));
 }
 
 /** The open cell nearest to a point (rings outward), or -1. */
@@ -89,7 +103,8 @@ const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, 
 
 /** Waypoints from `a` (not included) to `b`; when `b` cannot be reached, to the nearest place that can. Never empty. */
 export function routeTo(page: Page, a: Vec, b: Vec, r: number): Vec[] {
-  if (clearWay(page, a, b, r)) return [{ x: b.x, y: b.y }];
+  const shun = mouths(page, b);
+  if (clearWay(page, a, b, r, shun)) return [{ x: b.x, y: b.y }];
   const g = gridOf(page, r);
   const start = openNear(g, a);
   const goal = openNear(g, b);
@@ -174,7 +189,7 @@ export function routeTo(page: Page, a: Vec, b: Vec, r: number): Vec[] {
   for (let i = end; i >= 0; i = from[i] ?? -1) cells.push({ x: ((i % cols) + 0.5) * CELL, y: (Math.floor(i / cols) + 0.5) * CELL });
   cells.reverse();
   const last = cells[cells.length - 1];
-  if (last && end === goal && clearWay(page, last, b, r)) cells.push({ x: b.x, y: b.y });
+  if (last && end === goal && clearWay(page, last, b, r, shun)) cells.push({ x: b.x, y: b.y });
   // pulled taut: from each kept point to the farthest one in plain sight
   const out: Vec[] = [];
   let at: Vec = a;
@@ -183,7 +198,7 @@ export function routeTo(page: Page, a: Vec, b: Vec, r: number): Vec[] {
     let far = k;
     for (let j = Math.min(cells.length - 1, k + 60); j > k; j--) {
       const c = cells[j];
-      if (c && clearWay(page, at, c, r)) {
+      if (c && clearWay(page, at, c, r, shun)) {
         far = j;
         break;
       }

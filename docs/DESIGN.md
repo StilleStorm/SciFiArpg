@@ -161,7 +161,7 @@ with scissors. It replaced the pale watercolour print because nobody could find 
 - **Things get drawn, not spawned.** An enemy appears by having its strokes drawn in
   (`stroke-dasharray`/`dashoffset`, 200–400 ms). Loot appears as a card sketched into the margin.
 - **Things get crossed out, not exploded.** A dead enemy is struck through by the editor's pen
-  (two quick strokes), gets a handwritten "skreślono" and fades as if erased. No particle burst.
+  (two quick strokes), gets a handwritten "skreślono" (elites and bosses only, 5.4b) and fades as if erased. No particle burst.
 - **Hits are ink.** A hit leaves a small ink blot that dries. A crit is a larger blot with 3–5
   splatter dots. Blots are pooled (max ~20).
 - **Stamps are events.** Level up, run start, boss death, death: a rubber stamp slams onto the
@@ -541,6 +541,13 @@ Code: `combat/instance.ts`, `ui/office.ts`.
   not hit (`systems/combat.ts`).
 - **Unik od tematu** (`systems/dodge.ts`, Spacja or the pad *Unik*): a short leap in the direction of the walk, untouchable while it lasts.
 - Figures keep a distance (`STAND`, `ELBOW`) so a crowd stands around the hero and not on them.
+- **Kolejka** (`enemies/turns.ts`): four melee opponents argue at arm's length (five from planet 4 on or on *krytyczny*, one fewer
+  beside a boss). The rest stand in a loose ring, facing the hero, and step in when a place is free; an elite waits less. Skills and
+  ripostes still reach the ring. Shooters and bosses do not queue. A footnote remarks on the queue once a run.
+- **One thing speaks at a time** (`render/quiet.ts`): the hero's riposte has the floor. While it is on the page claims keep off it and one
+  fewer speaks, stamps under it fade, new stamps and pencilled words are set down where they cover the least. Only the nearest elite has
+  its adjective written, a device shows its plate from 300 units, *skreślono* is written over elites and bosses only, an appeal is
+  stamped on the strip of the instance. Do not add a margin note for what the form already says.
 
 ### 5.5 Existence coefficient (family *Wygenerowane*, §6)
 An enemy exists at `e ∈ [0.3, 1]`, changing every few seconds (flicker: stroke opacity and

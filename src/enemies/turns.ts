@@ -9,8 +9,10 @@ import type { RunState } from '../world/run';
 import { rtOf } from './runtime';
 
 export const TURNS = {
-  /** So many argue at once; one more on an urgent ticket, one fewer beside a boss, who does the talking. */
+  /** So many argue at once; one more from the second act on or on an urgent ticket, one fewer beside a boss, who does the talking. */
   served: 4,
+  /** The planet (0-based) the second act starts on. */
+  bolder: 3,
   /** Half axes of the ring the rest wait on, units: wide as the view is wide. */
   rx: 190,
   ry: 130,
@@ -27,7 +29,7 @@ export const TURNS = {
 } as const;
 
 export function servedAtOnce(s: RunState): number {
-  return TURNS.served + (s.plan?.priority === 'krytyczny' ? 1 : 0) - (s.enemies.some((e) => e.boss) ? 1 : 0);
+  return TURNS.served + ((s.plan?.planet ?? 0) >= TURNS.bolder || s.plan?.priority === 'krytyczny' ? 1 : 0) - (s.enemies.some((e) => e.boss) ? 1 : 0);
 }
 
 /** Once a step, before anybody moves: who argues now and who waits. Whoever shoots (`shoots`) keeps a distance of its own and does not queue. */

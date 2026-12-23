@@ -110,6 +110,10 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
         for (let y = Math.max(0, Math.floor((c.y - rr) / G)); y <= Math.min(H - 1, Math.ceil((c.y + rr) / G)); y++)
           for (let x = Math.max(0, Math.floor((c.x - rr) / G)); x <= Math.min(W - 1, Math.ceil((c.x + rr) / G)); x++) if (Math.hypot(x * G - c.x, y * G - c.y) < rr) blocked[y * W + x] = 1;
       }
+    // the mouths of the pneumatic post: whoever steps into one comes out at the other end of the page
+    for (const m of (pg.devices ?? []).flatMap((d) => (d.to ? [d, d.to] : [])))
+      for (let y = Math.max(0, Math.floor((m.y - 58) / G)); y <= Math.min(H - 1, Math.ceil((m.y + 58) / G)); y++)
+        for (let x = Math.max(0, Math.floor((m.x - 58) / G)); x <= Math.min(W - 1, Math.ceil((m.x + 58) / G)); x++) if (Math.hypot(x * G - m.x, y * G - m.y) < 58) blocked[y * W + x] = 1;
     nav = { pg, n, G, W, H, blocked, prev: new Int32Array(W * H) };
     return nav;
   };

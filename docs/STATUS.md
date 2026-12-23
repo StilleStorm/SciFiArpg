@@ -34,9 +34,16 @@ The idea was good, the look and the play were not readable, so the jokes were lo
 - **The office** (DESIGN 4.0b, 5.2c): devices as weapons, referral cards at each corner, naradas, the courts with their appeals.
 - **Zgłoszenie dnia** (DESIGN 4.0c): a daily scored ticket from the cover or the notice board.
 - **Zbiór orzeczeń** (DESIGN 9.0b): the collection of answered claims on the desk; a claim cited often weighs more.
+- **Kolejka and room to speak** (DESIGN 5.4b): a crowd takes turns, one thing speaks at a time. Measured in a forced crowd of about ten (one 40 s run each):
+  pieces of writing a frame 5.0 → 3.0 on a PC and 5.7 → 2.8 on a phone, covered ones 1.0 → 0.6 and 2.0 → 0.4.
+- **Difficulty with the queue** (bot, skill 0.85, Normalny, a kit of the expected level, 1–3 runs a hero): all won; lowest racja 0.4–0.7 on planets 1–3,
+  0.4–0.8 on 4–6, 0.4–0.7 on 7–9, 0.06–0.38 in the finale; planet 5 at Krytyczny 0.10–0.68. One run in four of Pętlowiec on planet 1 needed three appeals.
 - **A lock fixed**: since the rooms went live (`cd30adf`), the key folder of the gated pages on planets 2 and 6 could be laid in the void between rooms; 16 of 28 seeds
   tried could not be finished. Fixed in `world/base.ts reachableCells`, guarded by `world/reach.test.ts`. Live only after the next release.
 - Live: `cd30adf`. Rollback points: `fb8b5e4`, and `1f7b8f5` from before the rework.
+
+- **The post is walked round**: a click on the exit could lead through a mouth of the pneumatic tube and carry the hero across the page again and again. Routes keep off the
+  mouths (`world/route.ts mouths`), the tube stands with room on every side (`DEVICE.tubeRoom`); clicking the tube still uses it.
 
 ## Where things are (2026-10-31, M5 complete; where it disagrees with the rework above, the rework wins)
 - Branches (2026-11-27): `main` is the live game and the only branch that deploys (CLAUDE.md

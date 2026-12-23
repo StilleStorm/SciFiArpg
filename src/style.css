@@ -208,7 +208,7 @@ button {
 .room-name {
   fill: var(--ink);
   stroke: none;
-  opacity: 0.2;
+  opacity: 0.13;
 }
 .room-shut {
   fill: var(--paper-edge);

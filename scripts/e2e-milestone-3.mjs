@@ -6,7 +6,7 @@
 // the Anomalia in its three phases (form, the hero's face, existence), the stamp, the case closed -> 40 enemies, 5 s of
 // frame times. Cards are skipped, never read to the end; their text is only checked for keys and placeholders.
 // Usage: npm run e2e:m3 (builds into dist-m3 first). Env: M3_PORT (4189), M3_OUT (dist-m3), M3_DIR (shots-m3),
-// M3_ONLY ("portrait", "landscape", "pralka" or "kartograf"), PERF_MAX_MS. Exits non-zero on any failed check or page/console error.
+// M3_ONLY ("portrait", "landscape", a hero id, or both: "landscape,nalesnik"; without it Pralka and Kartograf play in both), PERF_MAX_MS. Exits non-zero on any failed check or page/console error.
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -17,8 +17,8 @@ const PORT = Number(process.env.M3_PORT ?? 4189);
 const OUT = process.env.M3_OUT ?? 'dist-m3';
 const SHOTS = process.env.M3_DIR ?? 'shots-m3';
 const PERF_MAX = process.env.PERF_MAX_MS ? Number(process.env.PERF_MAX_MS) : null;
-const ONLY = process.env.M3_ONLY ?? '';
-const HEROES = { pralka: 0, kartograf: 3 }; // index on the profile screen (src/heroes/registry.ts)
+const ONLY = (process.env.M3_ONLY ?? '').split(',').filter(Boolean);
+const HEROES = { pralka: 0, konsultant: 1, petlowiec: 2, kartograf: 3, nalesnik: 4 }; // index on the profile screen (src/heroes/registry.ts)
 const BASE = `http://127.0.0.1:${PORT}/SciFiArpg/`;
 const UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
@@ -117,11 +117,28 @@ async function leg(browser, orient, heroKey) {
 
   /** The card layer of the base, skipped with one tap; returns { kind, text } or null. */
   async function skipCard(wait = 1500) {
+    // a ticket that took long enough ends on the closing protocol, over the base and its card: it is filed first, as the player would
+    const file = page.locator('.closing .cl-go');
+    if (await file.isVisible().catch(() => false)) {
+      await file.click({ timeout: 4000 });
+      await page.waitForFunction(() => !document.querySelector('.closing'), null, { timeout: 4000 }).catch(() => undefined);
+    }
     const layer = page.locator('.card-layer');
     const shown = await layer.first().waitFor({ state: 'visible', timeout: wait }).then(() => true, () => false);
     if (!shown) return null;
     const got = await ev(() => ({ kind: document.querySelector('.card-layer')?.dataset.card ?? null, text: document.querySelector('.card-layer')?.textContent ?? '' }));
-    await page.locator('.card-layer .card-skip').click({ timeout: 3000 });
+    try {
+      await page.locator('.card-layer .card-skip').click({ timeout: 3000 });
+    } catch (e) {
+      // name what lies over the button, else the report says only that a click timed out
+      const over = await ev(() => {
+        const r = document.querySelector('.card-skip')?.getBoundingClientRect();
+        const n = r ? document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) : null;
+        return { button: r ? [r.x, r.y, r.width, r.height].map(Math.round) : null, over: n ? `${n.tagName} ${n.getAttribute('class') ?? ''}` : null };
+      });
+      await shot('card-stuck');
+      throw new Error(`the card could not be skipped ${JSON.stringify(over)}: ${e instanceof Error ? e.message.split('\n').slice(0, 8).join(' | ') : e}`);
+    }
     await page.waitForFunction(() => !document.querySelector('.card-layer'), null, { timeout: 4000 }).catch(() => undefined);
     return got;
   }
@@ -436,9 +453,10 @@ try {
   await waitForServer(BASE);
   const extra = process.env.SMOKE_UNCAPPED ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : [];
   browser = await chromium.launch({ executablePath: chromiumPath(), args: [...launchArgs, ...extra] });
-  for (const orient of Object.keys(ORIENTS)) {
-    for (const heroKey of Object.keys(HEROES)) {
-      if (ONLY && ONLY !== orient && ONLY !== heroKey) continue;
+  const askedHeroes = ONLY.filter((k) => k in HEROES);
+  const askedOrients = ONLY.filter((k) => k in ORIENTS);
+  for (const orient of askedOrients.length > 0 ? askedOrients : Object.keys(ORIENTS)) {
+    for (const heroKey of askedHeroes.length > 0 ? askedHeroes : ['pralka', 'kartograf']) {
       try {
         await leg(browser, orient, heroKey);
       } catch (e) {

@@ -67,6 +67,8 @@ export const DEVICE = {
   shredPull: 230,
   shredEvery: 0.35,
   tubeR: 40,
+  /** Room kept free round an end of the tube, so it can be walked round on either side (world/route.ts MOUTH + a body + a grid cell). */
+  tubeRoom: 92,
 } as const;
 /** Shares of an enemy's full racja a device takes. */
 export const DEVICE_SHARE = { regal: { common: 0.75, elite: 0.28, boss: 0.05 }, niszczarka: { common: 0.11, elite: 0.045, boss: 0.007 } } as const;
@@ -87,12 +89,12 @@ export function placeDevices(r: Rng, page: Page, count: number, kinds: readonly 
   const solid = page.obstacles.flatMap((o) => o.colliders);
   const can = flood(solid, page.w, page.h, page.inset, page.entry);
   const kept: Vec[] = [...(page.content ?? []).flatMap((c) => (c.kind === 'zdarzenie' && c.to ? [c, c.to] : [c])), ...(page.stop ? [page.stop] : []), ...out.flatMap((d) => (d.to ? [d, d.to] : [d]))];
-  const find = (far?: Vec): Vec | null => {
+  const find = (room: number, far?: Vec): Vec | null => {
     for (let i = 0; i < 90; i++) {
       const z = r.pick(sites);
       const p = { x: r.range(z.x + 130, z.x + z.w - 130), y: r.range(z.y + 170, z.y + z.h - 120) };
       if (dist(p, page.entry) < 300 || (page.exit && dist(p, page.exit) < 300) || (far && dist(p, far) < 900)) continue;
-      if (kept.some((k) => dist(k, p) < 190) || solid.some((c) => dist(c, p) < c.r + DEVICE.r) || !reached(can, p)) continue;
+      if (kept.some((k) => dist(k, p) < 190) || solid.some((c) => dist(c, p) < c.r + room) || !reached(can, p)) continue;
       return p;
     }
     return null;
@@ -102,12 +104,13 @@ export function placeDevices(r: Rng, page: Page, count: number, kinds: readonly 
     if (bag.length === 0) bag = kinds.filter((k) => k !== 'poczta');
     const kind = r.pick(bag);
     bag = bag.filter((k) => k !== kind);
-    const at = find();
+    const room = kind === 'poczta' ? DEVICE.tubeRoom : DEVICE.r;
+    const at = find(room);
     if (!at) continue;
     const d: Device = { id: page.index * 100 + 60 + out.length, kind, x: at.x, y: at.y, seed: r.int(1, 1e6), state: 'ready', t: 0 };
     kept.push(at);
     if (kind === 'poczta') {
-      const to = find(at);
+      const to = find(room, at);
       if (!to) continue;
       kept.push(to);
       d.to = to;
