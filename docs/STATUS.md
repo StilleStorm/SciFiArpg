@@ -52,7 +52,6 @@ The idea was good, the look and the play were not readable, so the jokes were lo
   The story end to end (9 planets, landscape) passes with all five heroes; an immortal hero, so it proves the way, not the balance.
 - **A lock fixed**: since the rooms went live (`cd30adf`), the key folder of the gated pages on planets 2 and 6 could be laid in the void between rooms; 16 of 28 seeds
   tried could not be finished. Fixed in `world/base.ts reachableCells`, guarded by `world/reach.test.ts`. Live only after the next release.
-- Live: `cd30adf`. Rollback points: `fb8b5e4`, and `1f7b8f5` from before the rework.
 
 - **The post is walked round**: a click on the exit could lead through a mouth of the pneumatic tube and carry the hero across the page again and again. Routes keep off the
   mouths (`world/route.ts mouths`), the tube stands with room on every side (`DEVICE.tubeRoom`); clicking the tube still uses it.
