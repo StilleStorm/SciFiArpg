@@ -374,3 +374,15 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
   `jury` (the marks for a row of answers), `turnNote`, `poster.css` (last import of `main.ts`).
 - `world/route.ts` (`routeTo`, `clearWay`, `alongRoute`; grid cached per page by `pageColliders(page).key`), `render/roomFloor.ts` (`drawRooms`), `ui/closing.ts`
   (`record(s)` before `game.stop()`, the returned function shows the poster after `go('baza')`).
+- `RunOptions.office` (set by `game.ts start`) lays the devices and naradas and sets `RunState.routing`; a bare `createRun` in a test has none.
+  `world/devices.ts` (`Page.devices`, `useDevice`, `tickDevices`), `world/meeting.ts` (`Page.meeting`), `world/referrals.ts` (`offerFor`, `askReferral` at
+  the exit, `pickReferral`, `settleReferral` once the page is filled; `RunState.offer|referral`), `render/devices.ts` (`officeOf(page)`, `bindDevices().frame()`),
+  `ui/choice.ts` (`bindChoices`; modals `skierowanie` and `nagroda`), `ui/referralArt.ts`, `ui/office.ts` (court widget, agenda). Hook: `__game.office`.
+- `combat/instance.ts`: `INSTANCE_AT`, `instanceOf(s)`, `tickInstance`, `appealOf(n, awake)`; bus `instance:changed|echo|appeal`.
+- `world/daily.ts`: pure (`dailyFor(key)`, `fitDaily`, `scoreOf`, `gradeOf`, `enterResult`, `streakOf`); the book is `meta['daily']`. `RunState.daily` marks the mode:
+  `save/autosave.ts`, `world/tunnel.ts` and the stops do nothing for it. `ui/daily.ts` (call, result, count, the slip on cover and board). Hook: `__game.daily`.
+- `world/gate.ts wayOn(s)` is where the road leads now. `world/base.ts reachableCells` stays on the floors of the rooms (`route.ts inRoom`): use it, never a
+  fill of your own, to put anything a player must reach.
+- `render/`: `tear`, `townsfolk`; `ui/`: `posters`, `deathArt`, `updateArt`.
+- `scripts/smoke-office.mjs` is the smoke leg for all of this (5 s alone against a preview). `npm run balance`: `BAL_MODE=daily` (`BAL_SEED` = day offset from
+  2026-12-01), `BAL_SKILL=0.85` plays with human reflexes and slips instead of a machine's.

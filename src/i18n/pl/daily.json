@@ -32,7 +32,7 @@
   "entryDone": "rekord: {n} pkt",
   "live": "{n} pkt",
   "liveBest": "rekord {n}",
-  "note": "Zgłoszenie dnia. Punkty liczy się za odpowiedzi na temat, za szereg i za tempo. Za rację punktów nie przewidziano.",
+  "note": "Zgłoszenie dnia. Punkty liczy się za odpowiedzi na temat, za ich ciąg i za tempo. Za rację punktów nie przewidziano.",
   "record": "Nowy rekord dnia",
   "toRecord": "Do rekordu dnia: {n} pkt",
   "part": {

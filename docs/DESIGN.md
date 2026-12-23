@@ -24,11 +24,12 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
   - 3.4 Paint (farba)
   - 3.5 How the look is verified
 - 4. World: the run
+  - 4.0 Rooms, 4.0b The office on the page (devices, referrals, narada), 4.0c Zgłoszenie dnia
   - 4.1 The base, the tunnel, pause and save (the Diablo structure)
   - 4.2 The campaign frame and page content (built in M2; the numbers that later slices rely on)
 - 5. Combat
   - 5.1 Base numbers (now)
-  - 5.2 Claims and rebuttals (now)
+  - 5.2 Claims and rebuttals (now), 5.2c Tok instancji and the appeal
   - 5.3 Status effects as internet behaviour (now)
   - 5.4 Spór (bosses; two comments per boss, three replies in the margin, 5 s window)
   - 5.5 Existence coefficient (family *Wygenerowane*, §6)
@@ -281,6 +282,27 @@ Each zone of a run page is a room: its own flat floor from the sheet's hues, one
 down in the nearest room. A click walks round things (`world/route.ts`, A* over the colliders); the red arrow follows the same road. The view leans
 ahead of the walk. Encounters: `LEVEL_DENSITY` 2.5, up to three packs a room; common xp and drops are cut to match.
 
+### 4.0b The office on the page (2026-12-23)
+What the player decides during a ticket. Nothing here needs a new button.
+- **Urządzenia** (`world/devices.ts`): three on an ordinary page, two on the boss's. The hero sets one off by coming up to it when there is somebody
+  to work on. *Regał* falls on the nearest enemies the hero is not standing with (75% of a common enemy's racja); *numerkomat* stands up to nine of them in a line
+  that waits 4.5 s (a straight blow then hits them all); *kserokopiarka* gives two copies of the hero for 14 s; *niszczarka* drags everybody near into itself
+  for 3.4 s; *poczta pneumatyczna* carries the hero to the other end and back, as often as they like. The rest work once.
+- **Skierowania** (`world/referrals.ts`): the folded corner asks where the case goes. Three cards, one of each risk (a breather, a gain with a price,
+  trouble worth having), each a promise and its price in one line; the next page is made to match. Nine departments. The same seed offers the same cards.
+- **Narada** (`world/meeting.ts`): a table in a room. Coming up to it closes a tape round it; three points of the agenda come in one after another,
+  the third with a titled guest; then one of three things is picked, the worn one written under each for comparison. By referral, or on 22% of middle pages.
+- The choice cards (`ui/choice.ts`) take a tap, a click or 1/2/3 and ignore the first 0.42 s, so a blow is never taken for a choice.
+- **The arrow leads to what opens the gate** while the corner is shut (a folder or a crown by the arrow), then to the corner. Everything a gate waits for lies on
+  the floor of a room; `world/reach.test.ts` walks to it on many seeds.
+
+### 4.0c Zgłoszenie dnia (2026-12-23)
+One ticket a day, the same for everybody: the date gives the applicant, planet, clause, pages, gear and the first two updates to pick (`world/daily.ts`). Three
+pages, critical priority, about ten minutes. It has its own mode: no bookmark, no tunnel, nothing goes into a case file and a death costs nothing but the attempt.
+The score counts kills, answers to the point, the longest row, the highest court, pages, the win and the seconds left; deaths take away. Six grades from
+*Odrzucono z przyczyn formalnych* to *Postawiono za wzór*. The book keeps the best of each day, a week strip and the days in a row; the result can
+be copied as text. The same applicant or planet never comes two days in a row.
+
 ### 4.1 The base, the tunnel, pause and save (the Diablo structure)
 - **The base is a street** (2026-12-23): the hero lands at the left, six stations stand in one row along the road (tablica, biurko,
   kiosk, paczkomat, urzędnik, przystanki), each with a black name plate, and the road ends in the red corner W DROGĘ at the right. The
@@ -473,6 +495,14 @@ Death is **utrata racji**. Dodge is **unik od tematu**.
 **The answer and the jury (2026-12-23).** The balloon by the hero carries the whole joke: the claim struck out in small italics, the reply under it.
 There is no second copy at the foot of the screen. A row of 3, 5, 8, 12 and 20 answers is judged by a jury of three that rises from the corner away
 from the pads (`ui/jury.ts`): a head of section, a recording clerk and a cactus standing in for a member on leave. The cactus always gives 6,0.
+
+### 5.2c Tok instancji (2026-12-23)
+A row of answers to the point carries the case up: I instancja at 3 (quicker step), II at 5 (an answer is heard by those standing round, 40% of its blow),
+Sąd Najwyższy at 8 (every blow +25%), Trybunał at 12 (an answer gives back 4% racja), ostatnia instancja at 20 (the pads come back in 0.3 s). Each keeps what the
+lower ones gave. An answer beside the point sends the case one instance back, not to zero; the row waits while nobody disputes it.
+**Apelacja**: from the second instance on, each court won brings the other side in from the edge of the view (3 to 6, titled ones from the Trybunał), at most every
+9 s, every 16 s while the last instance is held, never past 16 awake and never during a narada. The better the player argues, the harder the room argues back.
+Code: `combat/instance.ts`, `ui/office.ts`.
 
 ### 5.3 Status effects as internet behaviour (now)
 - **zablokowany** — stun. The enemy's drawing gets a hand-drawn padlock scribble.

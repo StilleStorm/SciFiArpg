@@ -31,7 +31,11 @@ The idea was good, the look and the play were not readable, so the jokes were lo
 - **The boss's line over the reply cards, townsfolk in the base, drawn deaths** (DESIGN 5.2b; `ui/spor.ts`, `render/townsfolk.ts`, `ui/deathArt.ts`).
 - Konsultant: racja 90 → 98 (+10 a level, was +8), upór 38 → 44, damage 4–8 → 5–10. The bot on planet 3 (index 2), 8 runs each: 50% won before the damage, 100% after.
 - **Costumes, coloured clutter, the jury, a readable plan** (DESIGN 3.9, 5.2).
-- Rollback point: `1f7b8f5` was live before the rework.
+- **The office** (DESIGN 4.0b, 5.2c): devices as weapons, referral cards at each corner, naradas, the courts with their appeals.
+- **Zgłoszenie dnia** (DESIGN 4.0c): a daily scored ticket from the cover or the notice board.
+- **A lock fixed**: since the rooms went live (`cd30adf`), the key folder of the gated pages on planets 2 and 6 could be laid in the void between rooms; 16 of 28 seeds
+  tried could not be finished. Fixed in `world/base.ts reachableCells`, guarded by `world/reach.test.ts`. Live only after the next release.
+- Live: `cd30adf`. Rollback points: `fb8b5e4`, and `1f7b8f5` from before the rework.
 
 ## Where things are (2026-10-31, M5 complete; where it disagrees with the rework above, the rework wins)
 - Branches (2026-11-27): `main` is the live game and the only branch that deploys (CLAUDE.md

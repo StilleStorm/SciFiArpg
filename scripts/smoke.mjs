@@ -4,6 +4,7 @@
 // Pictures go to shots-smoke/. Env: SMOKE_PORT, SMOKE_OUT (build dir), SMOKE_DIR, PERF_MAX_MS (fail above this),
 // SMOKE_UNCAPPED (measure without the 60 Hz limit).
 import { levelLeg } from './smoke-level.mjs';
+import { officeLeg } from './smoke-office.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -4012,6 +4013,9 @@ try {
 
   // ---------- 6m. LEVEL (2026-11-30): one page of zones played through, dormant packs, plan, cull, exit; an old bookmark (scripts/smoke-level.mjs) ----------
   await levelLeg({ browser, BASE, UA, check, problems, sleep });
+
+  // ---------- 6n. the office (2026-12): devices, a narada, the courts, the referral cards, the key folder, the ticket of the day (scripts/smoke-office.mjs) ----------
+  await officeLeg({ browser, BASE, UA, check, problems, sleep });
 
   // ---------- 7. frame time with 40 enemies ----------
   // a fresh run: the death slip of the step above may still hold the old one
