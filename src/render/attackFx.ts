@@ -400,12 +400,12 @@ export function driveHeroStroke(a: AttackAnim, stroke: 'whip' | 'slap' | undefin
     if (stroke === 'whip') {
       // the stroke is laid over a slightly wider stroke of bare paper, so it reads on top of the figures it crosses
       const d = whipPath(a);
-      const back = el('path', { d, pathLength: 1, 'stroke-width': 6, class: 'attack-ink-back' });
-      back.style.stroke = 'var(--paper)';
-      const front = el('path', { d, pathLength: 1, 'stroke-width': 2.8, class: 'attack-ink' });
+      const back = el('path', { d, pathLength: 1, 'stroke-width': 11.5, class: 'attack-ink-back' });
+      back.style.stroke = 'var(--sheet)';
+      const front = el('path', { d, pathLength: 1, 'stroke-width': 5.6, class: 'attack-ink' });
       // the splash: three drops thrown off the tip once the lash has landed
       const drops = whipSplash(a);
-      const splash = el('path', { d: drops.map(([x, y]) => `M${x} ${y}h.01`).join(''), 'stroke-width': 3.2, class: 'attack-ink' });
+      const splash = el('path', { d: drops.map(([x, y]) => `M${x} ${y}h.01`).join(''), 'stroke-width': 5.2, class: 'attack-ink' });
       splash.style.display = 'none';
       root = el('g', {}, [back, front, splash]);
       a.ink = [back, front];
@@ -414,9 +414,9 @@ export function driveHeroStroke(a: AttackAnim, stroke: 'whip' | 'slap' | undefin
     } else {
       // the slap: the same two strokes (paper under, ink over), one path with the ticks
       const d = slapPath(a);
-      const back = el('path', { d, pathLength: 1, 'stroke-width': 6.4, class: 'attack-ink-back' });
-      back.style.stroke = 'var(--paper)';
-      const front = el('path', { d, pathLength: 1, 'stroke-width': 3, class: 'attack-ink' });
+      const back = el('path', { d, pathLength: 1, 'stroke-width': 12, class: 'attack-ink-back' });
+      back.style.stroke = 'var(--sheet)';
+      const front = el('path', { d, pathLength: 1, 'stroke-width': 6, class: 'attack-ink' });
       root = el('g', {}, [back, front]);
       a.ink = [back, front];
     }
@@ -438,7 +438,7 @@ export function driveHeroStroke(a: AttackAnim, stroke: 'whip' | 'slap' | undefin
 /** A small ticket card, paper-filled, at the origin (the drawing of the thrown card, enlarged). */
 function ticketCard(): SVGGElement {
   const sheet = el('path', { d: 'M-4.5-3.5H2.5L5 -1V3.5H-4.5Z', 'stroke-width': 1.1 });
-  sheet.style.fill = 'var(--paper)';
+  sheet.style.fill = 'var(--sheet)';
   return el('g', {}, [sheet, el('path', { d: 'M2.5-3.5V-1H5M-2.5 0H2M-2.5 2H1', 'stroke-width': 1 })]);
 }
 
@@ -457,9 +457,9 @@ export function driveLash(a: AttackAnim, pose: HeroPose, t: number, hand: Vec): 
   if (!a.fx) {
     const layer = fxLayer();
     if (!layer) return;
-    const back = el('path', { 'stroke-width': 4.6, class: 'attack-ink-back' });
-    back.style.stroke = 'var(--paper)';
-    const front = el('path', { 'stroke-width': 1.9, class: 'attack-ink' });
+    const back = el('path', { 'stroke-width': 9.5, class: 'attack-ink-back' });
+    back.style.stroke = 'var(--sheet)';
+    const front = el('path', { 'stroke-width': 4, class: 'attack-ink' });
     const card = ticketCard();
     card.style.display = 'none';
     const root = el('g', {}, [back, front, card]);
@@ -478,7 +478,7 @@ export function driveLash(a: AttackAnim, pose: HeroPose, t: number, hand: Vec): 
       // the card sits on the target (where the tip arrived), turned along the lash, mirrored when the lash goes left
       const deg = (Math.atan2(a.ty - hand.y, a.tx - hand.x) * 180) / Math.PI;
       const left = a.tx < hand.x;
-      card.setAttribute('transform', `translate(${n2(a.tx)} ${n2(a.ty)}) rotate(${n2(deg)})${left ? ' scale(1 -1)' : ''} scale(1.7)`);
+      card.setAttribute('transform', `translate(${n2(a.tx)} ${n2(a.ty)}) rotate(${n2(deg)})${left ? ' scale(1 -1)' : ''} scale(2.6)`);
     }
   }
 }
@@ -545,6 +545,8 @@ export interface LaserSpec extends LaserLine {
 }
 
 interface LaserNodes {
+  /** Bare paper under the line, so that it reads over the figures it crosses. */
+  back: SVGPathElement;
   lines: SVGPathElement[];
   ticks: SVGPathElement;
   cross: SVGPathElement;
@@ -559,9 +561,9 @@ export const LASER_TOTAL_MS = LASER_HOLD_MS + Math.max(LASER_ERASE_MS, LABEL_FAD
 
 /**
  * The Kartograf's laser, `t` ms into the attack (game time, like the pose): one straight ruled ink line from the instrument to
- * the target, there at once, 1.4 px, survey ticks every 40 units, a tiny crosshair at the target and a handwritten distance
+ * the target, there at once, 3.4 units wide on bare paper, survey ticks every 40 units, a tiny crosshair at the target and a handwritten distance
  * beside it. After the hold the line is rubbed out from the instrument end over 160 ms and the label fades over 300. A crit
- * doubles the line and underlines the label. Attributes only; the group lives in the fx layer until the attack record ends.
+ * lays a second line against it and underlines the label. Attributes only; the group lives in the fx layer until the attack record ends.
  */
 export function driveLaser(a: AttackAnim, t: number): void {
   const laser = a.laser;
@@ -571,9 +573,11 @@ export function driveLaser(a: AttackAnim, t: number): void {
     const layer = fxLayer();
     if (!layer) return;
     const first = laserPaths(laser, laser.tx, laser.ty, 0);
-    const lines = first.lines.map((d) => el('path', { d, 'stroke-width': 1.4, class: 'attack-ink' }));
-    const ticks = el('path', { d: first.ticks, 'stroke-width': 1.1, class: 'attack-ink' });
-    const cross = el('path', { d: first.cross, 'stroke-width': 1.1, class: 'attack-ink' });
+    const back = el('path', { d: first.lines[0] ?? '', 'stroke-width': laser.crit ? 10 : 8.4, class: 'attack-ink-back' });
+    back.style.stroke = 'var(--sheet)';
+    const lines = first.lines.map((d) => el('path', { d, 'stroke-width': 3.4, class: 'attack-ink' }));
+    const ticks = el('path', { d: first.ticks, 'stroke-width': 2.6, class: 'attack-ink' });
+    const cross = el('path', { d: first.cross, 'stroke-width': 2.8, class: 'attack-ink' });
     const left = laser.ex < laser.sx;
     const label = laserLabel(laser.metres);
     // beside the far end of the measured distance: past the target, clear of its drawing, a little above the line
@@ -587,16 +591,17 @@ export function driveLaser(a: AttackAnim, t: number): void {
     if (laser.crit) {
       const w = label.length * 5.6;
       const x0 = left ? lx - w : lx;
-      underline = el('path', { d: `M${n2(x0)} ${n2(ly + 2.5)}Q${n2(x0 + w / 2)} ${n2(ly + 4)} ${n2(x0 + w)} ${n2(ly + 2)}`, 'stroke-width': 1.1, class: 'attack-ink' });
+      underline = el('path', { d: `M${n2(x0)} ${n2(ly + 2.5)}Q${n2(x0 + w / 2)} ${n2(ly + 4)} ${n2(x0 + w)} ${n2(ly + 2)}`, 'stroke-width': 2, class: 'attack-ink' });
     }
-    const root = el('g', {}, [...lines, ticks, cross, text, ...(underline ? [underline] : [])]);
+    const root = el('g', {}, [back, ...lines, ticks, cross, text, ...(underline ? [underline] : [])]);
     layer.append(root);
     a.fx = root;
-    n = { lines, ticks, cross, text, underline };
+    n = { back, lines, ticks, cross, text, underline };
     laserNodes.set(a, n);
   }
   const erase = clamp01((t - LASER_HOLD_MS) / LASER_ERASE_MS);
   const now = laserPaths(laser, laser.tx, laser.ty, erase);
+  n.back.setAttribute('d', now.lines[0] ?? '');
   n.lines.forEach((ln, i) => ln.setAttribute('d', now.lines[i] ?? ''));
   n.ticks.setAttribute('d', now.ticks);
   n.cross.setAttribute('d', now.cross);

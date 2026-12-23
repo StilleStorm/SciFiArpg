@@ -233,7 +233,7 @@ try {
               s.status = 'paused';
               await raf();
             }
-            const lines = [...document.querySelectorAll('#fx path.attack-ink')].filter((p) => (p.getAttribute('d') ?? '').startsWith('M') && (p.getAttribute('stroke-width') ?? '') === '1.4').length;
+            const lines = [...document.querySelectorAll('#fx path.attack-ink')].filter((p) => (p.getAttribute('d') ?? '').startsWith('M') && (p.getAttribute('stroke-width') ?? '') === '3.4').length;
             return { lines, hp: s.enemies.map((e) => Math.round(1e9 - e.hp)) };
           },
           { ms },
