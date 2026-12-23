@@ -1323,6 +1323,7 @@ window.addEventListener('resize', () => {
 
 installTestHook({
   game,
+  easel: easel?.easel ?? null,
   bus,
   input,
   getScreen: () => screen,

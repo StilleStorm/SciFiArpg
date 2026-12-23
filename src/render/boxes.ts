@@ -18,7 +18,7 @@ export function pageBox(node: SVGGraphicsElement): Box | null {
   const known = source?.(node);
   if (known) return known;
   if (source) return null;
-  const layer = node.closest<SVGGElement>('#world, #fx')?.getCTM();
+  const layer = node.closest<SVGGElement>('#under, #world, #fx')?.getCTM();
   const own = node.getCTM();
   if (!layer || !own) return null;
   const bb = node.getBBox();

@@ -1,3 +1,4 @@
+import type { Easel } from './render/easel/easel';
 import { dist } from './core/vec';
 import type { Screen } from './core/events';
 import type { Game } from './game';
@@ -71,6 +72,8 @@ export interface GameHook {
   start(seed?: number, opts?: RunOptions): void;
   /** Run the simulation for `seconds` of game time at once (60 Hz steps). */
   advance(seconds: number): void;
+  /** The easel (render/easel), when it paints: `settle()` shows every drawing in its present pose, `stats` counts the last frame. */
+  readonly easel: Pick<Easel, 'settle' | 'stats'> | null;
   /** The live run (read-only use in shots and tests). */
   state(): RunState | null;
   /** Play the page turn to page `index` at once, as if the exit was reached. */
@@ -255,6 +258,7 @@ declare global {
 
 export interface HookDeps {
   game: Game;
+  easel: Easel | null;
   getScreen(): Screen;
   go(screen: Screen, seed?: number, opts?: RunOptions): void;
   getMeta(): MetaState;
@@ -316,6 +320,7 @@ export function installTestHook(deps: HookDeps): void {
 
   window.__game = {
     start: (seed = 1, opts) => deps.go('run', seed, opts),
+    easel: deps.easel,
     advance(seconds) {
       const steps = Math.round(seconds * 60);
       for (let i = 0; i < steps; i++) game.update(1 / 60);

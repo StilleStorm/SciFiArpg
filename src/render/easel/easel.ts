@@ -22,6 +22,8 @@ export interface Easel {
   readonly density: number;
   /** Lay the picture for this view. Does nothing when neither the drawings nor the view changed. */
   paint(view: EaselView): void;
+  /** Lay the last view again with every drawing as it stands now, also those that wait for their next pose. */
+  settle(): void;
   /** The box of a drawing in the units of its layer (what is filled and written, without the width of the pen). */
   boxOf(node: Element): Box | null;
   /** Day turned to night, or the letters arrived: everything is inked anew. */
@@ -713,6 +715,17 @@ export function createEasel(layers: readonly SVGGElement[]): Easel {
         stats.roots += l.roots.length;
         for (const r of l.roots) lay(main, r, v, el.width, el.height);
       }
+    },
+    settle() {
+      catchUp();
+      for (const l of book) {
+        for (const r of l.roots) {
+          if (r.stale) drop(r);
+          r.hot = 0;
+        }
+      }
+      changed = true;
+      this.paint(last);
     },
     boxOf(node) {
       catchUp();

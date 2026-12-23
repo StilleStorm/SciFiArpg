@@ -185,10 +185,10 @@ button {
   pointer-events: none;
   will-change: transform;
 }
-:root[data-easel='on'] :is(#world, #fx) {
+:root[data-easel='on'] :is(#under, #world, #fx) {
   display: none;
 }
-:root[data-easel='measured'] :is(#world, #fx) {
+:root[data-easel='measured'] :is(#under, #world, #fx) {
   opacity: 0;
 }
 /* ---------- the poster: cut paper on a flat ground (render/palette.ts) ---------- */

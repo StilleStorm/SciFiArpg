@@ -7,6 +7,8 @@ export interface Stage {
   /** The sheet under the stage that holds `page`: as big as the page, moved as a whole by the camera and never repainted by it. */
   ground: SVGSVGElement;
   page: SVGGElement;
+  /** What lies on the printed page below every figure: the paper of a cast. */
+  under: SVGGElement;
   world: SVGGElement;
   fx: SVGGElement;
   ui: HTMLElement;
@@ -19,6 +21,7 @@ export function getStage(): Stage {
     svg: q<SVGSVGElement>('#stage'),
     ground: q<SVGSVGElement>('#ground'),
     page: q<SVGGElement>('#page'),
+    under: q<SVGGElement>('#under'),
     world: q<SVGGElement>('#world'),
     fx: q<SVGGElement>('#fx'),
     ui: q<HTMLElement>('#ui'),
