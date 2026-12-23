@@ -369,6 +369,27 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
 `story.finale.face.<hero>.*`. **Boot order**: only `game.ts` imports `register.ts`; the rest reads faces through `state.ts` (`faceOf`, `faceDrawing`,
 `facePartsOf`, `captionKeyOf`, `wearsOwnBody`); lint `anomalia-boot-order` rejects a value import of `anomalia/index|register|faces/*` elsewhere.
 
+## The easel (`src/render/easel/`, 2026-12-23): how a frame is made
+Why: on a real phone the live version ran at 14 fps and flickered. The browser repainted every moving figure in every frame, and layers that came
+and went (CSS-animated transform/opacity) were lost for single frames.
+- **Sheets on the screen, always the same ones**: `#ground` (svg with `#page`, painted once per page, slid by the camera) -> `#easel` (canvas) -> `#stage` (svg: `#under`,
+  `#world`, `#fx`; not shown) -> `#ui`. The number of layers does not change in play.
+- **The SVG stays the drawing.** Figures, balloons and ink are made as before (`h`, `setAttribute`, `<g data-id>`, `poster.css`). The browser does not lay them out; a
+  `MutationObserver` keeps an account, each root drawing is painted once per pose on a small sheet of its own, and a frame only lays the sheets
+  (`drawImage`). A drawing that changes all the time is repainted every 3rd frame (`POSE_FRAMES`), small ones (`FEW` leaves) are drawn straight.
+- **What the easel understands** (`geom.ts`, `look.ts`): path, circle, ellipse, rect, line, polyline, polygon, text/tspan; matrix/translate/rotate/scale; fill, stroke,
+  dashes, opacity, fonts, `clip-path`, the hatch patterns and the stamp mask. Styles come from the same CSS through a cache keyed by parent, tag, class and style. A new SVG
+  feature (gradient, image, filter) must be taught to it first; `node scripts/easel-diff.mjs --dist <build>` compares the easel with the browser pixel by pixel.
+- **Never measure in the loop.** `render/boxes.ts pageBox(node)` and `wordsWidth(text)` answer from the easel's account; the camera converts with its own numbers
+  (`camera.view`, `worldToScreen`, `screenToWorld`), not `getScreenCTM`.
+- **A phone that does not keep up** (`setup.ts createPace`): when over 20% of 240 frames come late, figures are painted coarser, 2.5 -> 2 -> 1.5 device pixels per css px.
+- **Ways of drawing by the address**: `#rysunki` = the browser draws the SVG (the old way), `#plotno` = as for a player even in a scripted browser; a scripted browser by default
+  also lays the drawings out at `opacity: 0` (`data-easel="measured"`), so tests may use `getBoundingClientRect`. `#pouczenia` = lessons and the staged start in a scripted browser.
+  Words join with `+` (`src/core/address.ts`). What works only when measured is a bug for the player: run the smoke once with `SMOKE_HASH=#plotno` before a release.
+- **Measured** on a Xiaomi 11 Lite 5G NE, same fight, 40 opponents on the page: live before 13.8 fps; drawings 52.9 fps, 70 dropped frames; easel 59.4 fps, 13 dropped; the floor and the form alone 60.5.
+  Main thread and raster 19.6 -> 10.0 ms a frame, GPU 16.0 -> 10.2 (alone 8.1 and 5.9). Flicker: none in the recordings. `scripts/phone-probe.mjs` repeats it over adb.
+- **Ghost clicks** (`ui/sheet.ts guardGhostClicks`): a press on a word of a button is a press on the button (`controlOf`); a phone may send the click to the button's other word.
+
 ## The rework of 2026-12-23: new modules
 - `combat/dispute.ts`: `ripostable(s, slot, type)`, streak on `RunState.dispute`, bus `dispute:answer|streak|miss`. `heroes/skills.ts padType(s, slot)`
   is the type a pad argues with now; `heroes/argument.ts sheetOf(sk)` is the skill's own printed type: hero files branch on `sheetOf`, never on `sk.type`.
@@ -381,6 +402,8 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
   `world/devices.ts` (`Page.devices`, `useDevice`, `tickDevices`), `world/meeting.ts` (`Page.meeting`), `world/referrals.ts` (`offerFor`, `askReferral` at
   the exit, `pickReferral`, `settleReferral` once the page is filled; `RunState.offer|referral`), `render/devices.ts` (`officeOf(page)`, `bindDevices().frame()`),
   `ui/choice.ts` (`bindChoices`; modals `skierowanie` and `nagroda`), `ui/referralArt.ts`, `ui/office.ts` (court widget, agenda). Hook: `__game.office`.
+- `world/features.ts` (`isOpen(s, feature)`, `padOpen`), `world/opening.ts` (`openedAtStart`, `dueNow`, `openFeature`, `visitStand`; `RunState.opened|unseen|openedAt`,
+  bus `feature:opened`), `world/errand.ts` (`errandOf`), `narration/opening.ts`: DESIGN 2.1b, 4.1. No list = everything open, which is what tests and the bot get.
 - `combat/instance.ts`: `INSTANCE_AT`, `instanceOf(s)`, `tickInstance`, `appealOf(n, awake)`; bus `instance:changed|echo|appeal`.
 - `world/daily.ts`: pure (`dailyFor(key)`, `fitDaily`, `scoreOf`, `gradeOf`, `enterResult`, `streakOf`); the book is `meta['daily']`. `RunState.daily` marks the mode:
   `save/autosave.ts`, `world/tunnel.ts` and the stops do nothing for it. `ui/daily.ts` (call, result, count, the slip on cover and board). Hook: `__game.daily`.

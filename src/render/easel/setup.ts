@@ -3,6 +3,7 @@
  * easel: the picture the easel is compared with (scripts/easel-diff.mjs). In a scripted browser the drawings stay laid out under the
  * canvas, unseen, so that a test can ask where a figure or a bubble stands; `#plotno` leaves that out too, as on a player's phone.
  */
+import { asked } from '../../core/address';
 import { setBoxSource } from '../boxes';
 import type { Camera } from '../camera';
 import type { Stage } from '../stage';
@@ -45,8 +46,8 @@ export interface EaselSet {
 
 export function setUpEasel(stage: Stage, camera: Camera): EaselSet | null {
   const root = document.documentElement;
-  if (location.hash === '#rysunki') return null;
-  const measured = navigator.webdriver && location.hash !== '#plotno';
+  if (asked('rysunki')) return null;
+  const measured = navigator.webdriver && !asked('plotno');
   let easel: Easel;
   try {
     easel = createEasel([stage.under, stage.world, stage.fx]);

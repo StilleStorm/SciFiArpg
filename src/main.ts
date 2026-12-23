@@ -2,6 +2,7 @@ import './style.css';
 import { createAudio, setVolumes, unlockAudio } from './audio';
 import { setOfficeOpen } from './economy/hours';
 import { createBus, type Screen } from './core/events';
+import { asked } from './core/address';
 import { createLoop } from './core/loop';
 import { createGame } from './game';
 import { t } from './i18n';
@@ -12,9 +13,9 @@ import { bindFx } from './render/bindings';
 import { initDamageNumbers } from './render/damageNumbers';
 import { bindTunnelFx } from './render/tunnelFx';
 import { bindStopFx } from './render/stop';
-import { createCamera, freeViewRect, keepOutBlocks, steadyRect, viewZoom } from './render/camera';
+import { pageBox } from './render/boxes';
+import { createCamera, freeViewRect, keepOutBlocks, steadyRect } from './render/camera';
 import { initInk } from './render/ink';
-import { cssToWorld } from './render/keepOut';
 import { setFloor, type Taken } from './render/quiet';
 import { installPaper } from './render/paper';
 import { stationArt } from './render/stations';
@@ -349,7 +350,7 @@ function newTicket(): void {
 
 /** The walkable screens: the base page and the run. */
 /** A scripted browser (the smoke, the bot) plays without the lessons unless the address ends in #pouczenia. */
-const LESSONS_ON = !navigator.webdriver || location.hash === '#pouczenia';
+const LESSONS_ON = !navigator.webdriver || asked('pouczenia');
 stageNewFiles(LESSONS_ON);
 const live = (): boolean => screen === 'run' || screen === 'baza';
 
@@ -756,11 +757,10 @@ setFloor(() => {
   const s = game.state;
   if (!s || s.phase !== 'run') return null;
   const free = steadyRect(camera, freeViewRect(camera, 'stamp'));
-  const view = camera.viewRect();
   const seen = (sel: string, weight: number): Taken[] =>
-    [...stage.fx.ownerDocument.querySelectorAll(sel)].map((n) => {
-      const r = n.getBoundingClientRect();
-      return { ...cssToWorld({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }, view, viewZoom()), weight };
+    [...stage.fx.ownerDocument.querySelectorAll<SVGGraphicsElement>(sel)].flatMap((n) => {
+      const box = pageBox(n);
+      return box ? [{ ...box, weight }] : [];
     });
   const body = (e: { x: number; y: number; r: number }, weight: number): Taken => ({ x0: e.x - e.r * 1.5, y0: e.y - e.r * 3, x1: e.x + e.r * 1.5, y1: e.y + e.r, weight });
   return {
@@ -1324,6 +1324,7 @@ window.addEventListener('resize', () => {
 installTestHook({
   game,
   easel: easel?.easel ?? null,
+  camera,
   bus,
   input,
   getScreen: () => screen,

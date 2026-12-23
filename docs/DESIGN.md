@@ -17,11 +17,12 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
 ## Contents (read only the sections your task names)
 - 1. Pillars
 - 2. Platform and controls
+  - 2.1 Pouczenie (the first lessons), 2.1b Stopniowe udostępnianie (one new thing at a time)
 - 3. Visual anchor and the ban list
   - 3.1 Anchor
   - 3.2 Rules (hard)
   - 3.3 Ban list (if you are about to do one of these, stop)
-  - 3.4 Paint (farba)
+  - 3.4 What a fight looks like, 3.4b What a skill looks like: cut paper
   - 3.5 How the look is verified
 - 4. World: the run
   - 4.0 Rooms, 4.0b The office on the page (devices, referrals, narada), 4.0c Zgłoszenie dnia
@@ -139,6 +140,18 @@ blow is taught the same way with *Unik*. Walking is a hand on the ground after 1
 Ustawienia, *Pouczenia* gives it again. A blow whose red patch lies behind the hero is not taken for the lesson; and whoever raises a blow in front of the hero is drawn over him
 for as long as the arm is up (`enemyFigures.ts`, depth rank 2). Taught steps are kept in `settings.lessons`; a file with a Historia is taken to know them.
 
+### 2.1b Stopniowe udostępnianie: one new thing at a time (2026-12-23)
+The player's first evening on a phone: "ilość rzeczy na start przytłacza". A new file begins with one argument, the basic answer and the way
+out, and each further thing is opened when there is a use for it (`world/features.ts` the list, `world/opening.ts` when):
+- **In the first ticket**: the second argument after 7 answered (or on page 2), the third after 15 and on page 2 at the earliest, at least 22 s
+  apart and never in the middle of a crowd. Each is handed over on a card with the world held (`ui/lesson.ts grant`). The bag comes with the first
+  thing in it, Potwierdzenia with the first one held, the plan of the page on page 2: these only with a footnote.
+- **After the first closed ticket**: kiosk and biurko in the town, copiers and shelves on the pages; the courts from the first row of three; the tunnel once the
+  ticket is under way. **After the second**: notice board, referrals and naradas, the posts of the przystanki. **After the third**: paczkomat and
+  przystanki. Reputacja 3 opens the kiosk early; a parcel or a post that waits opens its stand.
+- **Losing never closes anything**, and a file begun before the list existed has everything (`opened` absent = open). The daily ticket too.
+- Closed things are not shown greyed out: they are not there. In the town their places are staked out as empty lots.
+
 ---
 
 ## 3. Visual anchor and the ban list
@@ -207,6 +220,13 @@ with scissors. It replaced the pale watercolour print because nobody could find 
 The claim hangs over the enemy on cream paper in italics with its badge. The hero's answer is a black balloon by the hero, white
 letters, with the same badge; it lies over every stroke and stamp it causes. At most three claims speak at once. The dispute is also
 written at the foot of a desk screen (claim struck, answer, "na temat × n").
+
+### 3.4b What a skill looks like: cut paper (2026-12-23)
+"Skille wyglądają słabo i mało efektownie." Each skill is one idea from office and appliance life, cut from paper in the colour of its argument, large, with the
+thick contour and the cream edge of a figure: a spin cycle throws laundry, a paragraph falls as a sheet, a compass needle sweeps. It is held for 3–6 poses
+at about 12 a second (`render/castFx.ts` the drawings, `render/cutPaper.ts` the scissors and the player), reaches exactly as far as the skill does, and
+comes from the hand of the hero (`heroes/castSource.ts`). Force is size, contour and the held pose, never glow, flash or particles; the ban list
+holds. What lies on the ground (rings, sheets) is painted under the figures (`#under`), what flies over them in `#fx`.
 
 ### 3.5 How the look is verified
 Quick staged looks: `node scripts/shot-rework.mjs a`, `shot-fight.mjs a [seed]`, `shot-sheets.mjs a` (into `shots-rework/`).
@@ -316,7 +336,11 @@ be copied as text. The same applicant or planet never comes two days in a row.
   kiosk, paczkomat, urzędnik, przystanki), each with a black name plate, and the road ends in the red corner W DROGĘ at the right. The
   whole street fits the screen. The same six stand in a menu along the foot with one line on what each is for, and one red button that
   sets off, so nobody has to walk to find out where to go (`world/base.ts`, `render/stations.ts`, `ui/baseMenu.ts`). Each form's
-  header has its station's colour.
+  header has its station's colour. The plate in the street says what the stand is for, not only its name ("KIOSK, kupno i sprzedaż"), on a phone
+  as on a PC.
+- **"Teraz"** (2026-12-23): over the menu one sentence says what is worth doing now, the stand it means has a red frame in the menu and a red arrow over it in
+  the street: a stand just opened, then a ticket to report, a parcel to fetch, otherwise the road (`world/errand.ts`). New stands wear NOWE until they are
+  looked at; those not opened yet (2.1b) are staked-out lots without a plate.
 - **Every planet has a base**: a small walkable page (about one screen) where the ticket is
   processed on the ground: a landing spot, a village or a town depending on the planet, with its
   own slice of the absurd story. Fixed stations drawn as objects: the Sklep (a kiosk), the

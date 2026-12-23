@@ -104,7 +104,7 @@ function viewNow() {
     else if (d < 200) hidden ? nearHidden++ : nearShown++;
   }
   // this leg walks a second at a time and gives the camera two frames for it, so it lags: until the hero is in the picture, what stands by them is off the view
-  const m = document.querySelector('#world').getScreenCTM();
+  const m = window.__game.screenMatrix();
   const hx = m.a * s.player.x + m.e;
   const hy = m.d * s.player.y + m.f;
   const heroSeen = hx > 0 && hy > 0 && hx < innerWidth && hy < innerHeight;

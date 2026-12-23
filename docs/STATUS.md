@@ -14,8 +14,19 @@ plugins, connectors), which the player trims in Claude settings, not in the repo
 - Remind them of the rule: `main` is live; work goes to the work branch; release only on their word.
 
 ## Stage: beta (the player's word, 2026-12-23)
-Live since 2026-12-23: `0b47fa6`, everything below included. Earlier live versions to go back to: `cd30adf`, `fb8b5e4`, `1f7b8f5` (the last alpha).
-Not known yet: how it plays on a real phone (the player is trying it), how it sounds, whether the later planets stay fun. The player's notes come first.
+Live since 2026-12-23: `0b47fa6`. Earlier live versions to go back to: `cd30adf`, `fb8b5e4`, `1f7b8f5` (the last alpha).
+
+## On the work branch, not live: the answer to the first evening on a phone (2026-12-23)
+The player: "Mrygało okropnie całe menu ... i lagowało", "Skille wyglądają słabo", "W miasteczku nadal się gubię", "ilość rzeczy na start przytłacza", then
+"zoptymalizuj jak chcesz". Done, waits for the word to release:
+- **Flicker and lag**: the easel (ARCHITECTURE "The easel"). On the test phone 13.8 fps -> 59.4, no flicker in the recordings; the work of a frame is about half of what the same
+  drawings cost the browser. Checked there: a fight. Not checked by eye on a phone: the lesson sheets, the page turn, a long session, any weaker phone.
+- **Skills**: cut-paper effects (DESIGN 3.4b).
+- **Town**: plates that say what a stand is for, "Teraz", NOWE, lots (DESIGN 4.1).
+- **One new thing at a time** (DESIGN 2.1b).
+- **Two bugs found on the way**: a tap on a menu button could be swallowed when the phone sent the click to the button's other word (the town menu; fixed for every button);
+  the form's width and the window's were read in every frame, which laid the whole screen out again.
+Reports of the phone: branch `zlomek/raport-2312`, `reports/zlomek/`. Ask for more phone runs only when a decision hangs on it (the player's wish).
 
 ## The rework (2026-12-23, on the player's word: "zrób z tego szkieletu coś rewelacyjnego", full free hand)
 The idea was good, the look and the play were not readable, so the jokes were lost. What changed, newest truth first:

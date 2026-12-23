@@ -1,3 +1,5 @@
+import { pageBox } from './render/boxes';
+import type { Camera } from './render/camera';
 import type { Easel } from './render/easel/easel';
 import { dist } from './core/vec';
 import type { Screen } from './core/events';
@@ -95,6 +97,10 @@ export interface GameHook {
   hurtPlayer(amount: number): void;
   /** Put the player at world (x, y) and clear its walk target. */
   placePlayer(x: number, y: number): void;
+  /** Where a drawing of the figures' or the ink's layer is on the screen, css px, also on a phone, where the browser does not know. */
+  rectOf(node: SVGGraphicsElement): { left: number; right: number; top: number; bottom: number; width: number; height: number } | null;
+  /** Page units to css px, as the camera shows them now: x = a * px + e, y = d * py + f. Asked of the camera, since nobody lays the stage out on a phone. */
+  screenMatrix(): { a: number; d: number; e: number; f: number };
   /** Potwierdzenia (systems/recovery.ts): lay one slip `dist` units from the player (default 60); the held count; set it (0..5); tap the note. */
   dropPotwierdzenie(dist?: number): void;
   heldPotwierdzenia(): number;
@@ -258,6 +264,7 @@ declare global {
 
 export interface HookDeps {
   game: Game;
+  camera: Pick<Camera, 'view'>;
   easel: Easel | null;
   getScreen(): Screen;
   go(screen: Screen, seed?: number, opts?: RunOptions): void;
@@ -474,6 +481,17 @@ export function installTestHook(deps: HookDeps): void {
     usePotwierdzenie() {
       const s = game.state;
       return s ? useHeld(s, deps.bus) : false;
+    },
+    rectOf(node) {
+      const box = pageBox(node);
+      if (!box) return null;
+      const { x, y, k } = deps.camera.view;
+      const [left, right, top, bottom] = [(box.x0 - x) * k, (box.x1 - x) * k, (box.y0 - y) * k, (box.y1 - y) * k];
+      return { left, right, top, bottom, width: right - left, height: bottom - top };
+    },
+    screenMatrix() {
+      const { x, y, k } = deps.camera.view;
+      return { a: k, d: k, e: -x * k, f: -y * k };
     },
     placePlayer(x, y) {
       const s = game.state;

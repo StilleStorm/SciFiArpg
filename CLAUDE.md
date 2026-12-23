@@ -7,7 +7,8 @@ read the whole brief or whole screenshots folders at start; context is a budget.
 This file is about how we build.
 
 ## Stack (fixed)
-- TypeScript (strict), Vite, **SVG rendered in the DOM**. No Canvas, no WebGL, no UI framework,
+- TypeScript (strict), Vite, **SVG in the DOM is the drawing**; the figures and the ink are painted from it onto one canvas, the easel
+  (`src/render/easel/`, on the player's word of 2026-12-23: optimize any way that works). No other canvas, no WebGL, no UI framework,
   no CSS framework, no icon font, no emoji.
 - `vite-plugin-pwa` for manifest + service worker. Deployed to GitHub Pages by
   `.github/workflows/deploy.yml` (base path `/SciFiArpg/`).
@@ -53,6 +54,8 @@ src/
   `(state, dt) => void`. Rendering reads state and patches SVG attributes; it never owns state.
 - Every entity gets one `<g data-id>` created on spawn and removed on despawn. Per frame only
   `transform` and a few attributes change. Never rebuild innerHTML in the loop.
+- Smooth on a phone (ARCHITECTURE "The easel"): in play nothing animates by CSS transform/opacity, no layer comes or goes, no
+  full-screen mask, no layout read in the loop (`clientWidth`, `getBoundingClientRect`, `getBBox`): ask `render/boxes.ts` or the camera.
 - All random rolls go through the seeded rng so runs are reproducible from a seed.
 - No `any`. No `!` non-null assertions outside tests. No `setTimeout` for game logic (use the
   loop's timers).

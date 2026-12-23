@@ -2,6 +2,8 @@
 // run has one argument on the pads, the second comes with its card and works, and after the first closed ticket the kiosk and the desk
 // stand in the town, marked as new until they are looked at. Used by scripts/smoke.mjs; runnable alone: node scripts/smoke-newcomer.mjs <base url>.
 
+import { withHash } from './smoke-lesson.mjs';
+
 export async function newcomerLeg({ browser, BASE, UA, check, problems, sleep }) {
   const t0 = Date.now();
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: UA, colorScheme: 'light', serviceWorkers: 'block' });
@@ -28,7 +30,7 @@ export async function newcomerLeg({ browser, BASE, UA, check, problems, sleep })
     }));
   const pads = () => page.evaluate(() => ['s1', 's2', 's3', 'inv'].filter((c) => document.querySelector(`.pad.${c}`)?.getClientRects().length));
   try {
-    await page.goto(`${BASE}#pouczenia`, { waitUntil: 'load' });
+    await page.goto(withHash(BASE, '#pouczenia'), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__game !== undefined);
     await sleep(400);
     await words('Rozpocznij');

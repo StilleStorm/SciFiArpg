@@ -2,7 +2,7 @@
 // the test hook for fighting, then a boss, the end of the ticket, a death, and a frame-time measurement
 // with 40 enemies. Usage: npm run smoke (builds first). Exits non-zero on page errors or a failed check.
 // Pictures go to shots-smoke/. Env: SMOKE_PORT, SMOKE_OUT (build dir), SMOKE_DIR, PERF_MAX_MS (fail above this),
-// SMOKE_UNCAPPED (measure without the 60 Hz limit), SMOKE_PART (a: the main play-through and the frame time, b: planets 2 to 8, c: planet 9, Akt II,
+// SMOKE_HASH (#plotno: play as a player's phone does, see src/render/easel/setup.ts), SMOKE_UNCAPPED (measure without the 60 Hz limit), SMOKE_PART (a: the main play-through and the frame time, b: planets 2 to 8, c: planet 9, Akt II,
 // the finale, stops, levels, the office; all: everything in one process; unset: the three parts at once).
 import { levelLeg } from './smoke-level.mjs';
 import { lessonLeg } from './smoke-lesson.mjs';
@@ -40,7 +40,9 @@ if (PART === '') {
   process.exit(codes.every((c) => c === 0) ? 0 : 1);
 }
 const PERF_MAX = process.env.PERF_MAX_MS ? Number(process.env.PERF_MAX_MS) : null;
-const BASE = `http://127.0.0.1:${PORT}/SciFiArpg/`;
+/** SMOKE_HASH=#plotno plays as a player's phone does: the figures are nowhere laid out, so whatever measures one gets nothing. */
+const HASH = process.env.SMOKE_HASH ?? '';
+const BASE = `http://127.0.0.1:${PORT}/SciFiArpg/${HASH}`;
 const UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -136,7 +138,7 @@ try {
     const stationScreen = (id) =>
       p.evaluate((sid) => {
         const st = window.__game.state().page.base.stations.find((x) => x.id === sid);
-        const m = document.getElementById('stage').getScreenCTM();
+        const m = window.__game.screenMatrix();
         return { x: m.a * st.x + m.e, y: m.d * st.y + m.f };
       }, id);
     const standBy = async (id) => {
@@ -172,7 +174,7 @@ try {
     const probe = async (mode) => {
       const st = await p.evaluate(() => {
         const s = window.__game.state();
-        const m = document.getElementById('stage').getScreenCTM();
+        const m = window.__game.screenMatrix();
         return { x: s.player.x, y: s.player.y, sx: m.a * s.player.x + m.e, sy: m.d * s.player.y + m.f, status: s.status };
       });
       let joy = null;
@@ -411,7 +413,7 @@ try {
   const desk = await page.evaluate(() => {
     const s = window.__game.state();
     const st = s.page.base.stations.find((x) => x.id === 'biurko');
-    const m = document.getElementById('stage').getScreenCTM();
+    const m = window.__game.screenMatrix();
     return { x: m.a * st.x + m.e, y: m.d * st.y + m.f };
   });
   await page.touchscreen.tap(desk.x, desk.y);
@@ -782,7 +784,8 @@ try {
   const crowd = await page.evaluate(() => {
     const on = [...document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.bubble-off)')].filter((b) => b.childElementCount > 0);
     const out = on.filter((b) => {
-      const r = b.getBoundingClientRect();
+      const r = window.__game.rectOf(b);
+      if (!r || r.width === 0) return true;
       return r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1;
     }).length;
     const word = document.querySelector('.pad.ult .word');
@@ -802,8 +805,9 @@ try {
   const ultStamp = await page.evaluate(() => {
     // the ultimate's own stamp: a device or an answer on the page may slam another one after it
     const all = [...document.querySelectorAll('#fx .stamp-frame')];
-    const st = (all.find((n) => /^CYKL/.test(n.parentElement?.textContent ?? '')) ?? all.at(-1))?.getBoundingClientRect();
-    const hero = document.querySelector('#world [data-kind="player"]')?.getBoundingClientRect();
+    const box = (n) => (n ? window.__game.rectOf(n) : null);
+    const st = box(all.find((n) => /^CYKL/.test(n.parentElement?.textContent ?? '')) ?? all.at(-1));
+    const hero = box(document.querySelector('#world [data-kind="player"]'));
     const bubbles = document.querySelectorAll('#world [data-kind="enemy"] [data-part="over"] > .bubble:not(.bubble-off)').length;
     if (!st || !hero) return { missing: true };
     const hy = hero.top + hero.height / 2;
@@ -4003,7 +4007,7 @@ try {
     await sp.evaluate(() => window.__game.stops.place(false));
     await sleep(300);
     const at = await sp.evaluate(() => {
-      const m = document.getElementById('stage').getScreenCTM();
+      const m = window.__game.screenMatrix();
       const p = window.__game.state().page.stop;
       return { x: m.a * p.x + m.e, y: m.d * (p.y - 30) + m.f };
     });
@@ -4020,7 +4024,7 @@ try {
     });
     await sleep(900);
     const bat = await sp.evaluate(() => {
-      const m = document.getElementById('stage').getScreenCTM();
+      const m = window.__game.screenMatrix();
       const b = window.__game.state().page.base.stations.find((x) => x.id === 'przystanek');
       return { x: m.a * b.x + m.e, y: m.d * (b.y - 30) + m.f };
     });

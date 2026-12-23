@@ -1450,8 +1450,3 @@
   stroke-width: 15;
   stroke-dasharray: 24 24;
 }
-
-.echo-ring {
-  fill: none;
-  stroke: var(--sheet);
-}

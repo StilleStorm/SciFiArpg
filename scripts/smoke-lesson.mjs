@@ -2,6 +2,9 @@
 // does nothing, the answer lands, the lesson is kept and not given again; and a scripted browser without #pouczenia never sees one.
 // Used by scripts/smoke.mjs; runnable alone against a running preview: node scripts/smoke-lesson.mjs <base url>.
 
+/** The address with one more word asked for (src/core/address.ts). */
+export const withHash = (base, hash) => (hash && base.includes('#') ? `${base}+${hash.slice(1)}` : `${base}${hash}`);
+
 export async function lessonLeg({ browser, BASE, UA, check, problems, sleep }) {
   const t0 = Date.now();
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: UA, colorScheme: 'light', serviceWorkers: 'block' });
@@ -12,7 +15,7 @@ export async function lessonLeg({ browser, BASE, UA, check, problems, sleep }) {
   });
   const load = async (hash) => {
     await page.goto('about:blank');
-    await page.goto(`${BASE}${hash}`, { waitUntil: 'load' });
+    await page.goto(withHash(BASE, hash), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__game !== undefined);
     await page.evaluate(() => window.__game.start(11, { heroId: 'pralka', plan: { kind: 'campaign', planet: 1, priority: 'normalny', lawId: 'czas-wsteczny' } }));
   };
