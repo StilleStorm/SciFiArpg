@@ -119,6 +119,17 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     }
   });
   bus.on('player:dodged', (e) => marginNote(t(`combat.dispute.dodge.${pick.int(0, 5)}`), e.x, e.y - 74, pick.range(-4, 4), 900));
+  // the last third of racja is remarked upon, once per page and not again until it has been regained
+  let lowSaid = false;
+  bus.on('player:hit', () => {
+    const p = deps.getState()?.player;
+    if (!p || p.hp <= 0) return;
+    if (p.hp >= p.hpMax * 0.5) lowSaid = false;
+    if (lowSaid || p.hp >= p.hpMax * 0.3) return;
+    lowSaid = true;
+    marginNote(t(`combat.dispute.low.${pick.int(0, 3)}`), p.x, p.y + FEET + 26, pick.range(-2, 2), 2600);
+  });
+  bus.on('page:turn', () => (lowSaid = false));
   bus.on('page:turn', drop);
   bus.on('player:died', drop);
 
