@@ -287,10 +287,10 @@ the orderings, and `world/campaign.test.ts` keeps planet 1 Normalny neutral.
 
 ## Render, controls, layout (DESIGN 2)
 `views.sync(entities, timeMs, {drawIn?})` creates one `<g data-id>` per entity and patches only `transform` and a few attributes. Layers: `#page`
-(paper, `render/pagePrint.ts drawPrint(page, {blocks?, number?})` printed ticket, obstacles, header, exit, holes, stations, `g.dried-blots`; no filter) -> `#world` (entities; wobble filter) -> `#fx` (blots, strikes, stamps, notes) -> `#ui`.
+(paper, `render/pagePrint.ts drawPrint(page, {blocks?, number?})` printed ticket, obstacles, header, exit, holes, stations, `g.dried-blots`; no filter) -> `#world` (entities; no filter) -> `#fx` (blots, strikes, stamps, notes) -> `#ui`.
 `render/bindings.ts bindFx(bus, views, page, view, damageNumbers, blocks)`: hit blots, death strikes, `marginSpot(side, x, y, page)`, stamps at
 `placeStamp(x, y, w, h, view, away?, blocks)` inside `freeViewRect(camera, 'stamp')`. Ink: `drawIn, eraseOut, strike, blot, stamp, marginNote,
-tapMark, clearBlots(layer)` (`render/ink.ts`; drying blots move to the page's dried layer, `drawPage` clears them); Paint only via `render/wash.ts washGroup`. `stampsOnPage()` counts fx stamps until they fade. Headers: `obstacles.ts
+tapMark, clearBlots(layer)` (`render/ink.ts`; drying blots move to the page's dried layer, `drawPage` clears them); Colours only via `render/palette.ts` (`laySheet`, `ARG_CLASS`, `ARG_SIGN`, `TIER_PAPER`); balloons via `render/balloon.ts`. `stampsOnPage()` counts fx stamps until they fade. Headers: `obstacles.ts
 drawHeader/headerBox/wrapLines`; `headerFor(s, view?)`, `baseHeaderFor(s, frame?)` take `headerFrame(camera)` = `{view?: portraitSpan, avoid?:
 headerKeepOut}`. Camera (`render/camera.ts`): at least 390 wide, 700 tall in portrait, 520 in landscape; `bounds` follow the page shown;
 `readableUnits(units, minPx=11)` for world text. Claim bubbles (`render/bubbleFocus.ts`, from game.ts render): `pickBubbles` shows at most `BUBBLE_CAP
@@ -365,3 +365,10 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
 `render/enemyFigures.ts`), `registerFace`, `faceFor`, `faceKeys`; one per hero in `faces/<face>.ts`, state in a WeakMap per enemy, text
 `story.finale.face.<hero>.*`. **Boot order**: only `game.ts` imports `register.ts`; the rest reads faces through `state.ts` (`faceOf`, `faceDrawing`,
 `facePartsOf`, `captionKeyOf`, `wearsOwnBody`); lint `anomalia-boot-order` rejects a value import of `anomalia/index|register|faces/*` elsewhere.
+
+## The rework of 2026-12-23: new modules
+- `combat/dispute.ts`: `ripostable(s, slot, type)`, streak on `RunState.dispute`, bus `dispute:answer|streak|miss`. `heroes/skills.ts padType(s, slot)`
+  is the type a pad argues with now; `heroes/argument.ts sheetOf(sk)` is the skill's own printed type: hero files branch on `sheetOf`, never on `sk.type`.
+- `systems/dodge.ts`: `player.dodge`, bus `player:dodge|dodged`. `systems/combat.ts`: `e.windup`, `WINDUP_S`, `ENEMY_BLOW`, `standOff`.
+- `render/`: `palette`, `balloon`, `dispute` (ripostes; call `frame()` after `game.render`), `exitPointer` (same). `ui/`: `coverScene`, `baseMenu`,
+  `protocol` (the dispute at the foot of a desk screen), `turnNote`, `poster.css` (last import of `main.ts`).

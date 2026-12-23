@@ -74,11 +74,11 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
 ## 2. Platform and controls
 
 - Mobile browser, installable PWA, works offline after first load.
-- **Orientation: landscape by default**, portrait as an option. The manifest locks landscape;
-  the setting "Orientacja: pozioma / pionowa" switches the lock through the Screen Orientation
-  API where the platform allows it (installed app on Android). iOS ignores orientation locks,
-  so there the setting only picks the layout and the game follows how the phone is held; the
-  settings line says so.
+- **Orientation: landscape only** (the player's decision, 2026-12-23). The manifest asks for a full screen held
+  sideways; in a mobile browser the tap on *Rozpocznij* asks for the full screen and the landscape lock
+  (`ui/turnNote.ts takeScreen`). Where there is no lock (iOS), an upright window gets one notice over everything
+  ("Zgłoszenia rozpatruje się w poziomie") and the run waits on the pause sheet. There is no portrait layout to maintain;
+  portrait CSS that is left is dead weight, not a promise.
 - **Steering: joystick or tap**, setting "Sterowanie: joystick / dotyk". Joystick is the
   default in landscape, tap is the default in portrait; either works in either orientation.
   - *Joystick*: floating. It appears where the thumb lands on the steering half of the screen
@@ -95,9 +95,9 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
   swaps halves and pads.
 - **Landscape layout.** HUD form top-left (compact, two lines), page header (clause) top
   centre, Załączniki/update line top-right, joystick or tap area on the left half, skill pads
-  bottom-right, footnotes bottom-centre on at most two lines (older ones scroll off sooner),
-  the inventory and form sheets as two-column pages. **Portrait layout** stays as built: HUD
-  top, pads bottom-right, Załączniki bottom-left, footnotes bottom.
+  bottom-right (Q W E in a row on a desk), the dodge to their left, the newest footnote alone on a slip at the foot that
+  leaves when it has been read, the page plan (you, the way out) under the HUD, the inventory and form sheets as
+  two-column pages.
 - The camera shows at least 700 units of height in portrait and 520 in landscape (844 x 390
   shows about 1125 x 520, so the page fills the width and figures read a third larger);
   enemy entry waves are placed in the actual view rect.
@@ -116,9 +116,9 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
   dies (another click, the arrows or a stick let it go); Shift held = stand still and attack (the auto-attack takes the enemy in reach nearest the cursor); Alt = walk to
   the point even over an enemy. A click still opens a station, the kiosk, a stop or the gate.
   The browser's right-click menu is held back everywhere except in text fields. Keys: *Q W E*
-  the three skill pads in slot order, *R* the ultimate, *1* uses the held potwierdzenie (like
+  the three skill pads in slot order, *R* the ultimate, *Spacja* the dodge, *1* uses the held potwierdzenie (like
   *F*), *2–3* kept for later usable items; the arrows steer like the joystick at full speed
-  (WASD does not steer: W is a skill). *Esc* opens or closes the pause sheet (and closes any
+  (WASD does not steer: W is a skill). In the base *1–6* open the stations and *Enter* sets off. *Esc* opens or closes the pause sheet (and closes any
   open sheet first), *I* the Załączniki, *T* the Tunel. Keys do nothing while a sheet, card or
   form has focus except Esc. In *mysz* a pad key aims at the cursor (kierunek = hero to cursor,
   wskazanie = the cursor point clamped to range, auto skills unchanged), drawn while the key is
@@ -143,16 +143,20 @@ a **printout of your support ticket** about the planet, annotated by hand in ink
 walks across its pages. Modern things drawn in a 1965 hand is the look nobody else has.
 
 ### 3.2 Rules (hard)
-- **Paper, not screen.** Background is cream paper (`#f3ecd8` family, faint noise, slightly
-  darker edges). Night edition: dark sepia paper (`#2a2420` family), pale ink. Never pure black,
-  never pure white, never neon.
-- **Ink only.** Everything on the page is stroked line art: black ink (`#1b1711`), stroke widths
-  1.25–2.5 px at 1× scale. Fills only as hatching (pattern), solid ink blots, or **paint**
-  (§3.4). No gradients, no glow, no drop shadows.
-- **One accent: stamp red** (`#b3261e`). Used for stamps, "skreślono", the player's own Racja
-  ink, and nothing else. No second accent color.
-- **Hand-drawn wobble.** One `feTurbulence` + `feDisplacementMap` filter on the world group.
-  Scale 1–2. Re-seed every ~0.5 s, never per frame.
+The page is a **cut-paper poster** (since 2026-12-23): flat colour, thick ink contour, a cream edge around every figure as if cut
+with scissors. It replaced the pale watercolour print because nobody could find the joke on it.
+- **Flat paper, strong shapes.** Each location is one flat ground colour with four quiet hues for props (`render/palette.ts`).
+  No grain, no stains, no wobble filter, no typed text printed on the ground: what is written on the page is there to be read.
+  Night edition: the same sheets mixed down.
+- **Colour is a rule of the game, never decoration.** Three loud colours belong to the arguments alone: orange with a hammer =
+  mechaniczny, blue with § = regulaminowy, yellow with ? = egzystencjalny. An enemy wears the colour of its claim, the pad
+  that answers it wears the same colour and sign, so does the hero's reply and a boss's three replies. An answered enemy turns
+  grey. The sign repeats the colour for those who do not see it.
+- **Red is the player's and the stamp's** (`#b3261e`): the ring under the hero, racja, stamps, the raised blow on the ground, the way
+  out (the folded corner, the arrow at the edge of the screen), the one main button of a form. One red button per form.
+- **Thick contour.** Figures 3–4 units, props 2–2.5. No gradients, no glow, no drop shadows; a flat darker ellipse under a figure.
+- **Type is large.** Claims 17+ css px, the hero's reply white on ink 19, notes 17 on a desk and 14 on a phone; nothing the
+  player needs is under 11 px.
 - **Things get drawn, not spawned.** An enemy appears by having its strokes drawn in
   (`stroke-dasharray`/`dashoffset`, 200–400 ms). Loot appears as a card sketched into the margin.
 - **Things get crossed out, not exploded.** A dead enemy is struck through by the editor's pen
@@ -190,31 +194,20 @@ walks across its pages. Modern things drawn in a 1965 hand is the look nobody el
 - Any text written by an AI that sounds like an AI, unless it is the Asystent speaking in
   character (§9.3), and even then in Lem's sober register, never in marketing tone.
 
-### 3.4 Paint (farba)
-Someone at the desk touched the printout with a wet brush. Watercolour and alcohol-ink washes
-sit **under** the ink strokes and do not respect them: a wash is offset from its figure by a few
-units, a little larger or smaller than the contour, with a ragged edge, as if it had soaked in
-and spread. The line and the stain live separate lives. Few, pale, alive.
-- A wash is one or two closed blob paths (`blobPoints` + `smoothClosed`, seeded from the
-  entity) with a flat translucent fill (0.2–0.4), no stroke, prepended under the strokes. The
-  wobble filter on the world group bends it with everything else. No extra filter, no blur, no
-  gradient: pooling comes from two overlapping blobs of the same colour, never from a gradient.
-- Palette (day): indigo `#3f5f8f`, brick `#b5572e`, violet `#7a5a9c`, bottle green `#4f7a52`,
-  ochre `#c89a2a`, star yellow `#e8c43a`. All watered down by opacity, never saturated. Night
-  edition: same hues, opacity ×0.7, the wash reads as a dim stain on dark paper. Stamp red
-  stays the only strong colour and is never a wash.
-- Where: the hero (one wash, a hue per hero), every enemy (one pale wash, a hue per family:
-  Urządzenia indigo, Powiadomienia brick, Wygenerowane violet; elites a second smaller wash,
-  bosses two larger washes 0.1 more opaque), gwiazdki (a yellow halo wash under the star and a
-  yellow fill inside it, so they read at a glance), item cards (a wash in the rarity's hue),
-  coffee rings (ochre or brick), two or three loose stains per page beside the obstacles.
-  Nothing else: not the HUD, not the forms, not the footnotes, not the stamps.
-- The ban list holds: no gradients, no blur, no glow, no neon. A wash is a stain, not a light.
+### 3.4 What a fight looks like
+The claim hangs over the enemy on cream paper in italics with its badge. The hero's answer is a black balloon by the hero, white
+letters, with the same badge; it lies over every stroke and stamp it causes. At most three claims speak at once. The dispute is also
+written at the foot of a desk screen (claim struck, answer, "na temat × n").
 
 ### 3.5 How the look is verified
+Quick staged looks: `node scripts/shot-rework.mjs a`, `shot-fight.mjs a [seed]`, `shot-sheets.mjs a` (into `shots-rework/`).
 Every agent that touches rendering or UI runs `npm run shot` (Playwright, bundled Chromium) and
 inspects the PNGs in `shots/`. The lead rejects any screenshot that violates §3.2 or §3.3.
-"It works" is not done. "It looks like the annotated printout" is done.
+"It works" is not done. "One look tells who is who, what they claim and which pad answers" is done.
+
+### 3.6 The cover
+A living poster (`ui/coverScene.ts`): hero and phenomenon stand on a hill under a sun and argue, five exchanges in a loop, claim, reply,
+strike. The first thing the player sees is the game's one joke and its one rule. One red button.
 
 ---
 
@@ -276,6 +269,11 @@ inspects the PNGs in `shots/`. The lead rejects any screenshot that violates §3
 ---
 
 ### 4.1 The base, the tunnel, pause and save (the Diablo structure)
+- **The base is a street** (2026-12-23): the hero lands at the left, six stations stand in one row along the road (tablica, biurko,
+  kiosk, paczkomat, urzędnik, przystanki), each with a black name plate, and the road ends in the red corner W DROGĘ at the right. The
+  whole street fits the screen. The same six stand in a menu along the foot with one line on what each is for, and one red button that
+  sets off, so nobody has to walk to find out where to go (`world/base.ts`, `render/stations.ts`, `ui/baseMenu.ts`). Each form's
+  header has its station's colour.
 - **Every planet has a base**: a small walkable page (about one screen) where the ticket is
   processed on the ground: a landing spot, a village or a town depending on the planet, with its
   own slice of the absurd story. Fixed stations drawn as objects: the Sklep (a kiosk), the
@@ -449,10 +447,12 @@ Death is **utrata racji**. Dodge is **unik od tematu**.
   head, and a type (one of the three). Claims are from a per-family list, e.g. a notification
   claims "Twój koszyk tęskni" (regulaminowy), a fridge claims "Wymagam aktualizacji"
   (mechaniczny), a generated beast claims "Istnieję według 87% użytkowników" (egzystencjalny).
-- A hit whose damage type **matches the claim's type** is a **rebuttal**: it crits (×2) and the
-  bubble is struck through. A hit of another type is **nie na temat**: normal damage, a tiny
-  marginal note "nie na temat" the first time per enemy. Family resist/weakness still apply on
-  top, so the clean play is: match the claim with the type the family is weak to.
+- A hit whose damage type **matches the claim's type** is a **rebuttal** (riposta): it crits (×2), the bubble is struck through, the hero
+  says the answer written for that very claim (`combat.dispute.reply.*`), and the pad is back almost at once. Answers in a row count
+  ("na temat × n") and feed the Argument meter. A skill of another type is **nie na temat**: normal damage, full cooldown, a dry note.
+- **Any skill can sit on any pad and the pad gives it its type**: pad 1 mechaniczny, 2 regulaminowy, 3 egzystencjalny. A chosen paragraph
+  that names a type of its own wins and recolours the pad (`heroes/skills.ts padType`, `heroes/argument.ts`). What a skill does never
+  depends on the pad. The pad that has something to answer pulses; a tap aims at the enemy it answers.
 - Claims rotate on elites every 8 s (the bubble is redrawn). Common enemies keep one claim.
 - The player's claim: a hero has a **default type** (auto-attack) and skills of specific types,
   so matching is a choice of which button to press, not a menu.
@@ -486,6 +486,14 @@ Death is **utrata racji**. Dodge is **unik od tematu**.
   one per damage type, and the wrong two must be plausible, never jokes that explain themselves.
 - The window multiplies the player's damage against that boss only (not summons' targets other
   than the boss, not other enemies). It stacks with a rebuttal crit.
+
+- The three replies are cards along the foot of the screen in the colours and signs of the pads (`ui/spor.ts`); the notes step aside.
+
+### 5.4b The raised blow and the dodge (2026-12-23)
+- A melee enemy raises its blow for 0.45 s (a boss 0.6 s): it leans back on a red patch of ground. Whoever has left its reach by then is
+  not hit (`systems/combat.ts`).
+- **Unik od tematu** (`systems/dodge.ts`, Spacja or the pad *Unik*): a short leap in the direction of the walk, untouchable while it lasts.
+- Figures keep a distance (`STAND`, `ELBOW`) so a crowd stands around the hero and not on them.
 
 ### 5.5 Existence coefficient (family *Wygenerowane*, §6)
 An enemy exists at `e ∈ [0.3, 1]`, changing every few seconds (flicker: stroke opacity and

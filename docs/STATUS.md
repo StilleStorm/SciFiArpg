@@ -13,7 +13,21 @@ plugins, connectors), which the player trims in Claude settings, not in the repo
   `git push origin --delete` for it. Check with `git ls-remote origin`.
 - Remind them of the rule: `main` is live; work goes to the work branch; release only on their word.
 
-## Where things are (2026-10-31, M5 complete)
+## The rework (2026-12-23, on the player's word: "zrób z tego szkieletu coś rewelacyjnego", full free hand)
+The idea was good, the look and the play were not readable, so the jokes were lost. What changed, newest truth first:
+- **Landscape only** (player, 2026-12-23): manifest, full screen + lock on *Rozpocznij*, one notice when upright (`ui/turnNote.ts`).
+- **Look**: cut-paper poster, colour = argument type (DESIGN 3.2, 3.4, 3.6). `src/ui/poster.css` is imported LAST in `main.ts` and
+  dresses all older sheets; new CSS for looks goes there. Paper grain, washes and the wobble filter are gone from the page.
+- **Fight**: a dispute (DESIGN 5.2): pads carry the type, a matching answer gets a written riposte, instant pad, a streak;
+  raised blows and the dodge (DESIGN 5.4b); boss replies as three cards. Code: `combat/dispute.ts`, `render/dispute.ts`,
+  `systems/dodge.ts`, `ui/pads.ts`, `ui/spor.ts`. Texts: `combat.dispute.*`.
+- **Way out**: red folded corner, red arrow at the screen edge when nothing is near (`render/exitPointer.ts`), page plan under the HUD.
+- **Base**: a street of six stations and a menu along the foot (DESIGN 4.1).
+- **Cover**: a living poster (`ui/coverScene.ts`). **Profile**: photo, name and story at one glance.
+- Walk cycles are swung through (`poseKit.ts walkBetween`), the dodge is a leap, recoils are bigger.
+- Rollback point: `1f7b8f5` was live before the rework.
+
+## Where things are (2026-10-31, M5 complete; where it disagrees with the rework above, the rework wins)
 - Branches (2026-11-27): `main` is the live game and the only branch that deploys (CLAUDE.md
   "Branches and deploy"). Live now: everything through S29 plus Diablo-style PC mouse controls (commit 04802b4, 2026-11-28: click walks or
   attacks the enemy clicked on, Shift stands, Ctrl forces a walk, Q W E skills, R ultimate, 1 potwierdzenie, arrows steer;

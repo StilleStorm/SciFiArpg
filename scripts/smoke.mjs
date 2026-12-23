@@ -1468,7 +1468,8 @@ try {
     await raf();
     watch.disconnect();
     const anyStamp = [...document.querySelectorAll('.t-stamp')].map((n) => n.textContent);
-    return { drawn, opened, used, onRun, loot, stamped, anyStamp };
+    const over = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    return { drawn, opened, used, onRun, loot, stamped, anyStamp, status: s.status, modal: s.modal, over: over?.closest('.pop, .ps, .sheet, .screen')?.className ?? '' };
   });
   check('teczka: drawn on the page, a tap walks the hero there and opens it', content.drawn && content.opened && content.loot.items === 1, JSON.stringify(content));
   check('pieczęć: walked onto, it stamps zwolnienie on RunState.buffs', content.used && content.onRun.includes('zwolnienie') && (content.stamped || content.anyStamp.length > 0), JSON.stringify(content));

@@ -63,10 +63,11 @@ src/
 - Plural forms via `t()` with `{count}`; Polish has one/few/many.
 
 ## Look rules (short form; full list in DESIGN §3)
-Cream paper, black ink strokes, one red accent, Michroma titles + Space Mono forms + Garamond narration, wobble filter on the
-world group, drawn-in spawns, crossed-out deaths, ink blots for hits, stamps for events,
-HUD as a filled form, footnotes as tooltips. No gradients, glow, shadows, blur, neon, rounded
-glass cards, emoji, icon fonts, sans-serif, particle bursts, big shake.
+Cut-paper poster: flat ground per location, thick black contour, cream cut edge around figures. Three loud colours mean the three
+arguments and nothing else (orange hammer, blue §, yellow ?); red is the player, stamps, danger, the way out and the one main button.
+Michroma titles + Space Mono forms + Garamond narration, drawn-in spawns, crossed-out deaths, ink blots for hits, stamps for events,
+HUD as a form, footnotes as tooltips. Landscape only. No gradients, glow, shadows, blur, neon, rounded glass cards, emoji, icon
+fonts, sans-serif, particle bursts, big shake.
 
 ## Branches and deploy
 - `main` is the live game. A push to `main` deploys to https://stillestorm.github.io/SciFiArpg/

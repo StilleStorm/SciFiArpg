@@ -1000,3 +1000,9 @@
     height: 42px;
   }
 }
+/* a desk is further from the eye than a hand */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .hud {
+    zoom: 1.3;
+  }
+}
