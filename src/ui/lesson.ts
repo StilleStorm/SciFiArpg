@@ -309,6 +309,10 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
         heard = 0;
         return;
       }
+      if (deps.due('dodge') && s.player.dodge) {
+        deps.learnt('dodge'); // found unprompted
+        return;
+      }
       if (deps.due('dodge') && dodgeLeft(s) === 0 && replyBox() === null) {
         const foe = s.enemies.find((e) => e.windup !== undefined && e.windup < DODGE_WINDUP && Math.hypot(e.x - s.player.x, e.y - s.player.y) < DODGE_NEAR && inSight(e));
         const pad = document.querySelector<HTMLElement>('.pad.dodge');

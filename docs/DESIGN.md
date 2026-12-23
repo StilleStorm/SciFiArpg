@@ -743,7 +743,7 @@ claim rises. One collection for all case files; a daily ticket neither uses nor 
   and about 1 in 8 confidently **wrong** (misnames the enemy, miscounts, contradicts an earlier
   note); a later note corrects it: "Przepraszam za nieścisłość w przypisie 2." Triggers: first
   meeting of an enemy, an item picked up, a clause triggering, 40 s without a kill, a death,
-  entering a page. The slip has a reading pace (`ui/footnotes.ts`, 2026-12-23): a note stays alone 1.3 s and 24 ms a letter before
+  entering a page. The slip has a reading pace (`ui/notePace.ts`, 2026-12-23): a note stays alone 1.3 s and 24 ms a letter before
   the next is printed; at most two wait, the older ones go straight to the history sheet.
 - **Historia zgłoszeń.** At base, past runs are listed as tickets. When the player dies, the
   entry for that run is **rewritten** on the next visit: crossed-out lines, a different outcome

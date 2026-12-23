@@ -1,33 +1,17 @@
 import { t } from '../i18n';
 import { tween } from '../render/tween';
 import { h } from './dom';
+import { LONG_NOTE, createPace } from './notePace';
 import { openPopup, type Popup } from './popup';
 
 const VISIBLE = 3;
 const HISTORY = 10;
-/** A note longer than this (characters) is shown whole: the slip grows upward for it until the next note (only the finale's closing note is). */
-export const LONG_NOTE = 200;
-/**
- * How long a long note is alone on the slip (ms): notes printed meanwhile (the unique picked up after the finale's stamp) wait and
- * are printed after it, so the long one is read whole and last. They are in the history sheet at once.
- */
-export const LONG_HOLD_MS = 12000;
 /** A click this soon after the history opened is the tail of the tap that opened it. */
 const OPEN_GUARD_MS = 350;
 
 /** A note stays this long, and this much longer per character, ms. */
 const REST_MS = 3500;
 const REST_PER_CHAR = 55;
-
-/**
- * The slip has a reading pace: a note has it to itself this long, and this much longer per character, before the next one is printed, ms.
- * What comes meanwhile waits; when more than `WAITING` wait, the oldest of them goes straight to the history. Before, six notes in ten
- * seconds of a first fight pushed one another off the slip unread.
- */
-const READ_MS = 1300;
-const READ_PER_CHAR = 24;
-export const WAITING = 2;
-export const readTime = (chars: number): number => READ_MS + chars * READ_PER_CHAR;
 
 export interface Footnotes {
   el: HTMLElement;
@@ -63,12 +47,6 @@ export function createFootnotes(root: HTMLElement): Footnotes {
   const log: { n: number; text: string; struck?: boolean }[] = [];
   let count = 0;
   let sheet: Popup | null = null;
-  /** The last note is being read until this tween (render frames, no game state) lets the next one through; its cancel. */
-  let held: (() => void) | null = null;
-  /** The note being read is a long one (the finale's): nothing that waits for it is let go. */
-  let long = false;
-  const waiting: { n: number; text: string }[] = [];
-
   let rest: (() => void) | null = null;
 
   const line = (n: number, text: string, struck = false): HTMLElement => {
@@ -113,7 +91,7 @@ export function createFootnotes(root: HTMLElement): Footnotes {
     const p = line(n, text);
     p.classList.add('fresh');
     p.addEventListener('animationend', queuePrune, { once: true }); // measured again once the note has settled
-    long = text.length > LONG_NOTE;
+    const long = text.length > LONG_NOTE;
     el.classList.toggle('fn-long', long);
     if (long) {
       list.replaceChildren(p); // alone, whole, and the last thing read
@@ -121,19 +99,14 @@ export function createFootnotes(root: HTMLElement): Footnotes {
       list.append(p);
       while (list.children.length > VISIBLE) list.firstElementChild?.remove();
     }
-    held = tween(1, () => undefined, { delay: long ? LONG_HOLD_MS : readTime(text.length), done: next });
     queuePrune();
     // in landscape a read slip leaves the page (ui/poster.css): it stays as long as it takes to read
     el.classList.remove('rest');
     rest?.();
     rest = tween(1, () => undefined, { delay: REST_MS + text.length * REST_PER_CHAR, done: () => el.classList.toggle('rest', document.documentElement.dataset['orient'] === 'landscape') });
   };
-  /** The note has been read: print the one that has waited longest. */
-  function next(): void {
-    held = null;
-    const w = waiting.shift();
-    if (w) show(w.n, w.text);
-  }
+  // timed on the render frames, no game state
+  const pace = createPace((x) => show(x.n, x.text), (ms, done) => tween(1, () => undefined, { delay: ms, done }));
 
   const fn: Footnotes = {
     el,
@@ -141,15 +114,7 @@ export function createFootnotes(root: HTMLElement): Footnotes {
       count++;
       log.push({ n: count, text });
       if (log.length > 60) log.shift();
-      // one is being read: this waits its turn; it is in the history at once. A long one (the finale's) does not wait
-      if (held === null || text.length > LONG_NOTE) {
-        held?.();
-        waiting.length = 0;
-        show(count, text);
-      } else {
-        waiting.push({ n: count, text });
-        if (!long && waiting.length > WAITING) waiting.shift();
-      }
+      pace.add({ n: count, text }); // on the slip when it is its turn; in the history at once
       return count;
     },
     reset() {
@@ -158,9 +123,7 @@ export function createFootnotes(root: HTMLElement): Footnotes {
       list.replaceChildren();
       el.classList.remove('fn-long');
       syncLift();
-      held?.();
-      held = null;
-      waiting.length = 0;
+      pace.reset();
       sheet?.close();
     },
     closeHistory() {
