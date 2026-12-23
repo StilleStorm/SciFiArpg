@@ -7,11 +7,12 @@
 import { n2 } from '../../render/svg';
 import { easeOut } from '../../render/tween';
 import type { Summon, Zone } from '../../entities/types';
-import { circlePath, hide, setPart, type DriveCtx, type FigureDef, type HeroFigure, type Parts, type Walker } from '../figureKit';
+import { circlePath, hide, setPart, SKIN, type DriveCtx, type FigureDef, type HeroFigure, type Parts, type Walker } from '../figureKit';
 import { attackWeight, clamp01, keyframes, LASH_BACK_MS, LASH_OUT_MS, neutralPose, smooth, THROW_DEG, type HeroPose } from '../poseKit';
 
 /** Where each part turns, in figure units: the near arm at its shoulder, the head at the neck, the cord where it leaves the headset. */
 const PIVOT = { shoulder: [-6.4, -11], neck: [1.5, -14.6], cord: [-1.6, -18.2] } as const;
+const JACKET = '#9f78cc';
 /** One walk pose of his short quick steps, ms. */
 const POSE_MS = 85;
 /** The hand the ticket leaves and the cord is lashed from, figure units. */
@@ -41,6 +42,13 @@ export const figureDef: FigureDef = {
   // 50 units from the crown to the soles: 74 on the page (ART-direction 2.5), the headset arc above that
   scale: 1.27,
   paper: ['M-3.6-14.6Q-8.4-14.6-9.4-9L-9.2 5.2H8.8L7.6-9Q7.2-13.6 3.6-14.2ZM7-8L13.2-6.6L13.8-2.6L7.8-1.8Z'],
+  // the company's violet, a pale shirt under it, the badge
+  dyes: [
+    ['M-3.6-14.6Q-8.4-14.6-9.4-9L-9.2 5.2H8.8L7.6-9Q7.2-13.6 3.6-14.2ZM7-8L13.2-6.6L13.8-2.6L7.8-1.8Z', JACKET],
+    ['M0.4-14L3.8-3.4L6-6L5.6-13.8Z', '#fbf4e1'],
+    ['M-2.8-8.6h4.2v4.6h-4.2Z', '#fbf4e1'],
+  ],
+  legDye: ['#54456e', '#6a5889'],
   body: [
     // the jacket, open on the lit side below the stooped shoulder, the back hem overshot; then the far sleeve
     'M-3.6-14.6Q-8.2-14.6-9.3-9.4M-9.5-6.6L-9.2 6.3M-10.4 5.2H8.8L7.6-9Q7.2-13.6 3.6-14.2M7.6-7.8L13.2-6.6M13.8-2.6L8-1.9',
@@ -63,6 +71,7 @@ export const figureDef: FigureDef = {
     // the pad of tickets in the far hand: binding strip, two typed lines, the number box; the thumb on its edge
     ticket: {
       paper: ['M12.6-12.8L19.4-14L20.6-3.8L13.8-2.6Z'],
+      dyes: [['M12.6-12.8L19.4-14L19.7-11.6L13-10.4Z', '#7cc4b4']],
       body: ['M14.4-13.1L19.4-14L20.7-2.8M21.7-4L13.8-2.6L12.75-11.2'],
       detail: ['M13-10.4L19.7-11.6M14.6-8.4L18.6-9.1M14.9-6.4L17.4-6.8M17.7-6.1l1.8-.3.3 1.9-1.8.3Z'],
       dots: ['M14.3-4.4h.01'],
@@ -70,6 +79,11 @@ export const figureDef: FigureDef = {
     // the head: skull with nose and chin, open at the upper left where the band leaves it; the near ear cup and the microphone in ink
     head: {
       paper: ['M-2.6-27.6Q0.5-30.6 4-30.4Q9.4-30 10.6-25L12.6-21.4L10.8-20.4Q11.2-17.4 9.6-15.6Q6-13.6 2-14.4Q-3.8-15.8-4.6-21Q-5-23.6-4.2-25.4Z'],
+      dyes: [
+        ['M-2.6-27.6Q0.5-30.6 4-30.4Q9.4-30 10.6-25L12.6-21.4L10.8-20.4Q11.2-17.4 9.6-15.6Q6-13.6 2-14.4Q-3.8-15.8-4.6-21Q-5-23.6-4.2-25.4Z', SKIN],
+        ['M-2.6-27.6Q0.5-30.6 4-30.4Q9.4-30 10.6-25.6Q5-28.6 1.8-25.4Q0-22-1-17Q-4-18-4.6-21Q-5-23.6-4.2-25.4Z', '#8a5a3c'],
+        [`${circlePath(6, -23.2, 2.2)}${circlePath(10.4, -23.4, 1.9)}`, '#fbf4e1'],
+      ],
       body: [
         'M-2.6-27.6Q0.5-30.6 4-30.4Q9.4-30 10.6-25L12.6-21.4L10.8-20.4Q11.2-17.4 9.6-15.6Q6-13.6 2-14.4Q-3.8-15.8-4.6-21Q-5-23.6-4.2-25.4' +
           'M-0.6-24.8Q-1.8-33.2 4.6-33Q8-32.8 9-28.4',
@@ -84,6 +98,10 @@ export const figureDef: FigureDef = {
     // the near arm hangs behind, tired; it throws in the attack and comes up to the ear cup in the fidget
     arm: {
       paper: [`M-3.6-10.4Q-3.6-3.6-5.4 1.8L-10.2 1.2Q-11.8-5.4-9.6-11Q-8.4-12.8-6.6-12.6Z${circlePath(-7.8, 3.6, 2)}`],
+      dyes: [
+        ['M-3.6-10.4Q-3.6-3.6-5.4 1.8L-10.2 1.2Q-11.8-5.4-9.6-11Q-8.4-12.8-6.6-12.6Z', '#8159b0'],
+        [circlePath(-7.8, 3.6, 2), SKIN],
+      ],
       body: ['M-3.6-10.4Q-3.6-3.6-5.4 1.8L-10.2 1.2Q-11.8-5.4-9.6-11Q-8.4-12.8-6.6-12.6'],
       detail: [`M-10.6-0.8L-5.1-0.2${circlePath(-7.8, 3.6, 2)}`],
     },
@@ -147,6 +165,7 @@ function drive({ e, p, pose, a, t, side, fx }: DriveCtx): void {
   setPart(p, 'arm', p.named.arm, about(pose.arm * 2 * side, PIVOT.shoulder));
   const ticket = p.named.ticket;
   if (ticket) hide(ticket, pose.ticketOut);
+  if (p.rims.ticket) hide(p.rims.ticket, pose.ticketOut);
   // the dragging cord is the lash while it is out
   const h = heldOf(p);
   const out = pose.lash > 0;

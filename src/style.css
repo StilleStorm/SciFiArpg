@@ -224,6 +224,66 @@ button {
 }
 
 /* the player's own ground */
+.arg-disc {
+  fill: var(--arg);
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+.arg-sign {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rp-body {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 2.4;
+  paint-order: stroke;
+}
+.rp-text {
+  fill: var(--sheet);
+  stroke: none;
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.answer-line {
+  fill: none;
+  stroke: var(--arg);
+  stroke-linecap: round;
+}
+.answer-ring {
+  fill: none;
+  stroke: var(--arg);
+}
+/* what was spilled on the sheet: violet copying ink and coffee */
+.spill-ink {
+  fill: color-mix(in srgb, var(--ground) 45%, #7d6a9e);
+  stroke: none;
+}
+.spill-coffee {
+  fill: color-mix(in srgb, var(--ground) 80%, #8a5a36);
+  stroke: color-mix(in srgb, var(--ground) 35%, #8a5a36);
+}
+/* a hero's costume (heroes/figureKit.ts Dye); a copy of a hero stays plain paper, or takes the colour of its argument */
+.dye {
+  fill: var(--dye);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) .dye {
+    fill: color-mix(in srgb, var(--dye) 80%, #2b3644);
+  }
+}
+:root[data-theme='night'] .dye {
+  fill: color-mix(in srgb, var(--dye) 80%, #2b3644);
+}
+#world .fig-dotted .dye {
+  fill: color-mix(in srgb, var(--dye) 34%, var(--sheet)); /* a copy of a hero is a faded one */
+}
+#world [data-kind='enemy'] .dye {
+  fill: var(--paper);
+}
 .hero-mark {
   stroke: var(--accent);
   stroke-width: 4;
@@ -1185,22 +1245,22 @@ s.struck-out.fresh::after {
   right: calc(env(safe-area-inset-right) + 10px);
 }
 .page-plan .plan-sheet {
-  fill: var(--paper);
+  fill: var(--paper-edge);
 }
 .page-plan .plan-zone {
-  fill: url(#plan-hatch);
-  stroke: none;
+  fill: color-mix(in srgb, var(--paper-edge) 78%, var(--sheet));
+  stroke: var(--paper-edge);
 }
-.page-plan .plan-rule {
-  stroke: var(--ink);
-  opacity: 0.55;
+.page-plan .plan-zone.seen {
+  fill: color-mix(in srgb, var(--ground) 30%, var(--room));
 }
 .page-plan .plan-corner {
-  fill: var(--ink);
+  fill: var(--accent);
+  stroke: var(--sheet);
 }
 .page-plan .plan-dot {
-  fill: var(--ink);
-  stroke: none;
+  fill: var(--sheet);
+  stroke: var(--ink);
 }
 
 /* the foam shield is paper, not wire */

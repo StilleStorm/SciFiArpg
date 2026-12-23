@@ -34,6 +34,10 @@ export interface FigureDef {
   parts?: Partial<Record<PartName, PartDef>>;
   /** Rig (ART-1): the torso's silhouette as closed paths, filled with paper under the wash and the ink, so the body covers what stands behind it. */
   paper?: readonly string[];
+  /** The costume: closed shapes in flat colour, laid on the paper under the ink, [path, colour]. */
+  dyes?: readonly Dye[];
+  /** The colour of the far and the near leg. */
+  legDye?: readonly [string, string];
   /** Solid ink shapes (a pupil, a blot), closed paths. */
   ink?: readonly string[];
   /** Ink dots (rivets, buttons: `M x y h.01`), drawn with the contour pen so they read as dots. */
@@ -46,6 +50,13 @@ export interface FigureDef {
    */
   rig?: RigDef;
 }
+
+/** One flat cut of a costume. Never an argument's colour (orange, blue, yellow) and never red: those mean something. */
+export type Dye = readonly [d: string, colour: string];
+/** The attributes of a dyed shape; the night edition mixes the colour down in CSS. */
+export const dyed = (colour: string): { class: string; style: string; stroke: string } => ({ class: 'dye', style: `--dye: ${colour}`, stroke: 'none' });
+/** Faces and hands. */
+export const SKIN = '#f0c3a2';
 
 export interface RigDef {
   /** y of the ground under the feet, figure units: breath and squash are about it, the ground tick lies on it. */
@@ -73,6 +84,7 @@ export interface PartDef {
   in?: 'torso';
   /** The part's silhouette, filled with paper under its ink. */
   paper?: readonly string[];
+  dyes?: readonly Dye[];
   /** Solid ink shapes and contour-pen dots, as in FigureDef. */
   ink?: readonly string[];
   dots?: readonly string[];
@@ -131,6 +143,8 @@ export interface Parts {
   motion: Motion;
   /** The sub-groups that move in an attack, found once at creation. */
   named: Partial<Record<PartName, SVGGElement>>;
+  /** The cut edge of each part, laid behind the whole figure so it never cuts into the body; it moves with its part. */
+  rims: Partial<Record<PartName, SVGGElement>>;
   /** Konsultant: the loose end of the cable (hidden while the lash is out). */
   tail: SVGGElement | null;
   /** Petlowiec: the ink "—!" next to the head, and its strokes (pathLength 1). */
@@ -226,8 +240,11 @@ export function syncInner(p: Parts): void {
 export function setPart(p: Parts, name: PartName | 'speech' | 'legdL' | 'legdR', node: SVGElement | null | undefined, tf: string): void {
   if (!node || p.sig[name] === tf) return;
   p.sig[name] = tf;
-  if (tf) node.setAttribute('transform', tf);
-  else node.removeAttribute('transform');
+  const rim = p.rims[name as PartName];
+  for (const n of rim ? [node, rim] : [node]) {
+    if (tf) n.setAttribute('transform', tf);
+    else n.removeAttribute('transform');
+  }
 }
 
 

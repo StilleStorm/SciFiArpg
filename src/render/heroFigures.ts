@@ -6,7 +6,7 @@
  */
 import { createRng } from '../core/rng';
 import type { Enemy, Player, Projectile, Summon } from '../entities/types';
-import { circlePath, hide, restMotion, setPart, syncInner, type DriveFx, type FigureDef, type HeroFigure, type Parts, type PartDef, type PartName, type RigDef, type Walker } from '../heroes/figureKit';
+import { circlePath, dyed, hide, restMotion, setPart, syncInner, type DriveFx, type FigureDef, type HeroFigure, type Parts, type PartDef, type PartName, type RigDef, type Walker } from '../heroes/figureKit';
 import { BREATH_POSE_MS, breathScale, FIDGET_POSE_MS, recoilAt, REST_WALK, START_LEAN, STOP_LEAN, WALK_POSE_MS, WALK_TWEENS, walkBetween, type HeroPose } from '../heroes/poseKit';
 import { heroById, type HeroId } from '../heroes/registry';
 import { t } from '../i18n';
@@ -42,7 +42,8 @@ const DRIVE_FX: DriveFx = { driveLash, driveLaser, setStroke };
 
 /** The lists of a drawing in the order of ART-direction 2.4: paper, hatch, contour, detail, ink shapes, dots. */
 function appendInk(g: SVGGElement, def: FigureDef | PartDef, detailW: string): void {
-  for (const d of def.paper ?? []) g.append(el('path', { d, class: 'cut', 'stroke-width': CUT_RIM }));
+  for (const d of def.paper ?? []) g.append(el('path', { d, class: 'cut', stroke: 'none', style: 'stroke: none' }));
+  for (const [d, colour] of def.dyes ?? []) g.append(el('path', { d, ...dyed(colour) }));
   for (const d of def.hatch ?? []) g.append(el('path', { d, fill: 'url(#hatch)', stroke: 'none' }));
   for (const [cx, cy, r] of def.hatchCircles ?? []) g.append(el('path', { d: circlePath(cx, cy, r), fill: 'url(#hatch)', stroke: 'none' }));
   for (const d of def.body ?? []) g.append(el('path', { d }));
@@ -50,6 +51,28 @@ function appendInk(g: SVGGElement, def: FigureDef | PartDef, detailW: string): v
   for (const d of def.detail ?? []) g.append(el('path', { d, 'stroke-width': detailW }));
   for (const d of def.ink ?? []) g.append(el('path', { d, fill: INK, 'stroke-width': detailW }));
   for (const d of def.dots ?? []) g.append(el('path', { d }));
+}
+
+/** The cut edge of a list of silhouettes. */
+const rimGroup = (paper: readonly string[] | undefined): SVGGElement => el('g', {}, (paper ?? []).map((d) => el('path', { d, class: 'cut', 'stroke-width': CUT_RIM })));
+
+/**
+ * The cut edges of a rigged figure, laid behind everything: the torso's, and each part's inside the edge of what carries it. Drawn
+ * with the parts they cut white gaps into the body.
+ */
+function layRims(inner: SVGGElement, def: FigureDef, named: Partial<Record<PartName, SVGGElement>>): Partial<Record<PartName, SVGGElement>> {
+  const rims: Partial<Record<PartName, SVGGElement>> = { torso: rimGroup(def.paper) };
+  const entries = Object.entries(def.parts ?? {}) as [PartName, PartDef][];
+  for (const [name, part] of entries) if (part.paper) rims[name] = rimGroup(part.paper);
+  const root = el('g', { class: 'rims' });
+  for (const name of Object.keys(rims) as PartName[]) {
+    const g = rims[name];
+    if (!g) continue;
+    const carrier = named[name]?.parentElement?.dataset['part'] as PartName | undefined;
+    (name !== 'torso' && carrier && rims[carrier] ? rims[carrier] : root).append(g);
+  }
+  inner.prepend(root);
+  return rims;
 }
 
 function buildPart(name: PartName, def: PartDef, detailW: string): SVGGElement {
@@ -111,7 +134,7 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
   g.append(el('ellipse', { class: opts.mark ? 'ground-shade hero-mark' : 'ground-shade', cx: 0, cy: n2(feetY), rx: 38, ry: 13 }));
   if (rig) g.append(el('g', { 'data-part': 'under', transform: `scale(${n2(sc)})`, 'stroke-width': detailW }, [el('path', { d: groundTick(rig) })]));
   g.append(inner);
-  const mkLegs = (): SVGPathElement[] => [0, 1].map((i) => el('path', { 'data-leg': i, d: def.legs[0][i as 0 | 1], ...(def.legHatch ? { fill: 'url(#hatch)' } : rig ? { fill: PAPER } : {}) }));
+  const mkLegs = (): SVGPathElement[] => [0, 1].map((i) => el('path', { 'data-leg': i, d: def.legs[0][i as 0 | 1], ...(def.legDye ? { ...dyed(def.legDye[i as 0 | 1]), stroke: INK } : def.legHatch ? { fill: 'url(#hatch)' } : rig ? { fill: PAPER } : {}) }));
   const legDetailDef = def.legDetail;
   const mkLegDetail = (): SVGPathElement[] => (legDetailDef ? [0, 1].map((i) => el('path', { 'data-legd': i, d: legDetailDef[0][i as 0 | 1], 'stroke-width': detailW })) : []);
   let legs: SVGPathElement[] = [];
@@ -149,6 +172,7 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
     legDetail = mkLegDetail();
     inner.append(...legs, ...legDetail);
   }
+  const rims = rig ? layRims(inner, def, named) : {};
   const foam = opts.foam ? foamGroup() : null;
   if (foam) inner.append(foam);
   let over: SVGGElement | null = null;
@@ -165,9 +189,10 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
   const motion = restMotion();
   motion.rot = rig?.stance ?? 0;
   motion.py = rig ? rig.feet : LEGACY_FEET;
-  const p: Parts = { inner, torso, over, motion, named, tail, speech, speechPaths, bob: 0, lx: 0, ly: 0, sig: {}, posed: false, legs, legDetail, foam, caption, heroId, scale: sc, rim, pancake: { squash: 1, roll: 0, flip: 1, lastMs: 0, px: null, py: null } };
+  const p: Parts = { inner, torso, over, motion, named, rims, tail, speech, speechPaths, bob: 0, lx: 0, ly: 0, sig: {}, posed: false, legs, legDetail, foam, caption, heroId, scale: sc, rim, pancake: { squash: 1, roll: 0, flip: 1, lastMs: 0, px: null, py: null } };
   // ART 2.7: the figure layer is ordered by the y of the feet (render/view.ts); the hero's feet are this far under its position
-  setDepth(g, (rig ? rig.feet : LEGACY_FEET) * sc);
+  // the player's own figure lies over everybody and their bubbles: in a crowd it is the one thing that must be found
+  setDepth(g, (rig ? rig.feet : LEGACY_FEET) * sc, opts.mark ? 2 : 0);
   parts.set(g, p);
   syncInner(p);
   return g;
@@ -193,6 +218,7 @@ function attackPose(g: SVGGElement, p: Parts, figure: HeroFigure, timeMs: number
     for (const name of ['arm', 'ticket', 'drum', 'door', 'instrument', 'head'] as const) setPart(p, name, p.named[name], '');
     const ticket = p.named.ticket;
     if (ticket) hide(ticket, false);
+    if (p.rims.ticket) hide(p.rims.ticket, false);
     if (p.tail) hide(p.tail, false);
     if (p.speech) {
       hide(p.speech, true);

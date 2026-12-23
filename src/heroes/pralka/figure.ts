@@ -17,6 +17,16 @@ const PIVOT = { drum: [2, -0.5], door: [-6.5, -0.5] } as const;
 export const figureDef: FigureDef = {
   scale: 1.4,
   paper: ['M-17-22.5H11L17-20V12H-11L-17 9.5Z'],
+  // mint enamel, the side in shade, a cream control panel, a plum kick plate
+  dyes: [
+    ['M-17-22.5H11L17-20V12H-11L-17 9.5Z', '#3f9c8c'],
+    ['M-11-20H17V12H-11Z', '#7fd0bd'],
+    ['M-17-22.5H11L17-20H-11Z', '#b5e6d8'],
+    ['M-11-20H17V-15.4H-11Z', '#fbf4e1'],
+    ['M-11 9H17V12H-11Z', '#7b4b84'],
+    [circlePath(2, -0.5, 10.6), '#fbf4e1'],
+  ],
+  legDye: ['#5d3a66', '#7b4b84'],
   body: [
     // the cabinet in one line, open at the lit upper-left corner, two corners overshot; then the lint tuft and the hose behind
     'M-14.4-22.5H12.3M11-22.5L17-20V13.3M18.3 12H-11L-17 9.5V-20.4' +
@@ -41,6 +51,11 @@ export const figureDef: FigureDef = {
     drum: {
       in: 'torso',
       paper: [circlePath(2, -0.5, 8.3)],
+      // the water stands in the lower half of the glass
+      dyes: [
+        [circlePath(2, -0.5, 8.3), '#e6f6f2'],
+        ['M-6.1 1.6Q-2 -0.4 2 1.6Q6 3.4 10 1.6A8.3 8.3 0 0 1-6.1 1.6Z', '#a9dcd6'],
+      ],
       ink: ['M4.6-5.4L8-5.9L8.2-4.5L4.8-4ZM4.9-3L8.2-3.5L8.3-0.6Q8.9 1 10.3 1.7L9.5 4.1Q5.6 4 5.1 0.6Z'],
       dots: ['M-2.6 3.2h.01'],
     },
@@ -52,6 +67,7 @@ export const figureDef: FigureDef = {
     },
     // the near arm and the application: a sheet with a turned corner, three typed lines and the box for the stamp
     arm: {
+      dyes: [['M31.6-18.3L33.8-16.4L31.9-16.1Z', '#c9a6d0']],
       paper: ['M23-17L31.6-18.3L33.8-16.4L35-4.4L24.6-2.9Z'],
       body: ['M17-3.6Q21.4-2.2 24.2-6.4M25.6-17.4L31.6-18.3L33.8-16.4L35-4.4L24.6-2.9L23.2-15'],
       detail: ['M31.6-18.3L31.9-16.1L33.8-16.4M26-13.4L31.8-14.2M26.3-10.8L32.1-11.6M26.6-8.2L29.6-8.6M30.6-7.6l2.5-.4.3 2.5-2.5.4Z'],

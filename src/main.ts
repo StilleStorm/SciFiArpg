@@ -59,7 +59,7 @@ import { createTitle } from './ui/title';
 import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
 import { createBaseMenu } from './ui/baseMenu';
 import { createClosing } from './ui/closing';
-import { createProtocol } from './ui/protocol';
+import { createJury } from './ui/jury';
 import { bindDispute } from './render/dispute';
 import { createExitPointer } from './render/exitPointer';
 import { startDodge } from './systems/dodge';
@@ -666,7 +666,7 @@ bindFx(
 );
 const exitPointer = createExitPointer(() => stage.fx, camera);
 const dispute = bindDispute(bus, { layer: () => stage.fx, camera, views: game.views, getState: () => game.state });
-createProtocol(stage.ui, bus);
+createJury(stage.ui, bus);
 const closing = createClosing(stage.ui, bus);
 bus.on('dodge', () => void (game.state && startDodge(game.state, bus)));
 bus.on('dispute:answer', () => loop.freeze(70)); // the blow of an argument is felt

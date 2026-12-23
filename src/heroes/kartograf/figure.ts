@@ -5,7 +5,7 @@
  */
 import { el, n2 } from '../../render/svg';
 import type { Summon, Zone } from '../../entities/types';
-import { circlePath, limbPath, setPart, type BuildExtras, type DriveCtx, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
+import { circlePath, dyed, limbPath, setPart, SKIN, type BuildExtras, type DriveCtx, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
 import { attackWeight, clamp01, KICK, neutralPose, type HeroPose } from '../poseKit';
 
 /** Pivots, figure units: the neck the head nods about, the waist the skirt of the coat swings from. */
@@ -23,6 +23,8 @@ const DETAIL_RATIO = 1.3 / 2.4;
 const leg = (hx: number, kx: number, ax: number, ay: number, half: number, toe: number): string =>
   `${limbPath([hx, 4], [kx, (4 + ay) / 2 + 0.6], [ax, ay], half, [toe, 1.7], false)}M${n2(ax - half - 0.3)} ${n2(ay - 3)}h${n2(2 * half + 0.6)}`;
 
+const COAT = '#4f9468';
+const LEATHER = '#a8714a';
 const SLEEVE = limbPath([5.6, -12.4], [11.4, -6], [18.2, -8.8], 1.9, undefined, false);
 const FIST = circlePath(19.5, -9.2, 1.7);
 const BRIM = 'M-12.4-23.6Q1-28.8 13.6-24.9Q7.6-22.8 1-23.2Q-6-22.6-12.4-23.6Z';
@@ -33,8 +35,15 @@ const BRIM = 'M-12.4-23.6Q1-28.8 13.6-24.9Q7.6-22.8 1-23.2Q-6-22.6-12.4-23.6Z';
  */
 export const figureDef: FigureDef = {
   scale: 1.25,
-  // the upper coat with the far arm and the satchel on the back hip
-  paper: ['M-3.4-16L-6.6-14.6Q-10.6-9-9.6-3L-13.2-1.6V6.4H-6.4V0L8-0.4L8.3-9Q8.1-13.6 5.6-15.2L3.2-16.2Z'],
+  // the upper coat with the far arm and the satchel on the back hip; the skirt (its edge only, `build` draws it)
+  paper: ['M-9.2-1.4Q-10.6 2.6-13.4 6L-12.2 7.4Q-2 9.4 9.6 8.2L10.2 7Q9.6 3 8-1.4Z', 'M-3.4-16L-6.6-14.6Q-10.6-9-9.6-3L-13.2-1.6V6.4H-6.4V0L8-0.4L8.3-9Q8.1-13.6 5.6-15.2L3.2-16.2Z'],
+  // a bottle-green coat, a leather satchel
+  dyes: [
+    ['M-3.4-16L-6.6-14.6Q-10.6-9-9.6-3L-6.4 0L8-0.4L8.3-9Q8.1-13.6 5.6-15.2L3.2-16.2Z', COAT],
+    ['M-13.2-1.6H-6.4V6.4H-13.2Z', LEATHER],
+    ['M-6.6-1.7L8.1-1.9L8-0.4L-6.4 0Z', LEATHER],
+  ],
+  legDye: ['#b79b6d', '#d9c08e'],
   body: [
     // the back with the far arm, open at the lit shoulder; the chest; the satchel, two corners overshot
     'M-6.2-14.9Q-10.6-9-9.6-2.6M3.2-16.2L5.6-15.2Q8.1-13.6 8.3-9L8-0.6' + 'M-14.4-1.6H-9.4M-13.2-1.6V7.5M-13.2 6.4H-6.4V1.2',
@@ -53,6 +62,10 @@ export const figureDef: FigureDef = {
     // the range pole behind the fist: flag, theodolite at eye level with its lens forward and its eyepiece toward him, marks, spike
     instrument: {
       paper: ['M16.3-22.2H23.3V-21H26.5V-18.2H23.3V-17H16.3ZM19.5-36.6L29.4-35.4L25.8-33.6L29-31.4L19.5-30.6Z'],
+      dyes: [
+        ['M19.5-36.6L29.4-35.4L25.8-33.6L29-31.4L19.5-30.6Z', '#d8679f'],
+        ['M16.3-22.2H23.3V-21H26.5V-18.2H23.3V-17H16.3Z', '#8fcfc0'],
+      ],
       body: [
         'M19.5-37V-22.2M19.5-17V19.4' +
           'M19.5-36.6L29.4-35.4L25.8-33.6L29-31.4L19.5-30.6' +
@@ -64,12 +77,22 @@ export const figureDef: FigureDef = {
     // the near arm, bent, and the fist on the pole
     arm: {
       paper: [SLEEVE + FIST],
+      dyes: [
+        [SLEEVE, '#5fa87a'],
+        [FIST, SKIN],
+      ],
       body: [SLEEVE + FIST],
       detail: ['M15.2-9.6L16.2-5.9'],
     },
     // the head in profile: the hat (crown open at the lit side), the nose that has been everywhere, the two strokes of the moustache
     head: {
       paper: [`M-2.4-14Q-4.8-17.4-4.4-21.2L-4.2-24.6H5.4L5.6-22.8L10.6-20.9L6.5-19.8L6.2-16.2Q5.8-14.4 3.4-14.4L3-13.4Z${BRIM}M-5.8-26L-4.8-31.6Q-2.4-33.6 0.4-32.2Q3.4-33.6 5.6-31.4L6.6-25.8Z`],
+      dyes: [
+        ['M-2.4-14Q-4.8-17.4-4.4-21.2L-4.2-24.6H5.4L5.6-22.8L10.6-20.9L6.5-19.8L6.2-16.2Q5.8-14.4 3.4-14.4L3-13.4Z', SKIN],
+        [`${BRIM}M-5.8-26L-4.8-31.6Q-2.4-33.6 0.4-32.2Q3.4-33.6 5.6-31.4L6.6-25.8Z`, LEATHER],
+        ['M-5.5-28Q0.6-29.4 6.3-27.8L6.6-25.8L-5.8-26Z', '#d8679f'],
+        [circlePath(3.4, -20.2, 1.9), '#fbf4e1'],
+      ],
       body: [
         `${BRIM}M-5.8-26L-5.3-29M-4.4-32Q-2.4-33.6 0.4-32.2Q3.4-33.6 5.6-31.4L6.6-25.8` +
           'M-2.6-14.8Q-4.8-17.4-4.4-21.2L-4.3-23M5.5-23.2L5.6-22.8L10.6-20.9L6.6-19.9' +
@@ -118,12 +141,12 @@ const own = new WeakMap<SVGGElement, Own>();
 function build(inner: SVGGElement, named: Partial<Record<PartName, SVGGElement>>): BuildExtras {
   const detailW = n2((Number(inner.getAttribute('stroke-width')) || 1.7) * DETAIL_RATIO);
   const hem = el('g', { 'data-hem': 1 }, [
-    el('path', { d: 'M-9.2-1.4Q-10.6 2.6-13.4 6L-12.2 7.4Q-2 9.4 9.6 8.2L10.2 7Q9.6 3 8-1.4Z', fill: 'var(--paper)', stroke: 'none' }),
+    el('path', { d: 'M-9.2-1.4Q-10.6 2.6-13.4 6L-12.2 7.4Q-2 9.4 9.6 8.2L10.2 7Q9.6 3 8-1.4Z', ...dyed(COAT) }),
     el('path', { d: 'M-12.1 4.3Q-2 6.6 9.9 5.4L10.2 7L9.6 8.2Q-2 9.4-12.2 7.4L-13.4 6Z', fill: 'url(#hatch)', stroke: 'none' }),
     el('path', { d: 'M-9.4-0.6Q-10.6 2.6-13.4 6L-12.2 7.4Q-2 9.4 9.6 8.2L10.2 7Q9.6 3 8.1-0.8' }),
     el('path', { d: 'M-12.1 4.3Q-2 6.6 9.9 5.4M1.8-0.6L2.6 6', 'stroke-width': detailW }),
   ]);
-  named.torso?.prepend(hem);
+  named.torso?.insertBefore(hem, named.torso.querySelector('.dye'));
   const nod = el('g', { 'data-nod': 1 });
   const head = named.head;
   if (head) {

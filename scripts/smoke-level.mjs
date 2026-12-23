@@ -84,7 +84,7 @@ function walkSecond() {
   return { t: Math.round(s.time), page: s.pageIndex, turning: s.turning, modal: s.modal ?? null, status: s.status, k: w.k, of: w.way.length, packs };
 }
 
-/** In the page, after a frame was drawn: the view cull of the enemies far from and near the hero, and the zones hatched on the page plan. */
+/** In the page, after a frame was drawn: the view cull of the enemies far from and near the hero, and the zones coloured on the page plan. */
 function viewNow() {
   const s = window.__game.state();
   const views = [...document.querySelectorAll('#world [data-id]')];
@@ -102,7 +102,7 @@ function viewNow() {
     else if (d < 200) hidden ? nearHidden++ : nearShown++;
   }
   const plan = document.querySelector('.page-plan');
-  const hatched = plan ? [...plan.querySelectorAll('.plan-zone')].filter((r) => r.style.display !== 'none').length : -1;
+  const hatched = plan ? plan.querySelectorAll('.plan-zone.seen').length : -1;
   return { farHidden, farShown, nearShown, nearHidden, hatched, planShown: !!plan && !plan.classList.contains('hidden') };
 }
 
@@ -189,7 +189,7 @@ export async function levelLeg({ browser, BASE, UA, check, problems, sleep }) {
     check('LEVEL: a far pack is still dormant while the near one wakes', farAsleep !== null && farAsleep.changed === 0, JSON.stringify({ woke, farAsleep }));
     const last = log.at(-1) ?? {};
     const maxHatched = Math.max(...log.map((r) => r.hatchedAfter));
-    check('LEVEL: the page plan is shown and hatches the zones the hero walked into', log.some((r) => r.planShown) && hatched0 >= 1 && maxHatched >= hatched0 + 2, JSON.stringify({ hatched0, maxHatched }));
+    check('LEVEL: the page plan is shown and colours the zones the hero walked into', log.some((r) => r.planShown) && hatched0 >= 1 && maxHatched >= hatched0 + 2, JSON.stringify({ hatched0, maxHatched }));
     check('LEVEL: figures off the view are culled, figures by the hero are drawn', log.some((r) => r.farHidden > 0) && log.every((r) => r.farShown === 0) && log.every((r) => r.nearHidden === 0), JSON.stringify(log.map((r) => [r.farHidden, r.farShown, r.nearShown, r.nearHidden])).slice(0, 600));
     check('LEVEL: the route reaches the exit and the page turns', last.page === 1 || last.turning === true, JSON.stringify(last).slice(0, 300));
 

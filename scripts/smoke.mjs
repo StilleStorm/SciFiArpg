@@ -715,6 +715,7 @@ try {
   });
   // rebut until full: every standing claim answered with its own type (one rebuttal per claim; a fresh row each round)
   let rebuttals = 0;
+  let jury = null; // the marks shown for a row of answers
   for (let k = 0; k < 20; k++) {
     const r = await page.evaluate(() => {
       const g = window.__game;
@@ -729,8 +730,10 @@ try {
       return { n, meter: g.ultimateInfo().meter };
     });
     rebuttals += r.n;
+    jury ??= await page.evaluate(() => (document.querySelector('.jury.on') ? { marks: [...document.querySelectorAll('.jury .jr-mark')].map((n) => n.textContent), title: document.querySelector('.jury .jr-title').textContent } : null));
     if (r.meter >= 1) break;
   }
+  check('a row of answers brings up the jury with three marks and its title', jury?.marks.length === 3 && jury.marks.every((m) => m && !m.includes('.jury')) && jury.title.length > 0, JSON.stringify(jury));
   await sleep(300);
   const ultFull = await page.evaluate(() => ({ info: window.__game.ultimateInfo(), pad: window.__game.ultimatePad(), arg: document.querySelector('.hud .arg')?.classList.contains('full') ?? false }));
   check('rebuttals fill the Argument meter, the stamp pad is shown and ready, the HUD underline is full', ultFull.info.ready && ultFull.pad?.ready === true && ultFull.pad.hidden === false && ultFull.arg, JSON.stringify({ rebuttals, ...ultFull }));
@@ -4079,6 +4082,12 @@ try {
   await sleep(300);
   const filed = await page.evaluate(() => document.querySelector('.closing') === null);
   check('the closing protocol stands over the base with its finding, no key shows, and the button files it', closing.screen === 'baza' && closing.finding === 'bezsporna' && !/screens\./.test(closing.text) && filed, JSON.stringify({ ...closing, filed }));
+
+  // choosing a hero: all of them in the line-up, one touch shows one
+  await page.evaluate(() => window.__game.hero.profile());
+  await page.locator('.profile .lu').nth(3).click({ timeout: 3000 });
+  const lineup = await page.evaluate(() => ({ n: document.querySelectorAll('.profile .lu').length, on: [...document.querySelectorAll('.profile .lu')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'), dyes: document.querySelectorAll('.profile .avatar .dye').length }));
+  check('the line-up shows every hero in costume and picks the one touched', lineup.n >= 5 && lineup.on === 3 && lineup.dyes > 5, JSON.stringify(lineup));
   if (PERF_MAX !== null) check(`average frame under ${PERF_MAX} ms`, avg <= PERF_MAX, `${avg.toFixed(2)} ms`);
 } catch (e) {
   problems.push(`script: ${e instanceof Error ? e.message : String(e)}`);

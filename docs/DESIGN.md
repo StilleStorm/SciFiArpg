@@ -268,6 +268,13 @@ strike. The first thing the player sees is the game's one joke and its one rule.
 
 ---
 
+### 3.9 Costumes (2026-12-23)
+Heroes are the most colourful things on a page. Each wears flat colours of its own (`dyes`, `legDye` in `heroes/<id>/figure.ts`): Pralka mint and plum,
+Konsultant violet, Petlowiec rose and sea-green, Kartograf bottle green and leather, Nalesnik baked batter. Never orange, blue or yellow (arguments) and never
+red. The cream cut edge lies behind the whole figure, never between its parts. The player's own figure is drawn over everybody and their bubbles. Copies are
+faded. What lies on a page is coloured too: notes and clips from the sheet's hues, spilled ink violet, coffee brown. The plan of the page shows
+every room, those visited in the colour of their floor.
+
 ### 4.0 Rooms (2026-12-23)
 Each zone of a run page is a room: its own flat floor from the sheet's hues, one of five bold floor prints and its name painted on the floor in Michroma
 (`world.room.<location>.0-7`, dry office humour, at most three lines). Cells outside the rooms are cut out of the paper; whoever leaps there is set
@@ -462,6 +469,10 @@ Death is **utrata racji**. Dodge is **unik od tematu**.
 - Claims rotate on elites every 8 s (the bubble is redrawn). Common enemies keep one claim.
 - The player's claim: a hero has a **default type** (auto-attack) and skills of specific types,
   so matching is a choice of which button to press, not a menu.
+
+**The answer and the jury (2026-12-23).** The balloon by the hero carries the whole joke: the claim struck out in small italics, the reply under it.
+There is no second copy at the foot of the screen. A row of 3, 5, 8, 12 and 20 answers is judged by a jury of three that rises from the corner away
+from the pads (`ui/jury.ts`): a head of section, a recording clerk and a cactus standing in for a member on leave. The cactus always gives 6,0.
 
 ### 5.3 Status effects as internet behaviour (now)
 - **zablokowany** — stun. The enemy's drawing gets a hand-drawn padlock scribble.

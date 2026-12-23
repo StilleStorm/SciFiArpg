@@ -6,7 +6,7 @@
 import { createRng } from '../../core/rng';
 import { el, n2 } from '../../render/svg';
 import type { Zone } from '../../entities/types';
-import { circlePath, hide, setPart, type BuildExtras, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
+import { circlePath, dyed, hide, setPart, type BuildExtras, type FigureDef, type HeroFigure, type PartName, type Parts, type Walker } from '../figureKit';
 import { ZMIANA_BEND } from './numbers';
 import { attackWeight, clamp01, FLIP_MS, HOP, keyframes, neutralPose, SLAP_AT_MS, SLAP_DRAW_MS, SLAP_ERASE_MS, SLAP_HOLD_MS, type HeroPose } from '../poseKit';
 
@@ -75,6 +75,11 @@ const RING_RATIO = 1.25 / 2.4;
 /** The craters of the rolling disc sit in a group squashed edge-on, so their pen does not scale with it (css px). */
 const WHEEL_DETAIL_W = 1.3;
 const PAPER = 'var(--paper)';
+/** Batter and where the pan was hotter. */
+const BATTER = '#e2ab69';
+const BAKED = '#b87843';
+/** The cream cut edge, as on every figure. */
+const EDGE = 8;
 
 /** A crater: an ellipse open at the lit upper left. */
 const crater = (cx: number, cy: number, rx: number, ry: number): string =>
@@ -107,7 +112,7 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
   const pen = Number(inner.getAttribute('stroke-width')) || 1.9;
   const detailW = n2(pen * DETAIL_RATIO);
 
-  const pebble = el('g', { 'data-part': 'pebble' }, [el('path', { d: 'M-2.4 0.2Q-2.2-2.2 0.2-2.3Q2.6-2 2.4 0.4Q2 2.4-0.2 2.3Q-2.4 2.2-2.4 0.2Z', fill: PAPER, 'stroke-width': detailW })]);
+  const pebble = el('g', { 'data-part': 'pebble' }, [el('path', { d: 'M-2.4 0.2Q-2.2-2.2 0.2-2.3Q2.6-2 2.4 0.4Q2 2.4-0.2 2.3Q-2.4 2.2-2.4 0.2Z', ...dyed('#b9a6cf'), stroke: 'var(--ink)', 'stroke-width': detailW })]);
   named.pebble = pebble;
   const orbit = el('g', { transform: `translate(0 ${LIE_Y})` }, [
     el('ellipse', { cx: 0, cy: 0, rx: ORBIT_RX, ry: ORBIT_RY, fill: 'none', 'stroke-width': n2(pen * RING_RATIO), 'stroke-dasharray': '0.1 5', 'stroke-linecap': 'round' }),
@@ -117,7 +122,10 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
   // lying: the outline runs round the disc and straight along the fold at the lower right; the flap lies inside it, in shade
   const lieInk = el('path', { d: 'M21.61-4.31Q8.4-1.2 11.5 10.91Z', fill: 'url(#hatch)', stroke: 'none' });
   const lie = el('g', { 'data-part': 'disc', transform: `translate(0 ${LIE_Y})` }, [
-    el('path', { d: `M11.5 10.91A${RX} ${RY} 0 1 1 21.61-4.31Z`, fill: PAPER, stroke: 'none' }),
+    el('path', { d: `M11.5 10.91A${RX} ${RY} 0 1 1 21.61-4.31Z`, ...dyed(BATTER), stroke: 'var(--sheet)', 'stroke-width': EDGE, 'paint-order': 'stroke' }),
+    // baked darker toward the rim; the flap shows its other side
+    el('path', { d: 'M21.61-4.31Q8.4-1.2 11.5 10.91Z', ...dyed('#f6dcae') }),
+    el('path', { d: crater(-13.8, -2.2, 4.2, 2.3) + crater(12.6, -8, 2.8, 1.5) + crater(-6.4, 7, 3.6, 2), ...dyed(BAKED) }),
     lieInk,
     el('path', { d: `M-19.29-6.86A${RX} ${RY} 0 0 1 21.61-4.31L11.5 10.91A${RX} ${RY} 0 0 1-20.85-5.33` }),
     // the flap's edge and three craters
@@ -136,7 +144,7 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
   named.pores = pores;
   const wheelInk = el('path', { d: `M0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 0 0-${RX}Z`, fill: 'url(#hatch)', stroke: 'none' });
   const wheel = el('g', { transform: `translate(0 ${WHEEL_Y})` }, [
-    el('path', { d: `M0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 1 0-${RX}Z`, fill: PAPER, stroke: 'none' }),
+    el('path', { d: `M0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 1 0-${RX}Z`, ...dyed(BATTER), stroke: 'var(--sheet)', 'stroke-width': EDGE, 'paint-order': 'stroke' }),
     wheelInk,
     el('path', { d: `M-5.56-16.54A${WHEEL_RX} ${RX} 0 0 1 0-${RX}H3A${WHEEL_RX} ${RX} 0 0 1 3 ${RX}H0A${WHEEL_RX} ${RX} 0 0 1-6.3-14.16` }),
     el('path', { d: `M0-${RX}A${WHEEL_RX} ${RX} 0 0 1 0 ${RX}`, 'stroke-width': detailW }),
@@ -150,7 +158,7 @@ function buildPancake(inner: SVGGElement, named: Partial<Record<PartName, SVGGEl
   // the flag: the pole in the detail pen out of a small mound, the pennant in the contour pen
   const flag = el('g', { transform: `translate(3 ${n2(LIE_Y - 9.6)})` }, [
     el('path', { d: 'M0 0V-30M-2.4 0.5Q0-1.2 2.4 0.5', 'stroke-width': detailW }),
-    el('path', { d: 'M0-29.6L11.6-26.4L0-23.4Z', fill: PAPER }),
+    el('path', { d: 'M0-29.6L11.6-26.4L0-23.4Z', ...dyed('#d8679f'), stroke: 'var(--ink)' }),
   ]);
 
   const wash = host.firstElementChild;

@@ -11,6 +11,8 @@ import { attackWeight, clamp01, keyframes, neutralPose, type HeroPose } from '..
 
 /** Where each part turns, in figure units: the helmet at the neck ring, the near arm at its shoulder. */
 const PIVOT = { neck: [1, -10], shoulder: [-4.4, -7.6] } as const;
+const SUIT = '#ec94ba';
+const TRIM = '#58b09f';
 /** One pose of the low-gravity walk, ms. */
 const POSE_MS = 130;
 
@@ -27,6 +29,13 @@ const NEAR_LEG = leg(-5.8, 18);
 export const figureDef: FigureDef = {
   scale: 1.3,
   paper: [`M-14.4-10.8H-6L8.4-10.6Q10.8-8.6 10.6-2L9.4 8.4H-7.6V3.4H-14.4ZM9.6-8.8Q14.6-7.8 16-3L12.2 0L10-2.6Z${circlePath(14.4, -0.6, 2.3)}`],
+  // a rose suit, a sea-green pack and gloves
+  dyes: [
+    ['M-7.6-10.8L8.4-10.6Q10.8-8.6 10.6-2L9.4 8.4H-7.6ZM9.6-8.8Q14.6-7.8 16-3L12.2 0L10-2.6Z', SUIT],
+    [`M-14.4-10.8H-7.6V3.4H-14.4Z${circlePath(14.4, -0.6, 2.3)}`, TRIM],
+    ['M-0.4-7H8.6V-0.8H-0.4Z', '#fbf4e1'],
+  ],
+  legDye: ['#c96493', SUIT],
   body: [
     // the pack, open at its lit corner, its lower back corner overshot; the suit; the far sleeve and its glove
     'M-12.2-10.8H-7.6M-7.6 3.4H-15.1M-14.4 4.1V-8.6M8.4-10.4Q10.8-8.6 10.6-2L9.4 8.4H-7.6V3.4' +
@@ -42,6 +51,11 @@ export const figureDef: FigureDef = {
     // the helmet, open at the upper left; the aerial and its knob; the flat visor across the front, two eyes in it
     head: {
       paper: [circlePath(1.5, -18.8, 9.4)],
+      dyes: [
+        ['M10.2-22.4H1.4Q-0.8-22.4-0.8-20.2V-17Q-0.8-14.8 1.4-14.8H10Q11.4-18.6 10.2-22.4Z', '#5a4c86'],
+        [`${circlePath(3.7, -18.5, 1.9)}${circlePath(8.1, -18.7, 1.5)}`, '#fbf4e1'],
+        [`${circlePath(-4.4, -17.8, 2)}${circlePath(-3.8, -37.4, 1.4)}`, TRIM],
+      ],
       body: [`M-4.09-26.36A9.4 9.4 0 1 1-6.06-24.39M-0.9-27.9L-3.4-36${circlePath(-3.8, -37.4, 1.4)}`],
       detail: [
         // the visor as a flat window (a round one closed with the helmet into a single eye), two eyes in it, the far one
@@ -54,6 +68,10 @@ export const figureDef: FigureDef = {
     // the near arm and its glove, the instrument strapped to the wrist
     arm: {
       paper: [`M-1.8-8.2Q-0.8-2-1.6 2.6L-6.6 2.8Q-7.8-3-6.8-8.6Q-4.2-10.4-1.8-8.2Z${circlePath(-4, 4.8, 2.5)}`],
+      dyes: [
+        ['M-1.8-8.2Q-0.8-2-1.6 2.6L-6.6 2.8Q-7.8-3-6.8-8.6Q-4.2-10.4-1.8-8.2Z', '#d678a3'],
+        [circlePath(-4, 4.8, 2.5), TRIM],
+      ],
       body: [`M-1.8-8.2Q-0.8-2-1.6 2.6M-6.6 2.8Q-7.8-3-6.8-8.6${circlePath(-4, 4.8, 2.5)}`],
       detail: ['M-7-0.6L-1.4-0.8M-6.8 1.4L-1.5 1.2'],
     },

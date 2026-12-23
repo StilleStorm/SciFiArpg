@@ -48,7 +48,7 @@ function arrow(dir: 1 | -1): SVGSVGElement {
 }
 
 /** The flat colour behind each hero's photo, in the order of the registry. */
-const HERO_HUES = ['#9fd0dc', '#f0b23e', '#e98e7e', '#b9cf98', '#c9a8d6'];
+const HERO_HUES = ['#f3bfa4', '#cfe0a3', '#9fd0dc', '#ecd193', '#a9cdb9'];
 
 /** Take the hero pick off the page, if it is up. */
 export function unmountProfile(): void {
@@ -79,7 +79,7 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
   const head = h('div', 'head');
   head.append(title, counter);
 
-  const avatar = el('svg', { class: 'avatar', viewBox: '-46 -56 92 96', 'aria-hidden': 'true' });
+  const avatar = el('svg', { class: 'avatar', viewBox: '-54 -60 108 104', 'aria-hidden': 'true' });
   const figureLayer = el('g', {});
   avatar.append(figureLayer);
 
@@ -118,7 +118,25 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
   const choose = h('button', 'choose', t('heroes.profile.choose'));
   choose.type = 'button';
   const nav = h('div', 'nav');
-  nav.append(prev, choose, next);
+  // all of them side by side: whom one can be is seen at once, and picked with one touch
+  const lineup = h('div', 'lineup');
+  const portraits = HEROES.map((def, i) => {
+    const b = h('button', 'lu');
+    b.type = 'button';
+    b.setAttribute('aria-label', t(def.nameKey));
+    b.title = t(def.nameKey);
+    b.style.setProperty('--hero-hue', HERO_HUES[i % HERO_HUES.length] ?? 'var(--mech)');
+    const art = el('svg', { viewBox: '-54 -60 108 104', 'aria-hidden': 'true' });
+    art.append(buildHeroFigure(def.id));
+    b.append(art);
+    b.addEventListener('click', () => {
+      index = i;
+      render();
+    });
+    return b;
+  });
+  lineup.append(...portraits);
+  nav.append(prev, lineup, next, choose);
   // the printed chart of the hero shown (DESIGN 10.3): over this screen, from the saved character when it is this hero's
   const kartaLink = h('button', 'karta-link', t('forms.karta.link'));
   kartaLink.type = 'button';
@@ -198,6 +216,8 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
       }),
     );
     quirk.textContent = t(def.quirkKey);
+    portraits.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    body.scrollTop = 0;
   }
   const go = (delta: number): void => {
     index = (index + delta + heroes.length) % heroes.length;
@@ -227,6 +247,13 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
     if (typeof arg === 'function') arg(def.id);
   });
 
+  const onKey = (ev: KeyboardEvent): void => {
+    if (karta || screen.classList.contains('hidden') || ev.target instanceof HTMLInputElement) return;
+    if (ev.key === 'ArrowLeft') go(-1);
+    else if (ev.key === 'ArrowRight') go(1);
+  };
+  window.addEventListener('keydown', onKey);
+
   let downX: number | null = null;
   frame.addEventListener('pointerdown', (ev) => {
     downX = ev.clientX;
@@ -244,6 +271,7 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
       karta?.close();
       karta = null;
       cue.dispose();
+      window.removeEventListener('keydown', onKey);
       screen.remove();
       if (active === profile) active = null;
     },

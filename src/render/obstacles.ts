@@ -29,6 +29,7 @@ const solid = (node: SVGElement, fill: string): void => {
 function drawBlot(o: Obstacle, r: Rng): SVGGElement {
   const g = el('g', { transform: `translate(${n2(o.x)} ${n2(o.y)})` });
   const outline = smoothClosed(blobPoints(r, 0, 0, o.size * 0.85, 11, 0.3));
+  const pool = el('path', { d: outline, class: 'spill-ink' });
   const spread = el('path', { d: outline, fill: 'url(#hatch)', 'stroke-width': 2 });
   const cx = r.range(-0.12, 0.12) * o.size;
   const cy = r.range(-0.12, 0.12) * o.size;
@@ -39,7 +40,7 @@ function drawBlot(o: Obstacle, r: Rng): SVGGElement {
   }
   const core = el('path', { d });
   solid(core, 'var(--ink)');
-  g.append(spread, core);
+  g.append(pool, spread, core);
   return g;
 }
 
@@ -65,7 +66,8 @@ function drawRing(o: Obstacle, r: Rng): SVGGElement {
   solid(tail, 'var(--ink)');
   const dots = el('path', { d: dotPath(s * 0.7, s * 1.1, 1.8) + dotPath(-s * 0.4, s * 1.2, 1.2) });
   solid(dots, 'var(--ink)');
-  g.append(shade, outer, inner, tail, dots);
+  const coffee = el('circle', { r: n2(s * 0.94), class: 'spill-coffee', 'stroke-width': n2(s * 0.12) });
+  g.append(coffee, shade, outer, inner, tail, dots);
   return g;
 }
 
@@ -157,7 +159,7 @@ function drawQr(o: Obstacle, r: Rng): SVGGElement {
     solid(core, 'var(--ink)');
     g.append(core);
   };
-  g.append(el('path', { d: box(-0.4, -0.4, n + 0.8, n + 0.8), 'stroke-width': 1.8 }));
+  g.append(el('path', { d: box(-0.4, -0.4, n + 0.8, n + 0.8), fill: 'var(--paper)', 'stroke-width': 1.8 }));
   // the timing rows between the finders, dotted, as a printed code has them
   let timing = '';
   for (let i = 4; i < n - 4; i += 1) if (i % 2 === 0) timing += dotPath(x0 + (i + 0.5) * cell, y0 + 3.5 * cell, cell * 0.22) + dotPath(x0 + 3.5 * cell, y0 + (i + 0.5) * cell, cell * 0.22);
@@ -208,19 +210,15 @@ function drawSticky(o: Obstacle, r: Rng): SVGGElement {
 }
 
 /**
- * A paperclip lying on the sheet (L1 R9): the wire in three runs and three bends, the inner loop drawn, a second fine line
- * along the wire for its roundness, and a short row of cast hatching along the side away from the light.
+ * A paperclip lying on the sheet (L1 R9): the wire in three runs and three bends, the inner loop drawn; a coloured wire
+ * between two contours.
  */
 function drawClip(o: Obstacle): SVGGElement {
   const hl = o.size / 2;
   const g = el('g', { transform: `translate(${n2(o.x)} ${n2(o.y)}) rotate(${n2((o.rot * 180) / Math.PI)})` });
   // outer bend r 9 on the left, the right bend r 6.5, the inner bend r 4 on the left again
   const wire = `M${n2(hl - 20)} 9H${n2(-hl + 9)}a9 9 0 0 1 0 -18H${n2(hl - 7)}a6.5 6.5 0 0 1 0 13H${n2(-hl + 15)}a4 4 0 0 1 0 -8H${n2(hl - 24)}`;
-  const shine = `M${n2(-hl + 12)} -7.2H${n2(hl - 12)}M${n2(-hl + 18)} 5.6H${n2(hl - 14)}`;
-  let cast = '';
-  for (let x = -hl + 8; x < hl - 18; x += 4) cast += `M${n2(x)} 12.5l3 -2.2`;
-  for (let a = 0.3; a < 1.4; a += 0.32) cast += `M${n2(hl - 7 + Math.cos(-a + 1.57) * 9.6)} ${n2(-2.5 + Math.sin(-a + 1.57) * 9.6)}l2 -2.2`;
-  g.append(el('path', { d: cast, 'stroke-width': 0.8 }), el('path', { d: wire, 'stroke-width': 1.8 }), el('path', { d: shine, 'stroke-width': 0.6 }));
+  g.append(el('path', { d: wire, 'stroke-width': 5.4 }), el('path', { d: wire, 'stroke-width': 2.4, style: 'stroke: var(--paper)' }));
   return g;
 }
 
@@ -758,19 +756,19 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
         ink.append(tagObstacle(drawRing(o, r), o.kind));
         break;
       case 'note':
-        ink.append(tagObstacle(drawNote(o, r), o.kind));
+        ink.append(tagObstacle(cut(drawNote(o, r)), o.kind));
         break;
       case 'torn':
         ink.append(tagObstacle(drawTorn(o, r, page), o.kind));
         break;
       case 'qr':
-        ink.append(tagObstacle(drawQr(o, r), o.kind));
+        ink.append(tagObstacle(cut(drawQr(o, r)), o.kind));
         break;
       case 'sticky':
-        ink.append(tagObstacle(drawSticky(o, r), o.kind));
+        ink.append(tagObstacle(cut(drawSticky(o, r)), o.kind));
         break;
       case 'clip':
-        ink.append(tagObstacle(drawClip(o), o.kind));
+        ink.append(tagObstacle(cut(drawClip(o)), o.kind));
         break;
       case 'kiosk':
         ink.append(tagObstacle(cut(drawKiosk(o, r)), o.kind));

@@ -9,7 +9,7 @@ import { known, t } from '../i18n';
 import type { RunState } from '../world/run';
 import { readableUnits, freeViewRect, keepOutBlocks, type Camera } from './camera';
 import { wrapClaim } from './enemyFigures';
-import { marginNote, stamp } from './ink';
+import { marginNote } from './ink';
 import { avoidBoxes } from './keepOut';
 import { drawBalloon } from './balloon';
 import { ARG_CLASS } from './palette';
@@ -18,8 +18,8 @@ import { easeOut, tween } from './tween';
 import type { Views } from './view';
 
 /** A balloon stays this long, ms, longer for a long line. */
-const HOLD_MS = 1500;
-const HOLD_PER_CHAR = 22;
+const HOLD_MS = 1900;
+const HOLD_PER_CHAR = 26;
 /** Above the hero's feet point: where the balloon's tail ends; below: when the opponent stands above. */
 const HEAD = 66;
 const FEET = 46;
@@ -48,18 +48,29 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     now?.g.remove();
     now = null;
   };
-  const place = (b: Balloon, s: RunState): void => {
-    const p = s.player;
-    const y1 = b.below ? p.y + FEET + 10 + b.h : p.y - HEAD - 10;
+  /** The balloon's foot point beside the hero, and how far it had to give way to stay on the screen. */
+  const spot = (b: Pick<Balloon, 'w' | 'h'>, below: boolean, p: { x: number; y: number }): { x: number; y: number; off: number } => {
+    const y1 = below ? p.y + FEET + 10 + b.h : p.y - HEAD - 10;
     const at = { x0: p.x - b.w / 2, y0: y1 - b.h, x1: p.x + b.w / 2, y1 };
     const v = freeViewRect(deps.camera);
     const [dx, dy] = avoidBoxes(at, { x0: v.x0 + 8, y0: v.y0 + 8, x1: v.x1 - 8, y1: v.y1 - 8 }, keepOutBlocks(deps.camera, 4));
-    b.g.setAttribute('transform', `translate(${n2(p.x + dx)} ${n2(y1 + dy)})`);
+    return { x: p.x + dx, y: y1 + dy, off: Math.abs(dy) };
   };
-  const say = (text: string, type: DamageType, below: boolean, s: RunState): void => {
+  const place = (b: Balloon, s: RunState): void => {
+    const at = spot(b, b.below, s.player);
+    b.g.setAttribute('transform', `translate(${n2(at.x)} ${n2(at.y)})`);
+  };
+  const say = (claim: string, text: string, type: DamageType, away: boolean, s: RunState): void => {
     drop();
     const size = readableUnits(19, 17);
-    const { g, w, h } = drawBalloon({ lines: wrapClaim(text, 24), size, type, voice: 'riposte', tail: below ? 'up' : 'down', rng: pick.fork(text) });
+    const draw = (side: boolean): ReturnType<typeof drawBalloon> => drawBalloon({ lines: wrapClaim(text, 24), over: claim, size, type, voice: 'riposte', tail: side ? 'up' : 'down', rng: pick.fork(text) });
+    // on the side away from the opponent, unless the edge of the screen would push it over the hero
+    let below = away;
+    let { g, w, h } = draw(below);
+    if (spot({ w, h }, below, s.player).off > spot({ w, h }, !below, s.player).off + 12) {
+      below = !below;
+      ({ g, w, h } = draw(below));
+    }
     const inner = g.firstElementChild;
     const stopIn = tween(110, (p) => inner?.setAttribute('transform', `scale(${n2(0.7 + 0.3 * p)})`), { ease: easeOut });
     const stopOut = tween(220, (p) => (g.style.opacity = String(1 - p)), {
@@ -78,7 +89,7 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
     const s = deps.getState();
     if (!s) return;
     const text = replyTo(e.textKey);
-    if (text) say(text, e.type, e.y < s.player.y - 14, s);
+    if (text) say(t(e.textKey), text, e.type, e.y < s.player.y - 14, s);
     // the pen goes from the hero to the refuted: who was answered is seen at once
     const p = s.player;
     const d = wobblyLine(pick, p.x, p.y - 20, e.x, e.y - 14, 4, 2.4);
@@ -91,10 +102,6 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
       ring.setAttribute('r', n2(e.r + 12 + 40 * q));
       ring.style.strokeWidth = String(10 * (1 - q));
     }, { ease: easeOut, done: () => ring.remove() });
-  });
-  bus.on('dispute:streak', (e) => {
-    const s = deps.getState();
-    if (s) stamp(t(`combat.dispute.streak.${e.n}`), s.player.x, s.player.y - 150, { ttl: 1100, fontSize: 21 });
   });
   bus.on('dispute:miss', (e) => {
     const s = deps.getState();

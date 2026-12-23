@@ -6,6 +6,8 @@ import { el, n2, wobblyLine } from './svg';
 
 export interface BalloonOpts {
   lines: readonly string[];
+  /** A small struck-out line over the text: the claim this answers. */
+  over?: string;
   size: number;
   type: DamageType;
   /** `riposte`: the hero, white on ink. `claim-card`: the opponent, italic ink on cream. */
@@ -22,8 +24,11 @@ export function drawBalloon(o: BalloonOpts): { g: SVGGElement; w: number; h: num
   const { size, rng } = o;
   const k = size / 19;
   const line = size * 1.08;
-  const w = Math.max(...o.lines.map((l) => l.length)) * size * 0.45 + 34 * k;
-  const h = o.lines.length * line + 16 * k;
+  const small = size * 0.76;
+  const overW = (o.over?.length ?? 0) * small * 0.43;
+  const overH = o.over ? small * 1.2 : 0;
+  const w = Math.max(...o.lines.map((l) => l.length * size * 0.45), overW) + 34 * k;
+  const h = o.lines.length * line + overH + 16 * k;
   const g = el('g', { class: `${o.voice} ${ARG_CLASS[o.type]}` });
   const x = o.tailX ?? 0;
   const d = 9 * k;
@@ -33,7 +38,14 @@ export function drawBalloon(o: BalloonOpts): { g: SVGGElement; w: number; h: num
     .join('');
   const inner = el('g', {});
   inner.append(el('path', { d: `${box}Z`, class: 'rp-body' }), el('path', { d: tail, class: 'rp-body rp-tail' }));
-  o.lines.forEach((l, i) => inner.append(el('text', { x: 0, y: n2(-h + 8 * k + line * (i + 0.8)), 'font-size': n2(size), 'text-anchor': 'middle', class: 'rp-text' }, [l])));
+  if (o.over) {
+    const y = -h + 8 * k + small * 0.8;
+    inner.append(
+      el('text', { x: 0, y: n2(y), 'font-size': n2(small), 'text-anchor': 'middle', class: 'rp-text rp-over' }, [o.over]),
+      el('path', { d: wobblyLine(rng, -overW / 2 - 3, y - small * 0.26, overW / 2 + 3, y - small * 0.32, 3, 0.8), class: 'rp-strike' }),
+    );
+  }
+  o.lines.forEach((l, i) => inner.append(el('text', { x: 0, y: n2(-h + 8 * k + overH + line * (i + 0.8)), 'font-size': n2(size), 'text-anchor': 'middle', class: 'rp-text' }, [l])));
   const sign = el('g', { transform: `translate(${n2(-w / 2)} ${n2(-h)}) scale(${n2(k)})` });
   sign.append(el('circle', { r: 13, class: 'arg-disc' }), el('path', { d: ARG_SIGN[o.type], class: 'arg-sign' }));
   inner.append(sign);
