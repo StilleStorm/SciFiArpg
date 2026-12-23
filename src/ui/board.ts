@@ -31,7 +31,7 @@ export interface BoardQuests {
 
 export interface Board {
   /** The notice board sheet over the base page: the side tickets, three fixed announcements, then the Historia zgłoszeń. */
-  open(meta: MetaState, quests?: BoardQuests): void;
+  open(meta: MetaState, quests?: BoardQuests, daily?: HTMLElement): void;
   close(): void;
   isOpen(): boolean;
 }
@@ -271,7 +271,7 @@ export function createBoard(root: HTMLElement, handlers: BoardHandlers): Board {
   };
 
   return {
-    open(meta, api) {
+    open(meta, api, daily) {
       sheet?.remove();
       quests = api ?? null;
       paid = [];
@@ -279,6 +279,7 @@ export function createBoard(root: HTMLElement, handlers: BoardHandlers): Board {
       sheet.el.classList.add('board-sheet');
       sheet.note(t('screens.base.board.note'));
       render(meta);
+      if (daily) sheet.scroll.prepend(daily); // today's ticket is pinned above everything else
     },
     close() {
       sheet?.remove();

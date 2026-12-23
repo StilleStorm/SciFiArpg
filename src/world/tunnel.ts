@@ -265,7 +265,7 @@ export function cutBaseHole(s: RunState): Tunnel | null {
 
 /** Cut a tunnel HOLE_AHEAD units in front of the player. Replaces (and closes) an open one. False when nothing can be cut now (sheet, form, page turn, dead, the base, the boss fell). */
 export function openTunnel(s: RunState, bus: Bus): boolean {
-  if (s.phase === 'base' || s.status !== 'running' || s.modal || s.turning || s.player.hp <= 0 || s.victoryAt !== null) return false;
+  if (s.daily || s.phase === 'base' || s.status !== 'running' || s.modal || s.turning || s.player.hp <= 0 || s.victoryAt !== null) return false;
   const plan = planOpen(s.tunnel, holeSpot(s.page, s.player, playerHeading(s.player)), s.pageIndex);
   if (plan.replaced) closeTunnel(s, bus, closeFor('open'));
   s.tunnel = plan.tunnel;

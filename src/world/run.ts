@@ -104,6 +104,8 @@ export interface RunState {
   referral?: Referral;
   /** What the minutes of a narada offer (world/meeting.ts). */
   prize?: Item[];
+  /** This is the ticket of that day (world/daily.ts): nothing of it goes into the character's file. */
+  daily?: { key: string };
   /** Devices whose note has been printed on this ticket. */
   devicesTold?: string[];
 }
@@ -124,6 +126,8 @@ export interface RunOptions {
   phase?: 'base' | 'run';
   /** Planet, priority and clause from the campaign; the ticket is made from it (ticketForPlan) and the enemies scale with it. */
   plan?: TicketPlan;
+  /** The ticket of a day (world/daily.ts): no stops, no tunnel, nothing saved. */
+  daily?: { key: string };
   /** Rooms with devices and meetings, corners with referrals (main.ts turns it on; a bare state in a test has none). */
   office?: boolean;
 }
@@ -141,7 +145,7 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
   if (final) ticket.pageCount = 1;
   const pages = final ? [finalePage(seed)] : generateRunPages(rng, ticket.pageCount, plan ? planetDef(plan.planet).locations : undefined, plan ? planetDef(plan.planet).locationSplit : undefined);
   if (plan) applyPlanetGates(pages, planetDef(plan.planet).gates);
-  if (ticketHasStops(plan)) installStops(pages, rng); // after the gates: the post keeps clear of a barrier (world/stops.ts)
+  if (ticketHasStops(plan) && !opts.daily) installStops(pages, rng); // after the gates: the post keeps clear of a barrier (world/stops.ts)
   if (opts.office && !final) {
     installMeetings(pages, rng);
     installDevices(pages, rng);
@@ -182,6 +186,7 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
     zones: [],
     phase,
     ...(opts.office && !final ? { routing: true as const } : {}),
+    ...(opts.daily ? { daily: { key: opts.daily.key } } : {}),
     ...(plan ? { plan: { ...plan, lawId: ticket.lawId }, mix: mixForPlanet(plan.planet) } : {}),
   };
   if (phase === 'base') {

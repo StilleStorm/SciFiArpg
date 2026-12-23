@@ -195,6 +195,8 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       baseView = null;
       pausedByGame = false;
       input.setEnabled(false);
+      hero.update.close(); // no form of a run that is gone stays on the next screen
+      hero.death.hide();
       views.clear();
       stage.world.replaceChildren();
       stage.fx.replaceChildren();

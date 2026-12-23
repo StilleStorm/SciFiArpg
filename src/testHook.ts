@@ -47,6 +47,7 @@ import { createAudioHook, type AudioHook } from './audio/hook';
 import type { CampaignView } from './ui/ticketModel';
 import type { PriorityId } from './world/campaign';
 import { createContentHook, type ContentHook } from './world/content';
+import type { DailyBook, DailyTicket } from './world/daily';
 import { createOfficeHook, type OfficeHook } from './world/officeHook';
 import { createQuestHook, type QuestHook } from './world/quests';
 import { createStopsHook, type StopsHook } from './world/stops';
@@ -224,6 +225,14 @@ export interface GameHook {
   station(name: 'biurko' | 'kiosk' | 'tablica' | 'paczkomat' | 'urzednik' | 'przystanek'): boolean;
   /** The ticket form's button without the sheet: the plan on the desk is accepted again (the exit is open anyway). False outside the base. */
   acceptTicket(): boolean;
+  /** Zgłoszenie dnia (world/daily.ts): the calling poster, a start, the end of an attempt, the book. */
+  daily: {
+    call(key: string): void;
+    start(key: string): boolean;
+    file(won: boolean): boolean;
+    book(): DailyBook;
+    ticket(key: string): DailyTicket;
+  };
   /** Show the ticket form and the cards as for another campaign state (null: the real one). */
   setCampaignView(v: CampaignView | null): void;
   showCard(kind: 'opening' | 'chapter' | 'rewritten' | 'finale' | 'reopened'): void;
@@ -265,6 +274,14 @@ export interface HookDeps {
   /** Travel from the base to a registered stop, as a tap on the stop board does (main.ts `travelToStop`). */
   travelToStop(planet: number, index: number): boolean;
   acceptTicket(): boolean;
+  /** Zgłoszenie dnia (world/daily.ts): the calling poster, a start, the end of an attempt, the book. */
+  daily: {
+    call(key: string): void;
+    start(key: string): boolean;
+    file(won: boolean): boolean;
+    book(): DailyBook;
+    ticket(key: string): DailyTicket;
+  };
   /** Show the ticket form and the cards as for another campaign state (null: the real one). */
   setCampaignView(v: CampaignView | null): void;
   showCard(kind: 'opening' | 'chapter' | 'rewritten' | 'finale' | 'reopened'): void;
@@ -560,6 +577,7 @@ export function installTestHook(deps: HookDeps): void {
     startBase: (seed) => deps.startBase(seed),
     station: (name) => deps.station(name),
     acceptTicket: () => deps.acceptTicket(),
+    daily: deps.daily,
     setCampaignView: (v) => deps.setCampaignView(v),
     showCard: (kind) => deps.showCard(kind),
     priority: () => deps.priority(),

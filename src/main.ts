@@ -61,6 +61,8 @@ import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
 import { createBaseMenu } from './ui/baseMenu';
 import { createPosters } from './ui/posters';
 import { createClosing } from './ui/closing';
+import { createDailyCount, createDailyUi, dailyCall, rowOf, topOf } from './ui/daily';
+import { dailyCharacter, dailyFor, dailyKey, enterResult, fitDaily, scoreOf, toBook } from './world/daily';
 import { createJury } from './ui/jury';
 import { bindDispute } from './render/dispute';
 import { createExitPointer } from './render/exitPointer';
@@ -361,7 +363,7 @@ function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): vo
   if (!walkable) input.setEnabled(false);
   switch (next) {
     case 'title':
-      title.show(meta.runsCompleted);
+      title.show(meta.runsCompleted, dailyCall(dailyKey(new Date()), toBook(meta['daily']), () => callDaily('title')));
       break;
     case 'profile':
       if (rosterStore().files().length > 0) showRoster();
@@ -384,6 +386,50 @@ function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): vo
       break;
   }
   bus.emit('screen:changed', { screen });
+}
+
+// ---------- Zgłoszenie dnia (world/daily.ts, ui/daily.ts) ----------
+/** Where the daily ticket was called from, and where it returns. */
+let dailyFrom: 'title' | 'baza' = 'title';
+/** The best score of the day being played, for the count under the form. */
+let dailyBest = 0;
+
+function callDaily(from: 'title' | 'baza', key: string = dailyKey(new Date())): void {
+  dailyFrom = from;
+  dailyUi.call(dailyFor(key), toBook(meta['daily']), {
+    start: () => {
+      takeScreen();
+      startDaily(key);
+    },
+    back: () => undefined,
+  });
+}
+
+/** The day's applicant takes the page. The character of the file is settled first (as before the roster) and stays out of it. */
+function startDaily(key: string): RunState | null {
+  const d = dailyFor(key);
+  dailyUi.close();
+  settleForRoster();
+  dailyBest = toBook(meta['daily'])[key]?.score ?? 0;
+  go('run', d.seed, { daily: { key }, plan: d.plan, pageCount: d.pageCount, heroId: d.heroId, character: dailyCharacter(d), ticketNumber: d.number });
+  const s = game.state;
+  if (!s) return null;
+  fitDaily(s, d);
+  bus.emit('footnote', { text: t('daily.note') });
+  return s;
+}
+
+/** The attempt is over, closed or not: the book, the poster, and back to where it was called from. */
+function fileDaily(s: RunState, won: boolean): void {
+  const key = s.daily?.key;
+  if (key === undefined) return;
+  const score = scoreOf(s, won);
+  const filed = enterResult(toBook(meta['daily']), key, { score: score.total, won, row: rowOf(score), instance: topOf(score) });
+  save({ ...meta, daily: filed.book });
+  game.stop();
+  const back = dailyFrom === 'baza' && meta.character ? 'baza' : 'title';
+  go(back);
+  dailyUi.result(dailyFor(key), score, won, filed, { again: () => void startDaily(key), back: () => undefined });
 }
 
 // ---------- the roster and the creation of a case file ----------
@@ -580,7 +626,7 @@ function openSheet(kind: SheetKind): void {
       ticket.open(s.ticket, { level: s.player.level, view: campaignView() });
       break;
     case 'tablica':
-      board.open(meta, boardQuests(s));
+      board.open(meta, boardQuests(s), dailyCall(dailyKey(new Date()), toBook(meta['daily']), () => callDaily('baza')));
       break;
     case 'urzednik': {
       // the clerk: his lines, and a parcel carried out of the base is handed over by opening the sheet
@@ -697,6 +743,8 @@ bindReferrals(bus, () => game.state); // what a kill gives under the department 
 const devices = bindDevices(bus, { layer: () => stage.fx, camera, getState: () => game.state });
 bindChoices(stage.ui, bus, () => game.state); // three cards: where the case goes, what the narada grants (ui/choice.ts)
 const office = createOffice(hud.el, bus);
+const dailyUi = createDailyUi(stage.ui);
+const dailyCount = createDailyCount(hud.el, bus);
 bindStopFx(bus, () => game.state); // a registered stop is drawn again with its pen ring (render/stop.ts)
 // Przystanki (world/stops.ts): registering is saved at once; a tap on a registered stop in a run settles it as Zakończ (the bookmark points at that page).
 bus.on('stop:registered', () => {
@@ -748,6 +796,10 @@ lawHooks.officeReset = () => setOfficeOpen(null);
 bus.on('run:ended', (e) => {
   const s = game.state;
   if (!s || screen !== 'run') return;
+  if (s.daily) {
+    fileDaily(s, e.outcome === 'ukonczono');
+    return;
+  }
   save(settleRun(meta, s, e.outcome)); // Historia entry, the character as it ended, the bookmark torn up
   const report = e.outcome === 'ukonczono' ? closing.record(s) : null;
   game.stop();
@@ -775,6 +827,7 @@ const loop = createLoop({
     dispute.frame();
     devices.frame();
     office.frame(live() ? game.state : null);
+    dailyCount.frame(game.state, dailyBest);
     if (game.state) exitPointer.frame(game.state);
     audio.frame();
     if (live() && game.state) hud.update(game.state);
@@ -998,6 +1051,10 @@ function fileWonRun(): boolean {
 function endTicket(): void {
   if (screen !== 'run' || !game.state) return;
   if (fileWonRun()) return;
+  if (game.state.daily) {
+    fileDaily(game.state, false); // given up: what was earned so far counts
+    return;
+  }
   autosave.save();
   closeTunnel(game.state, bus, closeFor('abandon'));
   game.stop();
@@ -1221,6 +1278,17 @@ installTestHook({
   station: openStation,
   travelToStop,
   acceptTicket: () => acceptNow(),
+  daily: {
+    call: (key) => callDaily('title', key),
+    start: (key) => startDaily(key) !== null,
+    file: (won) => {
+      if (!game.state?.daily) return false;
+      fileDaily(game.state, won);
+      return true;
+    },
+    book: () => toBook(meta['daily']),
+    ticket: (key) => dailyFor(key),
+  },
   setCampaignView: (v) => (campaignOverride = v),
   showCard: (kind) => showCard(nextTicketNumber(meta), kind),
   priority: () => game.state?.plan?.priority ?? DEFAULT_PRIORITY,

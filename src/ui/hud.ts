@@ -224,11 +224,12 @@ export function createHud(
       setText(gwiazdki.value, 'gwiazdki', String(p.gwiazdki));
       // In the base the page field reads "Baza" with the kind of place typed in (a smaller type: "miasteczko" is long), and
       // the Tunel note is put away (the hole is the way back).
-      if (cache.phase !== s.phase) {
-        cache.phase = s.phase;
+      const phase = s.daily ? 'daily' : s.phase;
+      if (cache.phase !== phase) {
+        cache.phase = phase;
         if (stronaLabel) stronaLabel.textContent = t(s.phase === 'base' ? 'ui.hud.base' : 'ui.hud.strona');
         strona.root.classList.toggle('place', s.phase === 'base');
-        tunnelBtn.classList.toggle('hidden', s.phase === 'base');
+        tunnelBtn.classList.toggle('hidden', s.phase === 'base' || s.daily !== undefined);
         potw.btn.classList.toggle('hidden', s.phase === 'base');
         cache.strona = '\u0000'; // forces the value to be written again
       }

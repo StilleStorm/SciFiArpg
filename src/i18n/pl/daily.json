@@ -1,0 +1,79 @@
+{
+  "title": "Zgłoszenie dnia",
+  "number": "Zgłoszenie dnia nr {number} · {date}",
+  "lead": "Jedna sprawa dla wszystkich: ta sama postać, te same strony, ten sam regulamin. Wyniki wolno porównywać. Wnioski z porównań zachowuje się dla siebie.",
+  "apart": "Postać z teczki nie bierze w tym udziału i niczego nie traci.",
+  "hero": "Zgłaszający",
+  "planet": "Planeta",
+  "law": "Regulamin",
+  "kit": "Na stanie",
+  "kitValue": "poziom {level}, na początek dwie aktualizacje do wyboru",
+  "best": "Rekord dnia",
+  "none": "sprawa nietknięta",
+  "points": "{n} pkt",
+  "tries": {
+    "one": "{count} podejście",
+    "few": "{count} podejścia",
+    "many": "{count} podejść"
+  },
+  "streak": {
+    "one": "{count} dzień z rzędu",
+    "few": "{count} dni z rzędu",
+    "many": "{count} dni z rzędu"
+  },
+  "week": "Ostatnie siedem dni",
+  "start": "Rozpocznij",
+  "again": "Jeszcze raz",
+  "back": "Wróć",
+  "copy": "Kopiuj wynik",
+  "copied": "Skopiowano",
+  "copyFailed": "Schowek odmówił",
+  "entryNew": "sprawa na dziś czeka",
+  "entryDone": "rekord: {n} pkt",
+  "live": "{n} pkt",
+  "liveBest": "rekord {n}",
+  "note": "Zgłoszenie dnia. Punkty liczy się za odpowiedzi na temat, za szereg i za tempo. Za rację punktów nie przewidziano.",
+  "record": "Nowy rekord dnia",
+  "toRecord": "Do rekordu dnia: {n} pkt",
+  "part": {
+    "kills": "Zjawiska skreślone",
+    "answers": "Odpowiedzi na temat",
+    "row": "Najdłuższy ciąg trafnych",
+    "instance": "Najwyższa instancja",
+    "pages": "Strony załatwione",
+    "won": "Sprawa zamknięta",
+    "time": "Sekundy przed terminem",
+    "deaths": "Zgony proceduralne"
+  },
+  "yes": "tak",
+  "no": "nie",
+  "grade": {
+    "0": {
+      "title": "Odrzucono z przyczyn formalnych",
+      "lead": "Przyczyny zostaną ustalone, gdy znajdzie się na nie formularz."
+    },
+    "1": {
+      "title": "Przyjęto do wiadomości",
+      "lead": "Wiadomość odłożono na półkę z pozostałymi wiadomościami."
+    },
+    "2": {
+      "title": "Rozpatrzono",
+      "lead": "Bez uwag. Brak uwag odnotowano w rubryce „uwagi”."
+    },
+    "3": {
+      "title": "Rozpatrzono z uznaniem",
+      "lead": "Uznanie ma formę ustną i nie podlega wypłacie."
+    },
+    "4": {
+      "title": "Wyróżniono",
+      "lead": "Dyplom wydrukowano. Drukarka uważa, że należy się jej."
+    },
+    "5": {
+      "title": "Postawiono za wzór",
+      "lead": "Wzór zamknięto w gablocie. Klucz do gabloty leży w gablocie."
+    }
+  },
+  "share": "Zgłoszenie dnia, {date}\n{hero}, {planet}\n{n} pkt: {grade}\nciąg trafnych: {row}, instancja: {instance}",
+  "stampWon": "ROZPATRZONO",
+  "stampLost": "ODŁOŻONO"
+}

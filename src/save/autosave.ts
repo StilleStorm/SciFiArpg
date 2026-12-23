@@ -12,14 +12,14 @@ import { serializeCharacter } from './character';
 import { recordRun } from './history';
 import type { MetaState, RunOutcome } from './save';
 
-/** The meta state with the character as the run has it now. */
-export const withCharacter = (meta: MetaState, s: RunState): MetaState => ({ ...meta, character: serializeCharacter(s) });
+/** The meta state with the character as the run has it now. The applicant of a daily ticket is nobody's character: the file stays as it was. */
+export const withCharacter = (meta: MetaState, s: RunState): MetaState => (s.daily ? meta : { ...meta, character: serializeCharacter(s) });
 
 /**
  * The meta state with a bookmark of the run as it stands. Only the run proper is bookmarked: in the base page of a
  * planet there is nothing to come back to, so the bookmark that is there (a ticket left unfinished) stays as it was.
  */
-export const withBookmark = (meta: MetaState, s: RunState): MetaState => (bookmarkAllowed(s) ? { ...meta, bookmark: bookmarkOf(s) } : meta);
+export const withBookmark = (meta: MetaState, s: RunState): MetaState => (bookmarkAllowed(s) && !s.daily ? { ...meta, bookmark: bookmarkOf(s) } : meta);
 
 /** The meta state without a bookmark (the ticket ended). */
 export function withoutBookmark(meta: MetaState): MetaState {
@@ -30,6 +30,7 @@ export function withoutBookmark(meta: MetaState): MetaState {
 
 /** A ticket that is over, won or lost for good: Historia entry, the character kept as it ended, no bookmark. */
 export function settleRun(meta: MetaState, s: RunState, outcome: RunOutcome): MetaState {
+  if (s.daily) return meta; // its score is entered elsewhere (world/daily.ts); no Historia, no character, the bookmark of the real ticket stays
   const filed = recordRun(meta, {
     number: s.ticket.number,
     planet: s.ticket.planet,
@@ -72,7 +73,7 @@ export interface Autosave {
  */
 function tearUpOnZgloszenie(deps: AutosaveDeps): void {
   const s = deps.getState();
-  if (!deps.inRun() || s === null || s.player.hp > 0) return;
+  if (!deps.inRun() || s === null || s.daily || s.player.hp > 0) return;
   const meta = deps.getMeta();
   if (meta.bookmark) deps.commit(withoutBookmark(meta));
 }
@@ -80,7 +81,7 @@ function tearUpOnZgloszenie(deps: AutosaveDeps): void {
 export function bindAutosave(deps: AutosaveDeps): Autosave {
   const save = (): boolean => {
     const s = deps.getState();
-    if (!deps.inRun() || !savable(s)) return false;
+    if (!deps.inRun() || !savable(s) || s.daily) return false;
     deps.commit(withBookmark(withCharacter(deps.getMeta(), s), s));
     if (bookmarkAllowed(s)) deps.bus.emit('run:bookmarked', { pageIndex: s.pageIndex });
     return true;

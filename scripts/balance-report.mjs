@@ -43,7 +43,11 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
   const LAWS = { 0: 'wymagana-aktualizacja' };
   const lawId = LAWS[planet] ?? undefined;
   const plan = { kind: 'campaign', planet, priority, lawId: lawId ?? 'ciasteczka' };
-  if (mode === 'finale') {
+  if (mode === 'daily') {
+    // the ticket of a day: the hero, planet, clause and gear are the date's (world/daily.ts); the seed is the day's number
+    const day = new Date(Date.UTC(2026, 11, 1) + seed * 86400000).toISOString().slice(0, 10);
+    g.daily.start(day);
+  } else if (mode === 'finale') {
     // the return ticket after planet CAMPAIGN_LAST: a character of the level and gear the three planets of Akt I would have made
     g.setMeta({ ...g.meta(), character: undefined });
     g.finale.start(heroId, { seed, priority });
@@ -60,7 +64,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
   if (ult) g.state().hero.ultimateId = ult;
   if (para > 1) for (const id of g.hero.info().skillIds) g.hero.setParagraph(id, para, true);
   const row = {
-    heroId, seed, planet, won: false, ended: false, tEnd: 0, tBossPage: null, tBoss: null, deaths: 0, level: 1, kills: 0,
+    heroId: g.state().player.heroId, seed, planet: g.state().plan?.planet ?? planet, won: false, ended: false, tEnd: 0, tBossPage: null, tBoss: null, deaths: 0, level: 1, kills: 0,
     potwDropped: 0, potwHeldMax: 0, potwUsed: 0, ults: 0, casts: 0, updates: 0,
     drops: { zwykly: 0, nietypowy: 0, rzadki: 0, unikatowy: 0, zestaw: 0 }, drawn: 0, taken: 0, equipped: 0,
     stars: 0, teczki: 0, sideDone: 0, sideTaken: 0, minHpFrac: 1, pages: 0, stall: false,
@@ -214,7 +218,18 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
     }
     // sheets and forms that hold the run: a clause's pop-up (cookies, a demanded update, a code), then the hero's update form
     const popBtn = [...document.querySelectorAll('.pop-wrap button')].at(-1);
-    if (document.querySelector('.sheet.slip:not(.hidden)')) {
+    const cards = [...document.querySelectorAll('.choice .ch-card:not(.taken)')];
+    if (s.modal && cards.length > 0) {
+      // where the case goes: a breather when hurt, else something for something; the minutes of a narada: the rare thing in the middle
+      const hurt = s.player.hp / s.player.hpMax < 0.55;
+      const i = s.modal === 'nagroda' ? 1 : hurt ? 0 : 1 + (row.referrals?.length ?? 0) % 2;
+      await nap(480); // the cards refuse a press in their first moment
+      const c = cards[i] ?? cards[0];
+      if (s.modal === 'skierowanie') (row.referrals ??= []).push(c.dataset.id);
+      else row.meetings = (row.meetings ?? 0) + 1;
+      c.click();
+      await nap(650);
+    } else if (document.querySelector('.sheet.slip:not(.hidden)')) {
       click('.sheet.slip:not(.hidden) .install'); // Petla / Zawieszenie: the slip
       await nap(400);
     } else if (s.modal && popBtn) {
@@ -276,6 +291,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
       row.lvlAtBoss = p.level;
       row.hpAtBoss = +(p.hp / p.hpMax).toFixed(2);
     }
+    if (s.dispute || s.daily) row.score = { kills: s.kills, answers: s.dispute?.total ?? 0, best: s.dispute?.best ?? 0, top: s.dispute?.top ?? 0, page: s.pageIndex, t: Math.round(s.time) };
     if (s.victoryAt !== null && s.victoryAt >= 0) row.won = true;
 
     // bookkeeping
@@ -343,6 +359,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
       equipAt = s.time;
       equipBest(s);
     }
+    if (!g.state()) continue; // the ticket ended in this step (a daily one leaves no base behind it)
     for (const q of g.quests.active()) if (q.ready && g.quests.report(q.id)) row.sideDone = g.quests.done();
 
     // walking
@@ -358,7 +375,10 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
     const pick = s.pickups.filter(takeable).sort((a, b) => dist(a, p) - dist(b, p))[0];
     const enemy = s.enemies.filter((e) => !e.boss || true).sort((a, b) => dist(a, p) - dist(b, p))[0];
     // S29: a folder behind a row of props was chased for ever (the bot has no path planner; seed 11203 on planet 4 ran 1000 s between two escape probes and never took the exit): after 25 seconds of walking at one the bot leaves it
-    const folder = g.content.list().find((c) => c.kind === 'teczka' && c.state !== 'opened' && (chase.get(`f${s.pageIndex}:${c.id}`) ?? 0) < 25);
+    // the nearest folder; at a gate that waits for one certain folder, that folder first and from any distance
+    const wanted = g.gate.info()?.keyTeczka && g.gate.info()?.holds;
+    const keyId = wanted ? (s.page.content ?? []).find((c) => c.kind === 'teczka' && c.key)?.id : undefined;
+    const folder = g.content.list().filter((c) => c.kind === 'teczka' && c.state !== 'opened' && (chase.get(`f${s.pageIndex}:${c.id}`) ?? 0) < (c.id === keyId ? 90 : 25)).sort((a, b) => Number(b.id === keyId) - Number(a.id === keyId) || dist(a, p) - dist(b, p))[0];
     if (pick && dist(pick, p) < 320) {
       goal = { x: pick.x, y: pick.y };
       chase.set(pick.id, (chase.get(pick.id) ?? 0) + DT);
@@ -369,7 +389,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
       const d = dist(enemy, p);
       goal = d > stand ? { x: enemy.x, y: enemy.y } : null;
       if (!goal) p.target = null;
-    } else if (folder && dist(folder, p) < 900) {
+    } else if (folder && (dist(folder, p) < 900 || folder.id === keyId)) {
       g.content.tap(folder.id);
       goal = { x: folder.x, y: folder.y };
       chase.set(`f${s.pageIndex}:${folder.id}`, (chase.get(`f${s.pageIndex}:${folder.id}`) ?? 0) + DT);
@@ -415,7 +435,7 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
     row.deaths = Math.max(row.deaths, s.hero.deaths);
     row.stars = Math.max(row.stars, s.player.gwiazdki);
   }
-  row.sideDone = g.quests.done();
+  if (s) row.sideDone = g.quests.done();
   return row;
 }
 
@@ -471,5 +491,6 @@ for (const heroId of [...HEROES, 'ALL']) {
 const stalled = rows.filter((x) => !x.won && !x.ended).length;
 console.log(`unfinished (the bot stalled, not a death): ${stalled}/${rows.length}; page errors: ${problems.length}`);
 for (const p of problems.slice(0, 5)) console.log(`  ${p}`);
+for (const r of rows) if (r.score) console.log(`  ${r.heroId} p${r.planet} #${r.seed} won=${r.won} lvl=${r.level} minHp=${(r.minHpFrac ?? 1).toFixed(2)} deaths=${r.deaths} ${JSON.stringify(r.score)} ref=${(r.referrals ?? []).join('>')} narady=${r.meetings ?? 0}`);
 if (process.env.BAL_JSON) writeFileSync(process.env.BAL_JSON, JSON.stringify(rows, null, 1));
 process.exit(problems.length ? 1 : 0);

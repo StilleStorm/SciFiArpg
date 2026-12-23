@@ -8,7 +8,7 @@ import { h } from './dom';
 export interface Title {
   el: HTMLElement;
   /** `done` = tickets closed so far (MetaState.runsCompleted). */
-  show(done?: number): void;
+  show(done?: number, daily?: HTMLElement): void;
   hide(): void;
 }
 
@@ -40,7 +40,9 @@ export function createTitle(root: HTMLElement, onStart: () => void): Title {
   let cancel: () => void = () => undefined;
   return {
     el: screen,
-    show(n = 0) {
+    show(n = 0, daily) {
+      foot.querySelector('.daily-call')?.remove();
+      if (daily) foot.append(daily);
       done.textContent = t('ui.title.done', { count: n });
       screen.classList.remove('hidden');
       cancel();

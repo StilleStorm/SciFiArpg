@@ -1,0 +1,299 @@
+/* Zgłoszenie dnia: the poster that calls it, the poster that sums it up, the count under the form */
+.daily {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  background: var(--sheet);
+  color: var(--ink);
+  pointer-events: auto;
+  overflow: hidden;
+}
+.dl-left {
+  position: relative;
+  background: #b9a9d0;
+  border-right: 4px solid var(--ink);
+  overflow: hidden;
+}
+.daily[data-grade='0'] .dl-left { background: #a9a79c; }
+.daily[data-grade='1'] .dl-left { background: #9fb9c4; }
+.daily[data-grade='2'] .dl-left { background: #a9c9a4; }
+.daily[data-grade='3'] .dl-left { background: #7fb5a5; }
+.daily[data-grade='4'] .dl-left { background: #d9b98f; }
+.daily[data-grade='5'] .dl-left { background: #e3b9a0; }
+.dl-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  overflow: auto;
+  padding: 8px calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 8px) 22px;
+}
+.daily p,
+.daily h1,
+.daily dl,
+.daily dd,
+.daily ol {
+  margin: 0;
+  padding: 0;
+}
+.daily .cl-title {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 1.12;
+  text-transform: uppercase;
+  margin: 2px 0 3px;
+}
+.dl-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 14px;
+  margin: 8px 0 7px !important;
+  align-items: baseline;
+}
+.dl-facts dt {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.dl-facts dd {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.16;
+}
+.dl-facts em {
+  font-weight: 400;
+  margin-left: 8px;
+}
+.dl-kit {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 12px);
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.dl-thing {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--sheet);
+  border: 2.5px solid var(--ink);
+  overflow: hidden;
+}
+.dl-best {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.dl-best b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 17px;
+}
+.dl-log {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 0;
+}
+.dl-week {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+.dl-week li {
+  width: 41px;
+  display: grid;
+  justify-items: center;
+  font-family: var(--mono);
+  border: 2px solid var(--ink);
+  line-height: 1.1;
+}
+.dl-week li span {
+  font-size: 10.5px;
+}
+.dl-week li b {
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  padding: 1px 0 2px;
+  border-top: 2px solid var(--ink);
+}
+.dl-week li.tried b { background: #d8c9a0; }
+.dl-week li.won b { background: #7fb5a5; }
+.dl-week li.today {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.dl-streak {
+  font-style: italic;
+  font-size: 16px;
+}
+.dl-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.dl-foot .cl-go {
+  margin: 0;
+}
+.dl-quiet {
+  min-height: 44px;
+  padding: 5px 16px;
+  font: 700 13px var(--mono);
+  color: var(--ink);
+  background: var(--sheet);
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dl-apart {
+  margin-top: 6px !important;
+  font-style: italic;
+  font-size: 14px;
+}
+.dl-sum {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 4px !important;
+}
+.dl-sum b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 1.1;
+}
+.dl-sum span {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.dl-sum.record span {
+  padding: 3px 9px;
+  background: var(--ink);
+  color: var(--sheet);
+  transform: rotate(-2deg);
+}
+.dl-lines {
+  width: min(100%, 430px);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.dl-lines div {
+  display: grid;
+  grid-template-columns: 1fr 56px 66px;
+  border-bottom: 1.5px solid var(--ink);
+  line-height: 1.5;
+}
+.dl-lines dd {
+  text-align: right;
+}
+.dl-lines .p {
+  font-weight: 700;
+}
+/* the count under the form */
+.daily-count {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 3px;
+  padding: 3px 11px 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 11px;
+}
+.daily-count b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 15px;
+}
+.daily-count.over b::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  background: var(--accent);
+  border: 1.5px solid var(--sheet);
+}
+.lefty .daily-count {
+  right: auto;
+  left: 0;
+}
+/* the call on the cover and on the board */
+.daily-call {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  align-items: center;
+  gap: 0 12px;
+  padding: 0 14px 0 0;
+  min-height: 58px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 3px solid var(--ink);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.daily-call .dc-day {
+  align-self: stretch;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #b9a9d0;
+  border-right: 3px solid var(--ink);
+  font-family: var(--title);
+  font-size: 23px;
+  line-height: 1;
+}
+.daily-call .dc-day i {
+  font: 400 10px/1.3 var(--mono);
+}
+.daily-call strong {
+  display: block;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 15px;
+}
+.daily-call em {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  line-height: 1.15;
+}
+.cover-foot .daily-call {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  width: max-content;
+  transform: rotate(-1deg);
+}
+@media (max-height: 480px) {
+  .daily .cl-title { font-size: 21px; }
+  .daily .cl-lead { font-size: 14.5px; line-height: 1.14; }
+  .dl-facts { margin: 5px 0 4px !important; }
+  .dl-facts dd { font-size: 15px; line-height: 1.12; }
+  .dl-thing { width: 40px; height: 40px; }
+  .dl-kit { gap: 6px; }
+  .dl-foot { margin-top: 7px; }
+  .dl-apart { margin-top: 3px !important; font-size: 13px; }
+  .dl-sum b { font-size: 32px; }
+  .dl-lines { font-size: 11.5px; }
+  .dl-lines div { line-height: 1.38; }
+  .daily-count b { font-size: 13px; }
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  .dl-right { zoom: 1.45; }
+  .dl-kit { zoom: 1.4; }
+  .cover-foot .daily-call { zoom: 1.2; }
+}
