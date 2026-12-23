@@ -104,6 +104,10 @@ async function playTicket({ heroId, seed, planet, priority, wallMs, trace, mode,
     const blocked = new Uint8Array(W * H);
     const lo = pg.inset + R;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x * G < lo || x * G > pg.w - lo || y * G < lo || y * G > pg.h - lo) blocked[y * W + x] = 1;
+    // beyond the rooms there is no page: the row of a wall may have gaps a figure would fit through, with nothing behind them (seed 9376 walked at one for 1300 s)
+    const zones = pg.zones ?? [];
+    const inRoom = (x, y) => zones.some((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
+    if (zones.length > 0) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (![[0, 0], [-G, 0], [G, 0], [0, -G], [0, G]].every(([a, b]) => inRoom(x * G + a, y * G + b))) blocked[y * W + x] = 1;
     for (const o of pg.obstacles)
       for (const c of o.colliders) {
         const rr = c.r + R;
