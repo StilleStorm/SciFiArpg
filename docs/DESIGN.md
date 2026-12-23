@@ -131,6 +131,13 @@ Language of code, comments and docs: English. Language of the game: Polish, thro
 - Must run at 60 fps on a mid-range phone with ~60 moving SVG elements. Entities are `<g>` with
   a `transform`, never rebuilt per frame. Filters on a few group nodes, never per element.
 
+### 2.1 Pouczenie: the first lessons (2026-12-23)
+The core rule (a claim is answered from the pad with the same sign) was told by a footnote that slid away in the first fight. It is now taught once, when it
+is first needed, with the world held (`ui/lesson.ts`): a dark sheet with windows cut in it shows the opponent, the claim, the hero and the pad, and a line in the
+colour of the argument is drawn from sign to sign. The pad (or its key) is the only way on, so the first riposte of a new player always lands. The first raised
+blow is taught the same way with *Unik*. Walking is a hand on the ground after 1.4 s of standing still; it holds nothing. *Znam procedurę* skips all of it;
+Ustawienia, *Pouczenia* gives it again. Taught steps are kept in `settings.lessons`; a file with a Historia is taken to know them.
+
 ---
 
 ## 3. Visual anchor and the ban list
@@ -736,7 +743,8 @@ claim rises. One collection for all case files; a daily ticket neither uses nor 
   and about 1 in 8 confidently **wrong** (misnames the enemy, miscounts, contradicts an earlier
   note); a later note corrects it: "Przepraszam za nieścisłość w przypisie 2." Triggers: first
   meeting of an enemy, an item picked up, a clause triggering, 40 s without a kill, a death,
-  entering a page.
+  entering a page. The slip has a reading pace (`ui/footnotes.ts`, 2026-12-23): a note stays alone 1.3 s and 24 ms a letter before
+  the next is printed; at most two wait, the older ones go straight to the history sheet.
 - **Historia zgłoszeń.** At base, past runs are listed as tickets. When the player dies, the
   entry for that run is **rewritten** on the next visit: crossed-out lines, a different outcome
   typed over, a note that the previous version was an error of the system.

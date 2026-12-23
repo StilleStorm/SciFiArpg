@@ -74,6 +74,7 @@ import { bindContent } from './world/content';
 import { bindReferrals } from './world/referrals';
 import { bindDevices } from './render/devices';
 import { bindChoices } from './ui/choice';
+import { createLessons, type LessonStep } from './ui/lesson';
 import { createOffice } from './ui/office';
 import { bindQuests, cloneQuests, completeQuest, dropQuest, questPlanet, questsOf, takeQuest, visitClerk, questById } from './world/quests';
 import { bindLaws, lawHooks } from './world/laws';
@@ -337,6 +338,8 @@ function newTicket(): void {
 }
 
 /** The walkable screens: the base page and the run. */
+/** A scripted browser (the smoke, the bot) plays without the lessons unless the address ends in #pouczenia. */
+const LESSONS_ON = !navigator.webdriver || location.hash === '#pouczenia';
 const live = (): boolean => screen === 'run' || screen === 'baza';
 
 function go(next: Screen, seed: number = freshSeed(), opts: RunOptions = {}): void {
@@ -798,7 +801,20 @@ const printNote = (text: string, correction = false): number => {
   bus.emit('footnote:added', { n, text, correction });
   return n;
 };
-const asystent = bindAsystent(bus, { say: printNote, getState: () => game.state, firstTicket: () => meta.history.length === 0, steering: () => effectiveSteering(meta.settings, currentOrient()) });
+const asystent = bindAsystent(bus, { say: printNote, getState: () => game.state, firstTicket: () => meta.history.length === 0, taught: () => LESSONS_ON, steering: () => effectiveSteering(meta.settings, currentOrient()) });
+// The first rules, taught once with the world held (ui/lesson.ts). A scripted browser plays without them unless the address asks (#pouczenia).
+const lessonDue = (step: LessonStep): boolean => LESSONS_ON && (meta.settings.lessons ? !meta.settings.lessons.includes(step) : meta.history.length === 0);
+const lessons = createLessons(stage.ui, () => stage.fx, {
+  getState: () => game.state,
+  live: () => live(),
+  due: lessonDue,
+  learnt: (step) => {
+    const known = meta.settings.lessons ?? [];
+    if (!known.includes(step)) save({ ...meta, settings: { ...meta.settings, lessons: [...known, step] } });
+  },
+  steering: () => effectiveSteering(meta.settings, currentOrient()),
+  desk: () => matchMedia('(hover: hover) and (pointer: fine)').matches,
+});
 bus.on('footnote', (e) => printNote(e.text, e.correction === true)); // the finale's duel of footnotes prints its corrections as corrections
 bus.on('footnote:retract', () => void footnotes.retract()); // Cofnięcie zgłoszenia withdraws the slip's last line
 // Sound: the bindings are the only place where events meet sounds (src/audio/bindings.ts).
@@ -836,6 +852,7 @@ bus.on('run:ended', (e) => {
 
 const loop = createLoop({
   update: (dt) => {
+    if (lessons.holding) return; // the world waits for the answer
     game.update(dt);
     const s = game.state;
     // the Asystent's clock: corrections and the idle note, in the run and on the base page (not under a sheet or a form)
@@ -849,6 +866,7 @@ const loop = createLoop({
     dispute.frame();
     devices.frame();
     office.frame(live() ? game.state : null);
+    lessons.frame(dt);
     dailyCount.frame(game.state, dailyBest);
     if (game.state) exitPointer.frame(game.state);
     audio.frame();

@@ -48,6 +48,15 @@ describe('on-ramp', () => {
     expect(said).toEqual([t('narration.onramp.walkTap')]);
     expect(t('narration.onramp.walkTap')).not.toBe(t('narration.onramp.walk'));
   });
+  it('spares the notes about what ui/lesson.ts teaches, and says the rest', () => {
+    const bus = createBus();
+    const said: string[] = [];
+    const on = bindOnramp(bus, { say: (x) => (said.push(x), said.length), getState: () => stateAt(0, 0), firstTicket: () => true, taught: () => true });
+    on.tick(WALK_AFTER_S + 0.1);
+    expect(said).toHaveLength(0);
+    bus.emit('enemy:rebutted', { id: 2 });
+    expect(said).toEqual([t('narration.onramp.rebut')]);
+  });
   it('is silent once the file has a Historia entry', () => {
     const { bus, said, on } = setup(false);
     on.tick(10);

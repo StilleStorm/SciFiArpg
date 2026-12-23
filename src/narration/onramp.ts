@@ -11,7 +11,7 @@ import type { RunState } from '../world/run';
 
 export type OnrampStep = 'walk' | 'attack' | 'claim' | 'rebut' | 'dodge' | 'update' | 'potw';
 export const ONRAMP_STEPS: readonly OnrampStep[] = ['walk', 'attack', 'claim', 'rebut', 'dodge', 'update', 'potw'];
-/** The steps with a second wording for a desk. */
+/** The steps with a second wording for a desk: the three that are taught by ui/lesson.ts as well. */
 const DESK_STEPS: readonly OnrampStep[] = ['walk', 'claim', 'dodge'];
 /** Seconds of a first run without a step of the player before the walk note is written. */
 export const WALK_AFTER_S = 4;
@@ -27,6 +27,8 @@ export interface OnrampDeps {
   steering?(): 'joystick' | 'tap';
   /** A mouse and a keyboard are in use: the notes name the keys. */
   desk?(): boolean;
+  /** Walking, the claim and the dodge are taught with the world held (ui/lesson.ts): the notes about them are spared. */
+  taught?(): boolean;
 }
 
 export interface Onramp {
@@ -43,6 +45,7 @@ export function bindOnramp(bus: Bus, deps: OnrampDeps): Onramp {
   const speak = (step: OnrampStep): void => {
     if (said.has(step) || !deps.firstTicket()) return;
     said.add(step);
+    if (deps.taught?.() === true && DESK_STEPS.includes(step)) return;
     const desk = deps.desk?.() === true && DESK_STEPS.includes(step);
     const key = desk ? `${step}Desk` : step === 'walk' && deps.steering?.() === 'tap' ? 'walkTap' : step;
     deps.say(t(`narration.onramp.${key}`));

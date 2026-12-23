@@ -125,6 +125,12 @@ export function createSettings(
       option(t('screens.settings.bugOn'), current.bugButton !== false, () => set({ bugButton: true })),
       option(t('screens.settings.bugOff'), current.bugButton === false, () => set({ bugButton: false })),
     );
+    const lessons = h('div', 'opts row');
+    const again = current.lessons?.length === 0;
+    lessons.append(
+      option(t('screens.settings.lessonsKnown'), !again, () => set({ lessons: ['walk', 'claim', 'dodge'] })),
+      option(t('screens.settings.lessonsAgain'), again, () => set({ lessons: [] })),
+    );
     const aim = h('div', 'opts row');
     aim.append(
       option(t('ui.keys.auto'), !aimsAtMouse(), () => set({ aim: 'auto' })),
@@ -146,6 +152,7 @@ export function createSettings(
       ...(keysSeen() ? [group(t('ui.keys.aim'), aim, h('p', 'eta', t('ui.keys.note')))] : []),
       group(t('screens.settings.textSize'), size, h('p', 'eta', t('screens.settings.textNote'))),
       group(t('screens.settings.damage'), damage, h('p', 'eta', t('screens.settings.damageNote'))),
+      group(t('screens.settings.lessons'), lessons),
       group(t('screens.settings.bug'), bug),
       group(t('screens.settings.sound'), sound, h('p', 'eta', t('screens.settings.soundNote'))),
     );

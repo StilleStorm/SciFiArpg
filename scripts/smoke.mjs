@@ -5,6 +5,7 @@
 // SMOKE_UNCAPPED (measure without the 60 Hz limit), SMOKE_PART (a: the main play-through and the frame time, b: planets 2 to 8, c: planet 9, Akt II,
 // the finale, stops, levels, the office; all: everything in one process; unset: the three parts at once).
 import { levelLeg } from './smoke-level.mjs';
+import { lessonLeg } from './smoke-lesson.mjs';
 import { officeLeg } from './smoke-office.mjs';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -4052,6 +4053,8 @@ try {
 
   // ---------- 6n. the office (2026-12): devices, a narada, the courts, the referral cards, the key folder, the ticket of the day (scripts/smoke-office.mjs) ----------
   await officeLeg({ browser, BASE, UA, check, problems, sleep });
+  // ---------- 6o. Pouczenie: the first claim holds the world until it is answered (scripts/smoke-lesson.mjs) ----------
+  await lessonLeg({ browser, BASE, UA, check, problems, sleep });
 
   }
 

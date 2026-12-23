@@ -384,6 +384,8 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
 - `combat/instance.ts`: `INSTANCE_AT`, `instanceOf(s)`, `tickInstance`, `appealOf(n, awake)`; bus `instance:changed|echo|appeal`.
 - `world/daily.ts`: pure (`dailyFor(key)`, `fitDaily`, `scoreOf`, `gradeOf`, `enterResult`, `streakOf`); the book is `meta['daily']`. `RunState.daily` marks the mode:
   `save/autosave.ts`, `world/tunnel.ts` and the stops do nothing for it. `ui/daily.ts` (call, result, count, the slip on cover and board). Hook: `__game.daily`.
+- `ui/lesson.ts`: `createLessons(root, fx, deps)`: `holding` (main.ts does not step the game while true), `frame(dt)`; steps `walk | claim | dodge`, `settings.lessons`
+  keeps the learnt ones; `narration/onramp.ts` spares its notes about them (`taught()`). A scripted browser plays without lessons unless the address ends in `#pouczenia`.
 - `enemies/turns.ts`: `callTurns(s, bus, shoots)` at the start of `updateEnemyAi` sets `EnemyRt.waits`; `servedAtOnce(s)`, `waitStep(dx, dy)`; the chase branch of
   `tickEnemy` obeys it. `render/quiet.ts`: `setFloor(() => Floor | null)` (main.ts) says what is on the page, `settle(x, y, w, h)` finds the spot (used by the `stamp`
   handler in `render/bindings.ts` and by `marginNote`), pure `quietSpot`, `coverCost`. `render/bubbleFocus.ts`: `setReply(box)` from `render/dispute.ts`,

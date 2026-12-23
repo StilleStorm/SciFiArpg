@@ -111,6 +111,8 @@ export interface AsystentDeps {
   /** Show a footnote and return its number (ui/footnotes.ts). `correction` marks the Asystent's correction of an earlier note. */
   say(text: string, correction?: boolean): number;
   getState(): RunState | null;
+  /** The first rules are taught by ui/lesson.ts: their notes are spared. */
+  taught?(): boolean;
   /** True while the file has no Historia entry: the on-ramp notes (narration/onramp.ts) are written. Absent = never. */
   firstTicket?(): boolean;
   /** The steering in force, for the on-ramp's walk note. */
@@ -139,7 +141,7 @@ export function bindAsystent(bus: Bus, deps: AsystentDeps): Asystent {
   let fromBase = false;
   let idle = 0;
   const families = new Set<string>();
-  const onramp = bindOnramp(bus, { say: (text) => deps.say(text), getState: deps.getState, firstTicket: () => deps.firstTicket?.() ?? false, steering: () => deps.steering?.() ?? 'joystick', desk: () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches });
+  const onramp = bindOnramp(bus, { say: (text) => deps.say(text), getState: deps.getState, firstTicket: () => deps.firstTicket?.() ?? false, taught: () => deps.taught?.() ?? false, steering: () => deps.steering?.() ?? 'joystick', desk: () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches });
 
   const fresh = (seed: number, k: string): void => {
     narrator = createNarrator(createRng(seed).fork('narration'), deps.say);

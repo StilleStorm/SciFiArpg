@@ -114,6 +114,9 @@
     "damageOff": "Nie wpisywać",
     "damageOn": "Wpisywać na marginesie",
     "damageNote": "Liczbę wpisuje się obok trafienia. Wpis blednie. Domyślnie nie wpisuje się.",
+    "lessons": "Pouczenia",
+    "lessonsKnown": "Procedura znana",
+    "lessonsAgain": "Pouczyć ponownie",
     "bug": "Zgłaszanie problemów",
     "bugOn": "Widoczne w menu wstrzymania",
     "bugOff": "Ukryte"

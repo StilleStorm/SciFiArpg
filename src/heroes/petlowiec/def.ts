@@ -3,7 +3,7 @@ import { defineHero, defineSkill } from '../build';
 import type { HeroDef } from '../defs';
 
 export const def: HeroDef = defineHero('petlowiec', {
-  racja: 80,
+  racja: 92,
   racjaPerLevel: 8,
   speed: 124,
   r: 13,

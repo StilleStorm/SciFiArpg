@@ -36,6 +36,10 @@ The idea was good, the look and the play were not readable, so the jokes were lo
 - **Zbiór orzeczeń** (DESIGN 9.0b): the collection of answered claims on the desk; a claim cited often weighs more.
 - **Kolejka and room to speak** (DESIGN 5.4b): a crowd takes turns, one thing speaks at a time. Measured in a forced crowd of about nine (planet 5, one 38 s run each):
   pieces of writing a frame 4.6 → 2.0 on a PC and 5.2 → 1.8 on a phone, covered ones 1.2 → 0.2 and 2.4 → 0.4; figures hide one another as often as before (5–6%).
+- **Pouczenie** (DESIGN 2.1; `ui/lesson.ts`): the first claim and the first raised blow of a new file hold the world until they are answered;
+  given again from Ustawienia. Scripted browsers see it only with `#pouczenia` in the address; smoke leg `scripts/smoke-lesson.mjs`.
+- **Struck figures lie under the living** (`render/bindings.ts`, `strike(g, under)`; elites and bosses still fall in the foreground) and
+  **footnotes have a reading pace** (DESIGN 9.3). Pętlowiec: racja 80 → 92.
 - **Difficulty with the queue** (bot, skill 0.85, Normalny, a kit of the expected level, 1–3 runs a hero): all won; lowest racja 0.4–0.7 on planets 1–3,
   0.4–0.8 on 4–6, 0.4–0.7 on 7–9, 0.06–0.38 in the finale; planet 5 at Krytyczny 0.10–0.68. One run in four of Pętlowiec on planet 1 needed three appeals.
   Planet 8: Wysoki won 2/2 (lowest racja 0.26 and 0.61), Krytyczny lost 2/2 after the appeals: the top rung wants better gear than the bot's kit.

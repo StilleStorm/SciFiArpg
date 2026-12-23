@@ -158,8 +158,7 @@ function tighten(b: Box): Box {
   return { x0: cx - hw, y0: cy - hh, x1: cx + hw, y1: cy + hh };
 }
 
-export function strike(g: SVGGElement): Box {
-  const layer = fx();
+export function strike(g: SVGGElement, under = false): Box {
   const box = tighten(worldBox(g));
   const { x0, y0, x1, y1 } = box;
   const w = x1 - x0;
@@ -170,7 +169,8 @@ export function strike(g: SVGGElement): Box {
   word.style.opacity = '0';
   // the word is written over an elite or a boss; a whole crowd of it would be noise
   const group = el('g', {}, g.querySelector('[data-part="boss-plate"], [data-part="caption"]') ? [a, b, word] : [a, b]);
-  layer.append(group);
+  if (under && g.parentNode) g.after(group);
+  else fx().append(group);
   const la = a.getTotalLength();
   const lb = b.getTotalLength();
   a.style.strokeDasharray = String(la);

@@ -20,6 +20,16 @@ describe('save', () => {
     expect(saveMeta(back, store)).toBe(true);
     expect(loadMeta(store)).toEqual(back);
   });
+  it('keeps the lessons given, an empty list as an empty list, and only strings', () => {
+    const base = defaultMeta();
+    expect(loadMeta(memory(JSON.stringify(base))).settings.lessons).toBeUndefined();
+    for (const lessons of [[], ['walk', 'claim']]) {
+      const store = memory();
+      saveMeta({ ...base, settings: { ...base.settings, lessons } }, store);
+      expect(loadMeta(store).settings.lessons).toEqual(lessons);
+    }
+    expect(migrate({ ...base, settings: { ...base.settings, lessons: ['walk', 3, null] } }).settings.lessons).toEqual(['walk']);
+  });
   it('survives garbage, missing storage and throwing storage', () => {
     expect(loadMeta(memory('{not json'))).toEqual(defaultMeta());
     expect(loadMeta(memory('[1]'))).toEqual(defaultMeta());

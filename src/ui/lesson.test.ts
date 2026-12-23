@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { overlaps } from '../render/keepOut';
+import { slipSpot } from './lesson';
+
+describe('Pouczenie', () => {
+  const view = { w: 844, h: 390 };
+  const box = (s: { x: number; y: number }) => ({ x0: s.x, y0: s.y, x1: s.x + 350, y1: s.y + 150 });
+  it('lies in the lower left corner when nothing is there', () => {
+    expect(slipSpot(350, 150, view, [])).toEqual({ x: 14, y: 226 });
+  });
+  it('keeps off the windows and the pad', () => {
+    const hero = { x0: 300, y0: 180, x1: 420, y1: 330 };
+    const pad = { x0: 740, y0: 270, x1: 844, y1: 390 };
+    const at = box(slipSpot(350, 150, view, [hero, pad]));
+    expect(overlaps(at, hero) || overlaps(at, pad)).toBe(false);
+    expect(at.x0).toBeGreaterThanOrEqual(0);
+    expect(at.x1).toBeLessThanOrEqual(view.w);
+  });
+});

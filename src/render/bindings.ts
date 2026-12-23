@@ -142,11 +142,14 @@ export function bindFx(
     if (!g) return;
     // the struck do not speak: a detached figure is no longer patched, so its bubbles (claim, Spór comment) would linger over the stamp
     for (const b of g.querySelectorAll('.bubble')) b.classList.add('bubble-off');
+    // a common one goes under the feet of those still talking, strike and all; an elite or a boss falls in the foreground
+    const common = !g.querySelector('[data-part="boss-plate"], [data-part="caption"]');
+    if (common) g.parentNode?.insertBefore(g, g.parentNode.firstChild);
     // the figure collapses first (two held poses, 120 ms on the render clock), then the pen crosses out what lies there
     const key = spot(e.x, e.y);
     collapsing.set(key, false);
     collapseEnemy(g, () => {
-      const box = strike(g);
+      const box = strike(g, common);
       // it came back while it was still falling (a fast clock): its strike is drawn again at once
       if (collapsing.get(key) === true) {
         collapsing.delete(key);

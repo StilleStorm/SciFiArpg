@@ -77,6 +77,8 @@ export interface Settings {
   bugButton?: boolean;
   /** Desktop: pad keys and the auto-attack aim at the mouse cursor, a mouse click does not walk; absent = mysz once a keyboard and a mouse were seen, else auto. */
   aim?: 'mysz' | 'auto';
+  /** The lessons already given (ui/lesson.ts); absent = none yet on a file without a Historia, all of them on an older one. Empty = asked for again. */
+  lessons?: string[];
 }
 
 export const DEFAULT_MUSIC_VOLUME = 80;
@@ -283,6 +285,7 @@ export function migrate(raw: unknown): MetaState {
       ...(rawSettings['textSize'] === 1 || rawSettings['textSize'] === 2 ? { textSize: rawSettings['textSize'] } : {}),
       ...(rawSettings['damageNumbers'] === true ? { damageNumbers: true } : {}),
       ...(rawSettings['bugButton'] === false ? { bugButton: false } : {}),
+      ...(Array.isArray(rawSettings['lessons']) ? { lessons: rawSettings['lessons'].filter((x): x is string => typeof x === 'string') } : {}),
       ...(rawSettings['aim'] === 'mysz' || rawSettings['aim'] === 'auto' ? { aim: rawSettings['aim'] } : {}),
     },
   };
