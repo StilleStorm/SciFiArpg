@@ -1161,3 +1161,83 @@
 .base-header {
   translate: 0 12px;
 }
+
+/* the three small keys at the edge: as black on cream as every other key, readable without stopping */
+.pause-btn svg > path,
+.tunnel-btn svg > path,
+.potw-btn svg > path {
+  stroke-width: 2.6;
+}
+.pause-btn .word,
+.tunnel-btn .word,
+.potw-btn .word {
+  font-family: var(--mono);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+/* what became of the applicant: a picture down the left side of the three death forms */
+.sheet.with-art {
+  --art: 300px;
+}
+.sheet.slip.with-art {
+  --art: 230px;
+}
+.sheet .death-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--art);
+  height: 100%;
+  border-right: 3px solid var(--ink);
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.death-art .ground-shade {
+  display: none;
+}
+:root[data-orient='landscape'] .sheet.with-art {
+  padding-left: calc(var(--art) + 24px);
+}
+:root[data-orient='landscape'] .sheet.slip.with-art {
+  width: min(680px, calc(100vw - 48px));
+}
+.sheet.slip .stamp-room {
+  width: 100%;
+}
+.da-swing {
+  transform-origin: 0 -64px;
+  animation: da-swing 2.6s ease-in-out infinite alternate;
+}
+@keyframes da-swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+.da-half.l {
+  animation: da-left 700ms 250ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.da-half.r {
+  animation: da-right 700ms 250ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes da-left {
+  to {
+    transform: translate(-13px, 3px) rotate(-9deg);
+  }
+}
+@keyframes da-right {
+  to {
+    transform: translate(13px, 9px) rotate(11deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .da-swing {
+    animation: none;
+  }
+}

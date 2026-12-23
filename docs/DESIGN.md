@@ -648,6 +648,9 @@ Slots: **broń**, **nakrycie głowy**, **odzież**, **przyrząd** (instrument/tr
 - **The townsfolk of the base** (`render/townsfolk.ts`): a queue for the sign that says KOLEJKA, whose first reads it and goes to the end,
   and two strollers; they speak now and then (`screens.base.queue.*`), block nobody and carry no state.
 
+- **The three deaths are drawn** (`ui/deathArt.ts`), the applicant's own figure down the left of the form: torn in two (zgłoszenie), on a
+  closed arrow with the previous version (pętla), hung on a line by a peg (konto zawieszone, taken literally).
+
 ### 9.0 The closing protocol (2026-12-23)
 A won ticket ends on a full-screen poster (`ui/closing.ts`) before the base: the hero large on the colour of the finding, the stamp ROZPATRZONO,
 the finding with its comment (*Racja bezsporna / uzasadniona / większościowa / siłą rozpędu*, by the share of kills that were answers to the point

@@ -4112,7 +4112,7 @@ try {
   check('an ultimate opens with its strip and the strip leaves', strip.length > 2 && !strip.includes('.ult.') && stripGone, JSON.stringify({ strip, stripGone }));
 
   // the parties: a boss met in a run of some length is presented once; the run stands still meanwhile, a key moves on
-  await page.evaluate(() => window.__game.start(7, { heroId: 'pralka', plan: { kind: 'campaign', planet: 0, priority: 'normalny' } }));
+  await page.evaluate(() => window.__game.start(7, { heroId: 'pralka', plan: { kind: 'campaign', planet: 0, priority: 'normalny', lawId: 'ciasteczka' } }));
   await sleep(600);
   await page.evaluate(() => {
     const g = window.__game;

@@ -3,7 +3,9 @@ import { t } from '../i18n';
 import { stamp } from '../render/ink';
 import { el } from '../render/svg';
 import { tween } from '../render/tween';
+import { deathArt, type DeathArt } from './deathArt';
 import { h } from './dom';
+import type { HeroId } from '../heroes';
 import './forms.css';
 
 export interface DeathForms {
@@ -42,9 +44,9 @@ function field(label: string, value: string): { row: HTMLElement; value: HTMLEle
   return { row, value: v };
 }
 
-export function createDeathForms(root: HTMLElement): DeathForms {
+export function createDeathForms(root: HTMLElement, hero: () => HeroId | null): DeathForms {
   // ---- the ticket ----
-  const ticket = h('div', 'sheet full hidden');
+  const ticket = h('div', 'sheet full with-art hidden');
   const timer = h('div', 'timer', '4:00');
   const verdict = h('p', 'verdict hidden');
   const status = field(t('forms.death.zgloszenie.statusLabel'), t('forms.death.zgloszenie.statusOpen'));
@@ -69,7 +71,7 @@ export function createDeathForms(root: HTMLElement): DeathForms {
   );
 
   // ---- the slip ----
-  const slip = h('div', 'sheet slip hidden');
+  const slip = h('div', 'sheet slip with-art hidden');
   const slipTitle = h('h2');
   const slipLead = h('p', 'lead');
   const slipBody = h('p', 'body');
@@ -93,6 +95,13 @@ export function createDeathForms(root: HTMLElement): DeathForms {
   let onSlip: () => void = () => undefined;
   slipBtn.addEventListener('click', () => onSlip());
 
+  /** The picture of what became of the applicant, on the left of the form. */
+  const picture = (sheet: HTMLElement, kind: DeathArt): void => {
+    sheet.querySelector('.death-art')?.remove();
+    const id = hero();
+    if (id) deathArt(sheet, kind, id);
+  };
+
   return {
     showZgloszenie(kills, onEnd) {
       cancel();
@@ -103,6 +112,7 @@ export function createDeathForms(root: HTMLElement): DeathForms {
         document.createTextNode(`${t('forms.death.zgloszenie.verdict')} ${t('forms.death.zgloszenie.kills', { count: kills })} ${t('forms.death.zgloszenie.closed')}`),
       );
       ticket.classList.remove('hidden');
+      picture(ticket, 'zgloszenie');
       let shown = '';
       let stamped = false;
       cancel = tween(
@@ -117,7 +127,7 @@ export function createDeathForms(root: HTMLElement): DeathForms {
           if (p >= 0.8 && !stamped) {
             stamped = true;
             status.value.textContent = t('forms.death.zgloszenie.statusClosed');
-            stamp(t('forms.death.zgloszenie.stamp'), ticket.clientWidth / 2, ticket.clientHeight * 0.74, { parent: ticketG, ttl: Infinity, rotation: -8, fontSize: 24 });
+            stamp(t('forms.death.zgloszenie.stamp'), verdict.offsetLeft + verdict.offsetWidth / 2, Math.min(ticket.clientHeight - 34, verdict.offsetTop + verdict.offsetHeight + 34), { parent: ticketG, ttl: Infinity, rotation: -8, fontSize: 24 });
           }
         },
         { done: () => onEnd() },
@@ -132,8 +142,9 @@ export function createDeathForms(root: HTMLElement): DeathForms {
       slipBtn.textContent = t(`forms.death.${kind}.go`);
       onSlip = onClose;
       slip.classList.remove('hidden');
+      picture(slip, kind);
       if (kind === 'zawieszenie') {
-        tween(1, () => undefined, { delay: 200, done: () => stamp(t('forms.death.zawieszenie.stamp'), slip.clientWidth / 2, room.offsetTop + room.offsetHeight / 2, { parent: slipG, ttl: Infinity, rotation: -7, fontSize: 18 }) });
+        tween(1, () => undefined, { delay: 200, done: () => stamp(t('forms.death.zawieszenie.stamp'), room.offsetLeft + room.offsetWidth / 2, room.offsetTop + room.offsetHeight / 2, { parent: slipG, ttl: Infinity, rotation: -7, fontSize: 18 }) });
       }
     },
     hide() {

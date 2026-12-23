@@ -48,7 +48,7 @@ export interface HeroLayer {
 export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
   const { bus, views, input } = deps;
   const update = createUpdateForm(deps.root);
-  const death = createDeathForms(deps.root);
+  const death = createDeathForms(deps.root, () => deps.getState()?.player.heroId ?? null);
   let forced: DeathOutcome | null = null;
 
   const resume = (s: RunState): void => {
