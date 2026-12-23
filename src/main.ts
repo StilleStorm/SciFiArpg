@@ -22,6 +22,7 @@ import { markRewritten, nextTicketNumber } from './save/history';
 import { bugDump, copyText, deviceInfo, requestPersistence } from './save/export';
 import { loadMeta, saveMeta, type Settings } from './save/save';
 import { installTestHook } from './testHook';
+import './ui/poster.css'; // last: it dresses what the other sheets lay out
 import './world/planets'; // planet modules register clerks, tickets, locations and boss variants
 import { createBaza } from './ui/baza';
 import { createBoard, type BoardQuests } from './ui/board';
@@ -53,9 +54,13 @@ import { openCard, type CardHandle } from './ui/cards';
 import { createTicket } from './ui/ticket';
 import { openStops, type StopsSheet } from './ui/stops';
 import { campaignViewOf, cardToShow, markShown, type CampaignView, type CardKind } from './ui/ticketModel';
-import { bindCampaign, clampPriority, clearReopened, cloneCampaign, defaultPlan, DEFAULT_PRIORITY, extraPlan, newCampaign, noCardsSeen, toCampaign, travelPlan, type CampaignState, type PriorityId, type TicketPlan } from './world/campaign';
+import { bindCampaign, clampPriority, planetDef, clearReopened, cloneCampaign, defaultPlan, DEFAULT_PRIORITY, extraPlan, newCampaign, noCardsSeen, toCampaign, travelPlan, type CampaignState, type PriorityId, type TicketPlan } from './world/campaign';
 import { createTitle } from './ui/title';
-import { acceptTicket } from './world/base';
+import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
+import { createBaseMenu } from './ui/baseMenu';
+import { createProtocol } from './ui/protocol';
+import { bindDispute } from './render/dispute';
+import { startDodge } from './systems/dodge';
 import { npcAt } from './world/npc';
 import { bindContent } from './world/content';
 import { bindQuests, cloneQuests, completeQuest, dropQuest, questPlanet, questsOf, takeQuest, visitClerk, questById } from './world/quests';
@@ -196,7 +201,30 @@ installKeys({
   inventory: () => bus.emit('inventory'),
   tunnel: () => void openTunnelNow(),
   potw: () => void (game.state && useHeld(game.state, bus)),
+  dodge: () => void (game.state && startDodge(game.state, bus)),
+  inBase: () => screen === 'baza' && sheetKind === null && !cardUi && game.state?.phase === 'base' && !game.state.modal,
+  base: (what) => {
+    if (what === 'go') return setOut();
+    const id = STATIONS_IN_ORDER[what];
+    if (id) bus.emit('station:opened', { station: id });
+  },
 });
+/** The red button of the base menu: out of the base at once, as walking into the exit does. */
+function setOut(): void {
+  const s = game.state;
+  if (screen === 'baza' && s && sheetKind === null) leaveBase(s, bus);
+}
+const baseMenu = createBaseMenu(stage.ui, bus, () => setOut());
+/** The menu shows in the base while no sheet covers it: where the exit leads, and what waits on the board and in the paczkomat. */
+function syncBaseMenu(): void {
+  const s = game.state;
+  const on = screen === 'baza' && s?.phase === 'base' && !s.turning;
+  baseMenu.show(on);
+  stage.ui.classList.toggle('in-base', on);
+  if (!on || !s) return;
+  const to = t(planetDef(questPlanet(s)).nameKey);
+  baseMenu.update(s.pageIndex > 0 ? `${to}, ${t('screens.base.menu.page', { page: s.pageIndex + 1 })}` : to, {});
+}
 const ticket = createTicket(stage.ui, {
   onAccept: (priority) => acceptNow(priority),
   onTravel: (planet, priority) => takePlan((c, seed) => travelPlan(c, planet, priority, seed), priority),
@@ -633,6 +661,10 @@ bindFx(
   () => keepOutBlocks(camera),
   () => game.state?.player ?? null,
 );
+const dispute = bindDispute(bus, { layer: () => stage.fx, camera, views: game.views, getState: () => game.state });
+createProtocol(stage.ui, bus);
+bus.on('dodge', () => void (game.state && startDodge(game.state, bus)));
+bus.on('dispute:answer', () => loop.freeze(70)); // the blow of an argument is felt
 bindPageTurn(bus, { stage, camera, views: game.views, getState: () => game.state, bounds });
 bindRunEvents(bus, () => game.state);
 bindGates(bus, () => game.state); // a boss of a gated page opens it (world/gate.ts)
@@ -716,8 +748,10 @@ const loop = createLoop({
     tickTweens(dt * 1000);
     wobble.tick(dt * 1000);
     game.render(dt);
+    dispute.frame();
     audio.frame();
     if (live() && game.state) hud.update(game.state);
+    syncBaseMenu();
   },
 });
 

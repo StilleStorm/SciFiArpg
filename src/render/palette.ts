@@ -16,7 +16,7 @@ export const ARG_CLASS: Record<DamageType, string> = { mechaniczny: 'arg-mech', 
  */
 export const ARG_SIGN: Record<DamageType, string> = {
   mechaniczny: 'M-6.5-3.4H2.6L5.6-6.2V1.2L2.6-1.2H-6.5ZM-2.8-1.2V7',
-  regulaminowy: 'M4-4.6C3.2-8-4-7.8-3.8-4.2C-3.6-1 4-1.4 4 2C4 4.6-0.4 4.4-1.6 3.2M-4 4.6C-3.2 8 4 7.8 3.8 4.2C3.6 1-4 1.4-4-2C-4-4.6 0.4-4.4 1.6-3.2',
+  regulaminowy: 'M3.6-7.2C2-9.6-3.6-9-3.6-5.8C-3.6-2.6 4.6-2.8 4.6 0.8C4.6 2.6 3.4 3.4 2.4 3.6M-3.6 7.2C-2 9.6 3.6 9 3.6 5.8C3.6 2.6-4.6 2.8-4.6-0.8C-4.6-2.6-3.4-3.4-2.4-3.6',
   egzystencjalny: 'M-4-3.6C-3.8-8.2 4.4-8 4.2-3.4C4-0.2 0-0.4 0 3M0 6.9V7',
 };
 
@@ -52,12 +52,11 @@ export function hueOf(sheet: Sheet, seed: number): string {
 }
 
 /** Paint the sheet's tones on the page layer; the night edition mixes them down in CSS. */
-export function laySheet(layer: SVGElement, location: LocationType | undefined): Sheet {
+export function laySheet(location: LocationType | undefined): Sheet {
   const s = sheetOf(location);
   const root = document.documentElement.style;
   root.setProperty('--ground-day', s.ground);
   root.setProperty('--shade-day', s.shade);
-  void layer;
   return s;
 }
 

@@ -13,7 +13,7 @@ import { drawPage } from './render/obstacles';
 import { drawBase, type BaseView } from './render/stations';
 import { questPlanet } from './world/quests';
 import { freeViewRect, headerFrame, keepOutBlocks, viewZoom } from './render/camera';
-import { stationAt } from './world/base';
+import { BASE_H, BASE_W, stationAt } from './world/base';
 import { onPageEntered } from './world/laws';
 import { baseHeaderFor, headerFor, tapKiosk } from './world/pageTurn';
 import { tapGateFigure } from './world/gate';
@@ -146,6 +146,9 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       stage.world.replaceChildren();
       stage.fx.replaceChildren();
       fitBounds(s.page);
+      camera.least = s.phase === 'base' ? BASE_H + 30 : 0;
+      camera.leastW = s.phase === 'base' ? BASE_W + 20 : 0;
+      camera.resize();
       camera.snap(s.player.x, s.player.y);
       camera.apply();
       drawRunPage(s);
@@ -160,6 +163,9 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       stage.world.replaceChildren(); // a struck figure still drying from the last stage must not stay over the new page (S28c)
       stage.fx.replaceChildren();
       fitBounds(s.page);
+      camera.least = s.phase === 'base' ? BASE_H + 30 : 0;
+      camera.leastW = s.phase === 'base' ? BASE_W + 20 : 0; // the base shows its whole street
+      camera.resize();
       if (s.phase === 'base' && s.base) {
         // The base page of the planet: stations, no enemies, an open exit. The run starts when the exit is walked through.
         camera.snap(s.player.x, s.player.y);
@@ -308,7 +314,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       return;
     }
     if (focus && p.focus !== undefined) {
-      p.target = Math.hypot(focus.x - p.x, focus.y - p.y) > p.attackRange * 0.85 ? { x: focus.x, y: focus.y } : null;
+      p.target = Math.hypot(focus.x - p.x, focus.y - p.y) > Math.max(62, p.attackRange * 0.85) ? { x: focus.x, y: focus.y } : null;
       return;
     }
     if (m) p.target = camera.screenToWorld(m.x, m.y);

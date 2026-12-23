@@ -1,3 +1,4 @@
+import type { Dodge } from '../systems/dodge';
 import type { Claim } from '../combat/claims';
 import type { DamageType, Stats } from '../combat/damage';
 import type { Status } from '../combat/status';
@@ -101,6 +102,8 @@ export interface Player extends Fighter {
   hurtAt?: number;
   /** S17: worn set pieces per set that count (items/stats.ts recomputeStats; items/sets.ts). Absent = none. Never saved. */
   sets?: Partial<Record<SetId, number>>;
+  /** The side-step in progress or cooling down (systems/dodge.ts). */
+  dodge?: Dodge;
   /** S17: walking speed factor from worn sets (1 = none); systems/movement.ts multiplies by it. Never saved. */
   gearSpeed?: number;
   /** S17: what the worn uniques give the hero's skills (items/uniques.ts grantsOf; heroes/grants.ts reads it). Never saved. */
@@ -108,6 +111,8 @@ export interface Player extends Fighter {
 }
 
 export interface Enemy extends Fighter {
+  /** Seconds until the blow it is raising falls (systems/combat.ts `enemiesAttack`); absent when it raises none. */
+  windup?: number;
   kind: 'enemy';
   /** The pack of a page of zones (world/levelSpawn.ts, 1..n per page): a pack wakes together (systems/dormancy.ts). */
   pack?: number;

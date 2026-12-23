@@ -21,6 +21,8 @@ export interface Hud {
 }
 
 const LINE_Y = 6;
+/** Under this share of the racja the edge of the page warns in red. */
+export const LOW_RACJA = 0.3;
 /** A racja value longer than this many characters is typed smaller (and never wider than its line): `.racja .val.long` in style.css. */
 export const LONG_RACJA = 11;
 
@@ -241,7 +243,7 @@ export function createHud(
       if (aWidth > 0 && (aRatio !== cache.aRatio || aWidth !== cache.aWidth)) {
         cache.aRatio = aRatio;
         cache.aWidth = aWidth;
-        aSvg.setAttribute('viewBox', `0 0 ${aWidth} 10`);
+        aSvg.setAttribute('viewBox', `0 0 ${aWidth} 12`);
         const d = racjaPaths(aWidth, aRatio);
         aWhole.setAttribute('d', d.whole);
         aLeft.setAttribute('d', d.left);
@@ -251,8 +253,10 @@ export function createHud(
       const width = racja.blank.clientWidth;
       if (width > 0 && (ratio !== cache.ratio || width !== cache.width)) {
         cache.ratio = ratio;
+        const low = s.phase === 'run' && ratio < LOW_RACJA && ratio > 0;
+        root.classList.toggle('low-racja', low);
         cache.width = width;
-        svg.setAttribute('viewBox', `0 0 ${width} 10`);
+        svg.setAttribute('viewBox', `0 0 ${width} 12`);
         const d = racjaPaths(width, ratio);
         whole.setAttribute('d', d.whole);
         left.setAttribute('d', d.left);

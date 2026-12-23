@@ -147,7 +147,6 @@ export interface Parts {
   foam: SVGGElement | null;
   caption: SVGTextElement | null;
   /** The stain; it is counter-mirrored when the figure faces left, so it does not jump sideways on a turn. */
-  wash: SVGGElement | null;
   heroId: HeroId;
   scale: number;
   /** Nalesnik: the rim stroke (thicker when rounded) and the state of the roll. */

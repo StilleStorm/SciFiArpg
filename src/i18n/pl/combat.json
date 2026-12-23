@@ -19,5 +19,52 @@
     "offTopic": "Odpowiedź nie na temat.",
     "stamp": "odpowiedziano",
     "label": "Odpowiedzi na komentarz"
+  },
+  "dispute": {
+    "miss": {
+      "mechaniczny": {
+        "0": "Dokręcono. Nikt o to nie wnosił.",
+        "1": "Śruby się zgadzają. Nie o śruby chodziło.",
+        "2": "Argument trafił w obudowę. Sprawa leży w aktach.",
+        "3": "Młotek przyjęto do wiadomości.",
+        "4": "Zbadano mechanizm. Spór toczy się obok."
+      },
+      "regulaminowy": {
+        "0": "Termin zachowano. Tematu nie.",
+        "1": "Przepis odczytano na głos. Nikt nie wstał.",
+        "2": "Paragraf słuszny. Adresat niewłaściwy.",
+        "3": "Sprzeciw złożono w niewłaściwym okienku.",
+        "4": "Powołano się na punkt 7. Nikt go nie łamał."
+      },
+      "egzystencjalny": {
+        "0": "Zapytano o sens. Obecni spojrzeli w podłogę.",
+        "1": "Byt podważono. Byt nie był stroną.",
+        "2": "Zwątpiono w coś, czego nikt nie twierdził.",
+        "3": "Refleksję dołączono do akt cudzej sprawy.",
+        "4": "Zadumano się. Przeciwnicy skorzystali z przerwy."
+      }
+    },
+    "streak": {
+      "3": "Zasadne",
+      "5": "Zasadne seryjnie",
+      "8": "Bez odwołania",
+      "12": "Racja stanu",
+      "20": "Dyskusję zamknięto"
+    },
+    "low": {
+      "0": "Racja na wyczerpaniu. Przygotowano druk przeprosin.",
+      "1": "Stanowisko utrzymuje się siłą przyzwyczajenia.",
+      "2": "Przeciwnicy zaczynają mówić rozsądnie. To zły znak.",
+      "3": "Racji zostało na jedno zdanie. Najlepiej krótkie."
+    },
+    "dodge": {
+      "0": "Temat zmieniono w porę",
+      "1": "Trafiono w poprzedni temat",
+      "2": "Zarzut pozostał bez adresata",
+      "3": "Tymczasem pogoda umiarkowana",
+      "4": "Uwagę odnotowano obok",
+      "5": "Wracając do czego innego"
+    },
+    "row": "na temat × {n}"
   }
 }

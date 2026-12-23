@@ -24,7 +24,8 @@
     "stamp": "Zgłoszenie przyjęto",
     "start": "Rozpocznij",
     "footer": "Szacowany czas rozpatrzenia: 12 minut.",
-    "done": "Zgłoszeń zamkniętych: {count}"
+    "done": "Zgłoszeń zamkniętych: {count}",
+    "moon": "zał. nr 1"
   },
   "pads": {
     "skill1": "Zarzut",
@@ -32,7 +33,10 @@
     "skill3": "Sprostowanie",
     "inventory": "Załączniki",
     "ultimate": "Ostateczny",
-    "ultimateLabel": "Argument ostateczny"
+    "ultimateLabel": "Argument ostateczny",
+    "dodge": "Unik",
+    "dodgeLabel": "Unik od tematu",
+    "space": "Spacja"
   },
   "ink": {
     "struck": "skreślono",

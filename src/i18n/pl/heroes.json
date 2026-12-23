@@ -16,7 +16,8 @@
     "next": "Następny",
     "auto": "Atak podstawowy",
     "skills": "Umiejętności",
-    "quirk": "Cecha"
+    "quirk": "Cecha",
+    "fieldRule": "Rodzaj argumentu nadaje pole, na którym leży umiejętność: młotek, paragraf albo znak zapytania. Chyba że paragraf stanowi inaczej."
   },
   "silenced": "wyciszony",
   "copy": {

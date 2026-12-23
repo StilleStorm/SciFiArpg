@@ -1,11 +1,10 @@
 /** PROFIL UZYTKOWNIKA: one printed profile per hero. The photo is a drawing, the verification is crossed out. */
-import { createRng } from '../core/rng';
 import { DEFAULT_HERO_ID, HEROES, heroDef, type HeroDef, type HeroId } from '../heroes';
 import { noteChosen } from '../heroes/chosen';
 import { t } from '../i18n';
 import { drawIn } from '../render/ink';
 import { buildHeroFigure } from '../render/heroFigures';
-import { el, wobblyLine } from '../render/svg';
+import { el } from '../render/svg';
 import { emptyCharacter } from '../save/character';
 import { loadMeta, saveMeta } from '../save/save';
 import { h } from './dom';
@@ -39,27 +38,7 @@ export interface ProfileOptions {
 
 let active: Profile | null = null;
 
-const pen = createRng(0x9f11);
 const SWIPE = 48;
-
-function frameFor(): SVGGElement {
-  const g = el('g', {});
-  const edge = (x1: number, y1: number, x2: number, y2: number): SVGPathElement => el('path', { d: wobblyLine(pen, x1, y1, x2, y2, 5, 0.7) });
-  g.append(
-    edge(-40, -52, 40, -52),
-    edge(40, -52, 40, 38),
-    edge(40, 38, -40, 38),
-    edge(-40, 38, -40, -52),
-    edge(-37, -49, 37.5, -49.5),
-    edge(37.5, -49.5, 37, 35),
-    edge(37, 35, -37.5, 35.5),
-    edge(-37.5, 35.5, -37, -49),
-  );
-  let d = '';
-  for (let x = -26; x <= 26; x += 5) d += `M${x} 25.5l-3 3.5`;
-  g.append(el('path', { d: `M-28 25H28${d}`, 'stroke-width': 0.7 }));
-  return g;
-}
 
 function arrow(dir: 1 | -1): SVGSVGElement {
   const svg = el('svg', { viewBox: '0 0 16 10', width: 16, height: 10, 'aria-hidden': 'true' });
@@ -67,6 +46,9 @@ function arrow(dir: 1 | -1): SVGSVGElement {
   svg.append(el('path', { d: dir > 0 ? 'M1 5H15M10 1L15 5L10 9' : 'M15 5H1M6 1L1 5L6 9' }));
   return svg;
 }
+
+/** The flat colour behind each hero's photo, in the order of the registry. */
+const HERO_HUES = ['#9fd0dc', '#f0b23e', '#e98e7e', '#b9cf98', '#c9a8d6'];
 
 /** Take the hero pick off the page, if it is up. */
 export function unmountProfile(): void {
@@ -97,9 +79,9 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
   const head = h('div', 'head');
   head.append(title, counter);
 
-  const avatar = el('svg', { class: 'avatar', viewBox: '-40 -52 80 90', 'aria-hidden': 'true' });
+  const avatar = el('svg', { class: 'avatar', viewBox: '-46 -56 92 96', 'aria-hidden': 'true' });
   const figureLayer = el('g', {});
-  avatar.append(frameFor(), figureLayer);
+  avatar.append(figureLayer);
 
   const side = h('div', 'side');
   side.append(h('div', '', t('heroes.profile.photo')), h('div', 'photo-note', t('heroes.profile.photoNote')));
@@ -179,7 +161,7 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
   const colA = h('div', 'pcol');
   colA.append(top, name, desc);
   const colB = h('div', 'pcol');
-  colB.append(autoLabel, autoText, skillsLabel, skills, quirkLabel, quirk);
+  colB.append(autoLabel, autoText, skillsLabel, h('p', 'pf-rule', t('heroes.profile.fieldRule')), skills, quirkLabel, quirk);
   body.append(colA, colB);
   const toRoster = h('button', 'link-btn pf-roster', t('screens.create.toRoster'));
   toRoster.type = 'button';
@@ -199,6 +181,7 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
 
   function render(): void {
     const def = heroes[index] ?? heroDef(DEFAULT_HERO_ID);
+    screen.style.setProperty('--hero-hue', HERO_HUES[index % HERO_HUES.length] ?? 'var(--mech)');
     counter.textContent = t('heroes.profile.number', { n: index + 1, total: heroes.length });
     figureLayer.replaceChildren();
     const fig = buildHeroFigure(def.id);
@@ -210,7 +193,7 @@ function buildProfile(root: HTMLElement, arg: ((heroId: HeroId) => void) | Profi
     skills.replaceChildren(
       ...def.skills.map((sk) => {
         const li = h('li');
-        li.append(h('span', 'sn', t(sk.nameKey)), h('span', 'st', t(`heroes.types.${sk.type}`)), h('span', 'sd', t(sk.descKey)));
+        li.append(h('span', 'sn', t(sk.nameKey)), h('span', 'sd', t(sk.descKey)));
         return li;
       }),
     );

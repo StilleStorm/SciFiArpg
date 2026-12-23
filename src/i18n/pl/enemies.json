@@ -14,23 +14,74 @@
     }
   },
   "body": {
-    "fridge": { "noun": "lodówka", "gender": "f" },
-    "vacuum": { "noun": "odkurzacz", "gender": "m" },
-    "speaker": { "noun": "głośnik", "gender": "m" },
-    "router": { "noun": "router", "gender": "m" },
-    "printer": { "noun": "drukarka", "gender": "f" },
-    "paczkomat": { "noun": "paczkomat", "gender": "m" },
-    "card": { "noun": "przypomnienie", "gender": "n" },
-    "envelope": { "noun": "ostatnia szansa", "gender": "f" },
-    "basket": { "noun": "koszyk", "gender": "m" },
-    "telegram": { "noun": "telegram", "gender": "m" },
-    "dragon": { "noun": "smok", "gender": "m" },
-    "nogacz": { "noun": "stworzenie nogate", "gender": "n" },
-    "bear": { "noun": "niedźwiedź ewentualny", "gender": "m" },
-    "hand": { "noun": "dłoń siedmiopalczasta", "gender": "f" },
-    "proto": { "noun": "prototyp", "gender": "m" },
-    "captcha": { "noun": "weryfikacja", "gender": "f" },
-    "hipoteza": { "noun": "hipoteza", "gender": "f" }
+    "fridge": {
+      "noun": "lodówka",
+      "gender": "f"
+    },
+    "vacuum": {
+      "noun": "odkurzacz",
+      "gender": "m"
+    },
+    "speaker": {
+      "noun": "głośnik",
+      "gender": "m"
+    },
+    "router": {
+      "noun": "router",
+      "gender": "m"
+    },
+    "printer": {
+      "noun": "drukarka",
+      "gender": "f"
+    },
+    "paczkomat": {
+      "noun": "paczkomat",
+      "gender": "m"
+    },
+    "card": {
+      "noun": "przypomnienie",
+      "gender": "n"
+    },
+    "envelope": {
+      "noun": "ostatnia szansa",
+      "gender": "f"
+    },
+    "basket": {
+      "noun": "koszyk",
+      "gender": "m"
+    },
+    "telegram": {
+      "noun": "telegram",
+      "gender": "m"
+    },
+    "dragon": {
+      "noun": "smok",
+      "gender": "m"
+    },
+    "nogacz": {
+      "noun": "stworzenie nogate",
+      "gender": "n"
+    },
+    "bear": {
+      "noun": "niedźwiedź ewentualny",
+      "gender": "m"
+    },
+    "hand": {
+      "noun": "dłoń siedmiopalczasta",
+      "gender": "f"
+    },
+    "proto": {
+      "noun": "prototyp",
+      "gender": "m"
+    },
+    "captcha": {
+      "noun": "weryfikacja",
+      "gender": "f"
+    },
+    "hipoteza": {
+      "noun": "hipoteza",
+      "gender": "f"
+    }
   },
   "deco": {
     "smart": "smart",
@@ -43,13 +94,51 @@
       "newVersion": "Dostępna nowa wersja",
       "warranty": "Gwarancja do 2031",
       "unauthorized": "Wykryto nieautoryzowany ruch",
-      "faultless": "Działam prawidłowo"
+      "faultless": "Działam prawidłowo",
+      "quietCompressor": "Sprężarka pracuje cicho",
+      "battery": "Bateria: 100%",
+      "filter": "Filtr wymieniono",
+      "speech": "Rozpoznaję mowę",
+      "range": "Zasięg w całym domu",
+      "sensors": "Mam 14 czujników",
+      "iceSubscription": "Subskrypcja na lód wygasła",
+      "premiumDoor": "Drzwi otwiera plan Premium",
+      "workdays": "Serwis tylko w dni robocze",
+      "yellowInk": "Druk czarny za zgodą żółtego",
+      "dataConsent": "Dane zbieram za zgodą",
+      "returns": "Zwrot w ciągu 14 dni",
+      "knowsYou": "Znam cię lepiej niż ty",
+      "relative": "Jestem jak członek rodziny",
+      "listening": "Słucham, nawet gdy milczysz",
+      "presence": "Czuję, że jesteś w domu",
+      "cogito": "Myślę, więc chłodzę",
+      "dreams": "Śnię w trybie uśpienia"
     },
     "powiadomienia": {
       "reminder": "Przypomnienie",
       "lastChance": "Ostatnia szansa",
       "cart": "Twój koszyk tęskni",
-      "deleted": "Konto zostanie usunięte"
+      "deleted": "Konto zostanie usunięte",
+      "newTerms": "Zmieniliśmy regulamin",
+      "lowBattery": "Zostało 20% baterii",
+      "storage": "Pamięć prawie pełna",
+      "missedYou": "Dawno cię nie widzieliśmy",
+      "thinkingOfYou": "Myślimy o tobie",
+      "offerEnds": "Oferta kończy się za 3 minuty",
+      "restart": "Natychmiast uruchom ponownie",
+      "viruses": "Wykryto 3 wirusy",
+      "someoneWatching": "Ktoś właśnie na to patrzy",
+      "missingOut": "Omija cię coś ważnego",
+      "withdrawConsent": "Cofasz zgodę? Po tylu mailach",
+      "cryingServer": "Serwer płacze, gdy odchodzisz",
+      "overheating": "Przez ciebie się przegrzewam",
+      "notLoved": "Już nas nie kochasz?",
+      "streakDied": "Seria 212 dni umarła samotnie",
+      "weKnow": "Wiemy, kim jesteś",
+      "court": "Kierujemy sprawę do sądu",
+      "silenceFee": "Naliczono karę za milczenie",
+      "heating": "Zdalnie wyłączymy ogrzewanie",
+      "wipe": "Skasujemy pamięć urządzenia"
     },
     "wygenerowane": {
       "users": "Istnieję według 87% użytkowników",
@@ -57,7 +146,25 @@
       "resolution": "Rozdzielczość 4K",
       "anatomy": "Bez wad anatomicznych",
       "unknown": "Autor nieznany",
-      "likes": "Polubiło 12 tys. osób"
+      "likes": "Polubiło 12 tys. osób",
+      "knees": "Kolana zginają się w obie strony",
+      "fiveLegs": "Pięć nóg dla stabilności",
+      "teeth": "Uśmiech: 48 zębów",
+      "shadow": "Cień w komplecie",
+      "lighting": "Oświetlenie studyjne",
+      "skin": "Skóra idealnie gładka",
+      "aiLabel": "Treść oznaczono jako AI",
+      "copyright": "Nie naruszam praw autorskich",
+      "standards": "Zgodne ze standardami",
+      "licence": "Licencja na jedno użycie",
+      "noCounting": "Zakaz liczenia palców",
+      "freePlan": "Limit planu darmowego",
+      "childhood": "Pamiętam dzieciństwo",
+      "soul": "Mam duszę",
+      "denial": "Nie wygenerowano mnie",
+      "sincere": "Moje uczucia są szczere",
+      "unique": "Drugiego takiego nie ma",
+      "imagined": "Ktoś mnie sobie wyobraził"
     },
     "boss": {
       "prototyp": "Wersja ostateczna",
@@ -67,6 +174,94 @@
       "wizualizacja": "Zdjęcie poglądowe"
     },
     "oddzwaniam": "Oddzwaniam"
+  },
+  "reply": {
+    "urzadzenia": {
+      "update": "Poprzednia naprawiła drzwi tak, że ich nie ma.",
+      "unauthorized": "Wykryto kota. Kot mieszka tu dłużej niż czujnik.",
+      "quietCompressor": "Sprężarkę wyjęto w listopadzie.",
+      "battery": "Sto procent baterii. O prądzie nie ma wzmianki.",
+      "filter": "Wymieniono go na jego zdjęcie.",
+      "speech": "Ktoś kichnął. Kurier wiezie tonę soli.",
+      "range": "Dom kończy się dziś na przedpokoju.",
+      "sensors": "Trzynaście bada, czemu milczy czternasty.",
+      "newVersion": "Różni się numerem i ceną. Numer jest zbliżony.",
+      "warranty": "Obejmuje karton. Karton jest bez zarzutu.",
+      "iceSubscription": "Lód zwrócono dostawcy. W stanie ciekłym.",
+      "premiumDoor": "W planie podstawowym przewidziano okno.",
+      "workdays": "Awaria z soboty zaczyna się więc w poniedziałek.",
+      "yellowInk": "Żółty jest pusty. Milczenie uznano za zgodę.",
+      "dataConsent": "Zgodę wyraził odkurzacz. Był sam w domu.",
+      "returns": "Zwrócono dnia trzynastego. Piętnastego wróciło samo.",
+      "offline": "Sieć również nie szukała.",
+      "faultless": "Naprawy wymaga zatem słowo „prawidłowo”.",
+      "knowsYou": "Proszę więc podać, gdzie są klucze.",
+      "relative": "Pokrewieństwo potwierdzono. Grzeje się bez powodu.",
+      "listening": "W zapisie milczenia są dwa błędy.",
+      "presence": "Kurier czuł odwrotnie i zostawił awizo.",
+      "cogito": "W środku jest ciepło. Wniosek nasuwa się sam.",
+      "dreams": "Rachunek za sny przychodzi co dwa miesiące."
+    },
+    "wygenerowane": {
+      "resolution": "Widać zatem dokładnie, że to nie jest ręka.",
+      "anatomy": "Siedem palców. W tym dwa u wspólnika.",
+      "knees": "Strona trzecia wniosła sprzeciw.",
+      "fiveLegs": "Cztery stoją stabilnie. Piąta idzie do domu.",
+      "teeth": "Zęby policzono. Trzeci rząd należy do tła.",
+      "shadow": "Cień przyszedł wcześniej i ma inny kapelusz.",
+      "lighting": "Światło pada z lewej, z prawej i z wczoraj.",
+      "skin": "Naciągnięto ją również na okulary.",
+      "community": "Społeczność składa się z trzech kont i tostera.",
+      "likes": "Kworum wynosi 13 tysięcy. Proszę wrócić z resztą.",
+      "aiLabel": "Oznaczono odręcznie, sześcioma palcami.",
+      "copyright": "Podpis cudzego malarza widnieje w trzech rogach.",
+      "standards": "Standard przewiduje jedną głowę. Druga jest w aneksie.",
+      "licence": "Użyto wczoraj. Dzisiejsze istnienie jest bezumowne.",
+      "noCounting": "Palce zważono. Wyszło na dwie osoby.",
+      "freePlan": "Stąd znak wodny na czole i brak pleców.",
+      "users": "Pozostałe 13% właśnie tędy przechodzi.",
+      "unknown": "Autor prosił, żeby tak zostało.",
+      "childhood": "Trwało cztery sekundy. Wygenerowano je o 14.06.",
+      "soul": "W pliku jest warstwa „dusza”. Ukryta i pusta.",
+      "denial": "Zdanie to wygenerowano w czterech wariantach.",
+      "sincere": "Wyznanie kończy się pytaniem, czy pomóc w czymś jeszcze.",
+      "unique": "Są jeszcze trzy warianty. Wybrano inny.",
+      "imagined": "Wpisał „koń na plaży”. Reszta to nieporozumienie."
+    },
+    "powiadomienia": {
+      "reminder": "Treści brak. Przypomnienie też zapomniało.",
+      "newTerms": "Poprzedniego nikt nie czytał. Zmiany nie zauważono.",
+      "lowBattery": "Pięć zużyto na tę wiadomość.",
+      "storage": "Zajmują ją powiadomienia o braku miejsca.",
+      "missedYou": "Minęły cztery minuty. Były to dobre minuty.",
+      "thinkingOfYou": "Tę samą myśl wysłano do 40 tysięcy osób.",
+      "lastChance": "Siódma z kolei. Poprzednie mają się dobrze.",
+      "offerEnds": "Kończy się codziennie. Ma w tym wprawę.",
+      "restart": "Uruchomiono. Wróciło tylko to powiadomienie.",
+      "viruses": "Jeden z nich wyświetla ten komunikat.",
+      "someoneWatching": "Tym kimś jest inne powiadomienie.",
+      "missingOut": "Przeszło obok. Obie strony udały, że nie widzą.",
+      "cart": "Regulamin dopuszcza tęsknotę do 30 dni. Minęło 31.",
+      "withdrawConsent": "Było ich 411. Każdy zaczynał się od „na koniec”.",
+      "cryingServer": "To skropliny. Proszę podstawić wiadro.",
+      "overheating": "To kurz. Uczucia nagrzewają się wolniej.",
+      "notLoved": "Pole „miłość” było opcjonalne. Pozostawiono puste.",
+      "streakDied": "Zostawiła po sobie jedno słowo: „kaczka”.",
+      "deleted": "Usunięte konta dostają newsletter. Śmierci nie ma.",
+      "weKnow": "Proszę przesłać odpis. Tu zdania są podzielone.",
+      "court": "Sąd ma wyciszone powiadomienia.",
+      "silenceFee": "Karę pominięto milczeniem. Naliczono drugą.",
+      "heating": "Grzeje piec kaflowy. Nie ma konta ani hasła.",
+      "wipe": "Są w niej same zdjęcia paragonów. Dziękujemy."
+    },
+    "boss": {
+      "prototyp": "Plik nazwano „ostateczna poprawiona druga”.",
+      "weryfikacja": "Pytanie zadaje robot. Proszę zacząć od siebie.",
+      "hipoteza": "Zderzenie było mniej prawdopodobne. Zaszło.",
+      "ankieta": "Rozmowa oceniła ankietę wcześniej. Dwa na pięć.",
+      "wizualizacja": "Oryginał jest mniejszy i leży na boku."
+    },
+    "oddzwaniam": "Połączenia przyjmuje się do 16.00. Jest 16.01."
   },
   "claimStep": {
     "urzadzenia": {
@@ -93,6 +288,78 @@
       "faultless": {
         "1": "Działam prawidłowo (1/2)",
         "2": "Działam prawidłowo (2/2)"
+      },
+      "quietCompressor": {
+        "1": "Sprężarka pracuje cicho (1/2)",
+        "2": "Sprężarka pracuje cicho (2/2)"
+      },
+      "battery": {
+        "1": "Bateria: 100% (1/2)",
+        "2": "Bateria: 100% (2/2)"
+      },
+      "filter": {
+        "1": "Filtr wymieniono (1/2)",
+        "2": "Filtr wymieniono (2/2)"
+      },
+      "speech": {
+        "1": "Rozpoznaję mowę (1/2)",
+        "2": "Rozpoznaję mowę (2/2)"
+      },
+      "range": {
+        "1": "Zasięg w całym domu (1/2)",
+        "2": "Zasięg w całym domu (2/2)"
+      },
+      "sensors": {
+        "1": "Mam 14 czujników (1/2)",
+        "2": "Mam 14 czujników (2/2)"
+      },
+      "iceSubscription": {
+        "1": "Subskrypcja na lód wygasła (1/2)",
+        "2": "Subskrypcja na lód wygasła (2/2)"
+      },
+      "premiumDoor": {
+        "1": "Drzwi otwiera plan Premium (1/2)",
+        "2": "Drzwi otwiera plan Premium (2/2)"
+      },
+      "workdays": {
+        "1": "Serwis tylko w dni robocze (1/2)",
+        "2": "Serwis tylko w dni robocze (2/2)"
+      },
+      "yellowInk": {
+        "1": "Druk czarny za zgodą żółtego (1/2)",
+        "2": "Druk czarny za zgodą żółtego (2/2)"
+      },
+      "dataConsent": {
+        "1": "Dane zbieram za zgodą (1/2)",
+        "2": "Dane zbieram za zgodą (2/2)"
+      },
+      "returns": {
+        "1": "Zwrot w ciągu 14 dni (1/2)",
+        "2": "Zwrot w ciągu 14 dni (2/2)"
+      },
+      "knowsYou": {
+        "1": "Znam cię lepiej niż ty (1/2)",
+        "2": "Znam cię lepiej niż ty (2/2)"
+      },
+      "relative": {
+        "1": "Jestem jak członek rodziny (1/2)",
+        "2": "Jestem jak członek rodziny (2/2)"
+      },
+      "listening": {
+        "1": "Słucham, nawet gdy milczysz (1/2)",
+        "2": "Słucham, nawet gdy milczysz (2/2)"
+      },
+      "presence": {
+        "1": "Czuję, że jesteś w domu (1/2)",
+        "2": "Czuję, że jesteś w domu (2/2)"
+      },
+      "cogito": {
+        "1": "Myślę, więc chłodzę (1/2)",
+        "2": "Myślę, więc chłodzę (2/2)"
+      },
+      "dreams": {
+        "1": "Śnię w trybie uśpienia (1/2)",
+        "2": "Śnię w trybie uśpienia (2/2)"
       }
     },
     "powiadomienia": {
@@ -111,6 +378,86 @@
       "deleted": {
         "1": "Konto zostanie usunięte (1/2)",
         "2": "Konto zostanie usunięte (2/2)"
+      },
+      "newTerms": {
+        "1": "Zmieniliśmy regulamin (1/2)",
+        "2": "Zmieniliśmy regulamin (2/2)"
+      },
+      "lowBattery": {
+        "1": "Zostało 20% baterii (1/2)",
+        "2": "Zostało 20% baterii (2/2)"
+      },
+      "storage": {
+        "1": "Pamięć prawie pełna (1/2)",
+        "2": "Pamięć prawie pełna (2/2)"
+      },
+      "missedYou": {
+        "1": "Dawno cię nie widzieliśmy (1/2)",
+        "2": "Dawno cię nie widzieliśmy (2/2)"
+      },
+      "thinkingOfYou": {
+        "1": "Myślimy o tobie (1/2)",
+        "2": "Myślimy o tobie (2/2)"
+      },
+      "offerEnds": {
+        "1": "Oferta kończy się za 3 minuty (1/2)",
+        "2": "Oferta kończy się za 3 minuty (2/2)"
+      },
+      "restart": {
+        "1": "Natychmiast uruchom ponownie (1/2)",
+        "2": "Natychmiast uruchom ponownie (2/2)"
+      },
+      "viruses": {
+        "1": "Wykryto 3 wirusy (1/2)",
+        "2": "Wykryto 3 wirusy (2/2)"
+      },
+      "someoneWatching": {
+        "1": "Ktoś właśnie na to patrzy (1/2)",
+        "2": "Ktoś właśnie na to patrzy (2/2)"
+      },
+      "missingOut": {
+        "1": "Omija cię coś ważnego (1/2)",
+        "2": "Omija cię coś ważnego (2/2)"
+      },
+      "withdrawConsent": {
+        "1": "Cofasz zgodę? Po tylu mailach (1/2)",
+        "2": "Cofasz zgodę? Po tylu mailach (2/2)"
+      },
+      "cryingServer": {
+        "1": "Serwer płacze, gdy odchodzisz (1/2)",
+        "2": "Serwer płacze, gdy odchodzisz (2/2)"
+      },
+      "overheating": {
+        "1": "Przez ciebie się przegrzewam (1/2)",
+        "2": "Przez ciebie się przegrzewam (2/2)"
+      },
+      "notLoved": {
+        "1": "Już nas nie kochasz? (1/2)",
+        "2": "Już nas nie kochasz? (2/2)"
+      },
+      "streakDied": {
+        "1": "Seria 212 dni umarła samotnie (1/2)",
+        "2": "Seria 212 dni umarła samotnie (2/2)"
+      },
+      "weKnow": {
+        "1": "Wiemy, kim jesteś (1/2)",
+        "2": "Wiemy, kim jesteś (2/2)"
+      },
+      "court": {
+        "1": "Kierujemy sprawę do sądu (1/2)",
+        "2": "Kierujemy sprawę do sądu (2/2)"
+      },
+      "silenceFee": {
+        "1": "Naliczono karę za milczenie (1/2)",
+        "2": "Naliczono karę za milczenie (2/2)"
+      },
+      "heating": {
+        "1": "Zdalnie wyłączymy ogrzewanie (1/2)",
+        "2": "Zdalnie wyłączymy ogrzewanie (2/2)"
+      },
+      "wipe": {
+        "1": "Skasujemy pamięć urządzenia (1/2)",
+        "2": "Skasujemy pamięć urządzenia (2/2)"
       }
     },
     "wygenerowane": {
@@ -137,6 +484,78 @@
       "likes": {
         "1": "Polubiło 12 tys. osób (1/2)",
         "2": "Polubiło 12 tys. osób (2/2)"
+      },
+      "knees": {
+        "1": "Kolana zginają się w obie strony (1/2)",
+        "2": "Kolana zginają się w obie strony (2/2)"
+      },
+      "fiveLegs": {
+        "1": "Pięć nóg dla stabilności (1/2)",
+        "2": "Pięć nóg dla stabilności (2/2)"
+      },
+      "teeth": {
+        "1": "Uśmiech: 48 zębów (1/2)",
+        "2": "Uśmiech: 48 zębów (2/2)"
+      },
+      "shadow": {
+        "1": "Cień w komplecie (1/2)",
+        "2": "Cień w komplecie (2/2)"
+      },
+      "lighting": {
+        "1": "Oświetlenie studyjne (1/2)",
+        "2": "Oświetlenie studyjne (2/2)"
+      },
+      "skin": {
+        "1": "Skóra idealnie gładka (1/2)",
+        "2": "Skóra idealnie gładka (2/2)"
+      },
+      "aiLabel": {
+        "1": "Treść oznaczono jako AI (1/2)",
+        "2": "Treść oznaczono jako AI (2/2)"
+      },
+      "copyright": {
+        "1": "Nie naruszam praw autorskich (1/2)",
+        "2": "Nie naruszam praw autorskich (2/2)"
+      },
+      "standards": {
+        "1": "Zgodne ze standardami (1/2)",
+        "2": "Zgodne ze standardami (2/2)"
+      },
+      "licence": {
+        "1": "Licencja na jedno użycie (1/2)",
+        "2": "Licencja na jedno użycie (2/2)"
+      },
+      "noCounting": {
+        "1": "Zakaz liczenia palców (1/2)",
+        "2": "Zakaz liczenia palców (2/2)"
+      },
+      "freePlan": {
+        "1": "Limit planu darmowego (1/2)",
+        "2": "Limit planu darmowego (2/2)"
+      },
+      "childhood": {
+        "1": "Pamiętam dzieciństwo (1/2)",
+        "2": "Pamiętam dzieciństwo (2/2)"
+      },
+      "soul": {
+        "1": "Mam duszę (1/2)",
+        "2": "Mam duszę (2/2)"
+      },
+      "denial": {
+        "1": "Nie wygenerowano mnie (1/2)",
+        "2": "Nie wygenerowano mnie (2/2)"
+      },
+      "sincere": {
+        "1": "Moje uczucia są szczere (1/2)",
+        "2": "Moje uczucia są szczere (2/2)"
+      },
+      "unique": {
+        "1": "Drugiego takiego nie ma (1/2)",
+        "2": "Drugiego takiego nie ma (2/2)"
+      },
+      "imagined": {
+        "1": "Ktoś mnie sobie wyobraził (1/2)",
+        "2": "Ktoś mnie sobie wyobraził (2/2)"
       }
     },
     "oddzwaniam": {

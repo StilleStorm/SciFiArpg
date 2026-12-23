@@ -11,7 +11,7 @@ import { createRng, type Rng } from '../core/rng';
 import { type Vec } from '../core/vec';
 import { t } from '../i18n';
 import { FOLD, type Page } from '../world/pages';
-import { LABEL_DY, LABEL_H_PX, LABEL_PX, labelText, type BaseProp, type Station, type TappableStation } from '../world/base';
+import { BRIEF_ZOOM, LABEL_DY, LABEL_H_PX, STATION_BOX, LABEL_PX, LABEL_SUB_CHAR_PX, LABEL_CHAR_PX, labelSub, labelText, ROAD, type BaseProp, type Station, type TappableStation } from '../world/base';
 import { npcAt } from '../world/npc';
 import type { RunState } from '../world/run';
 import { viewZoom } from './camera';
@@ -21,7 +21,7 @@ import { plateSize, plateWidth } from './plates';
 import { drawStopBoard } from './stop';
 import { drawHeader, drawPage, type PageHeader } from './obstacles';
 import { dotPath, el, n2, polyline, wobblyCircle, wobblyLine } from './svg';
-import { washGroup, type WashHue } from './wash';
+import { tint } from './palette';
 
 type Pt = [number, number];
 const poly = (pts: readonly Pt[], close = false): string => polyline(pts.map(([x, y]) => ({ x, y })), close);
@@ -48,18 +48,11 @@ const scrawl = (r: Rng, x: number, y: number, len: number): string => {
   return polyline(pts);
 };
 const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-const wash = (seed: number, hue: WashHue, radius: number, dx: number, dy: number, opacity = 0.26): SVGGElement => {
-  const g = washGroup(createRng(seed).fork('wash'), hue, radius, { opacity });
-  g.setAttribute('transform', `translate(${n2(dx)} ${n2(dy)})`);
-  return g;
-};
-
 // ---------- the four stations ----------
 
 /** The Asystent's desk: a school desk with a terminal, a call bell, a stamp, a stack of forms and a drawer. */
-function drawBiurko(r: Rng, seed: number): SVGGElement {
+function drawBiurko(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'indigo', 50, 8, 10));
   // legs, back pair shorter
   g.append(stroke('M-60 22L-57 52M60 22L57 52M-46 12L-45 38M46 12L45 38', 2));
   g.append(stroke('M-57 52h-7M57 52h7', 1.6));
@@ -89,9 +82,8 @@ function drawBiurko(r: Rng, seed: number): SVGGElement {
 }
 
 /** The Sklep: a market stall under a striped awning, with a phone, a jar and a box on the counter. */
-function drawKiosk(r: Rng, seed: number): SVGGElement {
+function drawKiosk(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'ochre', 52, 6, 8, 0.3));
   g.append(stroke('M-50 -40V36M50 -40V36', 2.1));
   // the counter
   g.append(sheet([[-52, 8], [52, 8], [58, 19], [-58, 19]], 1.8));
@@ -125,9 +117,8 @@ function drawKiosk(r: Rng, seed: number): SVGGElement {
 }
 
 /** The notice board: two posts, a small roof, a board with pinned slips. */
-function drawTablica(r: Rng, seed: number): SVGGElement {
+function drawTablica(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'green', 50, -6, 8));
   g.append(stroke('M-44 -44V24M44 -44V24M-52 24h16M36 24h16', 2.2));
   g.append(stroke('M-60 -52L0 -58L60 -52', 1.6), stroke('M-44 -50L-40 -54M44 -50L40 -54', 1));
   const board = sheet(rect(-52, -46, 52, 4), 1.9);
@@ -151,9 +142,8 @@ function drawTablica(r: Rng, seed: number): SVGGElement {
 }
 
 /** The paczkomat: a column of lockers on spindly legs, a dead screen crossed out in pen, an antenna with a dish. */
-function drawPaczkomat(r: Rng, seed: number): SVGGElement {
+function drawPaczkomat(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'brick', 44, 7, 6));
   const w = 46;
   const body = sheet(rect(-w / 2, -50, w / 2, 24), 2);
   g.append(body);
@@ -251,9 +241,8 @@ function tiles(x0: number, x1: number, y: number, w: number): string {
 }
 
 /** A landing leg of the capsule: a piece of hull with rivets, splayed struts, a telescoping piston and a foot plate. */
-function drawLeg(r: Rng, seed: number): SVGGElement {
+function drawLeg(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'indigo', 44, 6, 6, 0.22));
   // the foot plate, flat on the ground, hatched underneath
   const foot = el('path', { d: 'M-38 0A38 8 0 0 0 38 0A38 8 0 0 0 -38 0Z', 'stroke-width': 1.8 });
   paper(foot);
@@ -274,9 +263,8 @@ function drawLeg(r: Rng, seed: number): SVGGElement {
 }
 
 /** A flag stuck in a heap of earth. The cloth is blank but for a pencilled question mark. */
-function drawFlag(r: Rng, seed: number): SVGGElement {
+function drawFlag(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'violet', 26, 5, -30, 0.22));
   g.append(stroke('M0 4V-76', 2));
   const ball = el('path', { d: dotPath(0, -78, 2.4) });
   solid(ball);
@@ -292,9 +280,8 @@ function drawFlag(r: Rng, seed: number): SVGGElement {
  * A hut (L1 B5): a crooked plank front, a hatched side wall in shade, a tiled roof (two rows of short arcs) with its shaded side
  * plane, a chimney with smoke, an arched door on a doorstep, a cross-framed window with a sill, a gutter and a drainpipe.
  */
-function drawHut(r: Rng, seed: number): SVGGElement {
+function drawHut(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'brick', 36, 6, 6, 0.24));
   const ax = r.range(-4, 4);
   // the side wall and the side of the roof, in shade
   g.append(hatched([[31, -14], [42, -21], [41, 20], [30, 27]], 'hatch', 1.4));
@@ -333,9 +320,8 @@ function drawHut(r: Rng, seed: number): SVGGElement {
  * A house front of the little town (L1 B5): narrow, tall, a stepped top with a cornice, a hatched side wall in shade, four
  * course lines, windows with sills, a door on a doorstep and a drainpipe.
  */
-function drawHouse(r: Rng, seed: number): SVGGElement {
+function drawHouse(r: Rng): SVGGElement {
   const g = at(0, 0);
-  g.append(wash(seed, 'violet', 44, 6, 8, 0.2));
   g.append(hatched([[26, -58], [35, -64], [35, 52], [26, 58]], 'hatch', 1.4));
   g.append(sheet([[-26, -58], [-12, -58], [-12, -66], [12, -66], [12, -58], [26, -58], [26, 58], [-26, 58]], 2));
   // the cornice under the step, and the courses of the wall
@@ -394,27 +380,40 @@ function drawSquare(r: Rng): SVGGElement {
   return g;
 }
 
+/** Each station is cut from its own paper, the same on every planet, so it is known by its colour from across the street. */
+const STATION_HUE: Record<TappableStation, string> = { tablica: '#d9b48a', biurko: '#c98f79', kiosk: '#e8b7a8', paczkomat: '#8fb3ae', urzednik: '#c5b8d0', przystanek: '#a9c08f' };
+const PROP_HUE: Record<BaseProp['kind'], readonly string[]> = {
+  scorch: ['#8a8f78'],
+  leg: ['#b9c0c0'],
+  flag: ['#d98f7f'],
+  hut: ['#dcae86', '#c9a0a0', '#d6c58c', '#a9b9a6'],
+  house: ['#d9a58f', '#a8b8c4', '#dcc48f', '#b9a9bd'],
+  square: ['#d8d2bd'],
+};
+
 export function drawStation(st: Station, planet: number): SVGGElement {
   const r = createRng(977 + Math.round(st.x) * 31 + Math.round(st.y)).fork(st.id);
-  const seed = Math.round(st.x * 13 + st.y * 7);
   const body = ((): SVGGElement => {
     switch (st.id) {
       case 'biurko':
-        return drawBiurko(r, seed);
+        return drawBiurko(r);
       case 'kiosk':
-        return drawKiosk(r, seed);
+        return drawKiosk(r);
       case 'tablica':
-        return drawTablica(r, seed);
+        return drawTablica(r);
       case 'paczkomat':
-        return drawPaczkomat(r, seed);
+        return drawPaczkomat(r);
       case 'urzednik':
         return drawNpc(npcAt(planet));
       case 'przystanek':
-        return drawStopBoard(r, seed);
+        return drawStopBoard(r);
     }
   })();
   const g = at(st.x, st.y);
   g.setAttribute('data-station', st.id);
+  const box = STATION_BOX[st.id];
+  g.append(el('ellipse', { class: 'ground-shade', cx: 0, cy: box.y1 - 4, rx: n2((box.x1 - box.x0) * 0.62), ry: 13 }));
+  tint(body, STATION_HUE[st.id]);
   g.append(body);
   return g;
 }
@@ -426,19 +425,38 @@ export function drawProp(p: BaseProp): SVGGElement {
       case 'scorch':
         return drawScorch(r);
       case 'leg':
-        return drawLeg(r, p.seed);
+        return drawLeg(r);
       case 'flag':
-        return drawFlag(r, p.seed);
+        return drawFlag(r);
       case 'hut':
-        return drawHut(r, p.seed);
+        return drawHut(r);
       case 'house':
-        return drawHouse(r, p.seed);
+        return drawHouse(r);
       case 'square':
         return drawSquare(r);
     }
   })();
   const g = at(p.x, p.y, p.rot);
+  const hues = PROP_HUE[p.kind];
+  tint(body, hues[p.seed % hues.length] ?? '#d9a58f');
   g.append(body);
+  return g;
+}
+
+// ---------- the road ----------
+
+/** The road of the base: a flat band from the left edge that bends down into the exit corner, with arrows painted along it. */
+function drawRoad(page: Page): SVGGElement {
+  const { y0, y1 } = ROAD;
+  const g = el('g', { class: 'base-road' });
+  const bend = page.w - 330;
+  const d = `M0 ${y0}H${bend}C${page.w - 170} ${y0} ${page.w - 60} ${y0 + 20} ${page.w} ${page.h - 150}V${page.h}H${page.w - 190}C${page.w - 220} ${y1 + 30} ${bend - 10} ${y1} ${bend - 60} ${y1}H0Z`;
+  g.append(el('path', { d, style: 'fill: var(--shade); stroke: none' }));
+  const mid = (y0 + y1) / 2;
+  let arrows = '';
+  for (let x = 260; x < bend; x += 190) arrows += `M${x} ${mid}H${x + 54}M${x + 36} ${mid - 15}L${x + 56} ${mid}L${x + 36} ${mid + 15}`;
+  arrows += `M${page.w - 215} ${page.h - 165}L${page.w - 160} ${page.h - 118}M${page.w - 186} ${page.h - 117}L${page.w - 158} ${page.h - 116}L${page.w - 162} ${page.h - 145}`;
+  g.append(el('path', { d: arrows, style: 'fill: none; stroke: var(--sheet)', 'stroke-width': 8 }));
   return g;
 }
 
@@ -465,11 +483,12 @@ function exitShapes(page: Page, seed: number): { open: SVGGElement; at: Vec } {
   hole.style.stroke = 'none';
   const tri: Pt[] = [[a + pad, -pad], [-pad, a + pad], [a + pad + j(), a + pad + j()]];
   const flap = el('path', { d: poly(tri, true), 'stroke-width': 1.9 });
-  paper(flap);
-  const back = el('path', { d: poly(tri, true), fill: 'url(#hatch-wide)', stroke: 'none' });
+  flap.style.fill = 'var(--accent)';
+  flap.setAttribute('stroke-width', '3');
+  const back = el('path', { d: '' });
   const crease = el('path', { d: `M${n2(a + pad - 6)} ${n2(-pad + 2)}Q${n2(a * 0.5)} ${n2(a * 0.5 - 6)} ${n2(-pad + 2)} ${n2(a + pad - 6)}`, 'stroke-width': 0.9 });
   const arrow = el('g', { transform: `translate(${n2(a * 0.62)} ${n2(a * 0.62)}) rotate(-135)` });
-  arrow.append(el('path', { d: 'M-16 0H16M6-7L17 0L6 7', 'stroke-width': 2.2 }));
+  arrow.append(el('path', { d: 'M-20 0H18M6-13L20 0L6 13', 'stroke-width': 6, style: 'stroke: var(--sheet)' }));
   open.append(hole, flap, back, crease, arrow);
   return { open, at: { x: exit.x + fx * (a + pad + 75), y: exit.y + fy * 30 } };
 }
@@ -505,18 +524,21 @@ const TUNEL_DY = 24;
  * A margin-note label: the word in Space Mono capitals, `LABEL_PX` on the screen, with a hand-drawn underline. The group is
  * drawn in screen pixels and scaled by 1 / zoom, so the type keeps its size when the camera zoom changes.
  */
-function makeLabel(id: StationId2, x: number, y: number, text: string): Label {
+function makeLabel(id: StationId2, x: number, y: number, text: string, sub = ''): Label {
   const g = el('g', { class: 'base-label', 'data-label': id });
-  const rng = createRng(Math.round(x * 7 + y * 3));
-  const w = text.length * 7.2 + 8;
-  const word = el('text', { class: 't-label', x: 0, y: 11, 'text-anchor': 'middle', 'font-size': LABEL_PX }, [text]);
-  const under = el('path', { d: wobblyLine(rng, -w / 2, LABEL_H_PX - 4, w / 2, LABEL_H_PX - 5, 4, 0.8), 'stroke-width': 1.1 });
-  g.append(under, word);
+  const w = Math.max(text.length * LABEL_CHAR_PX, sub.length * LABEL_SUB_CHAR_PX) + 14;
+  const h = sub ? LABEL_H_PX - 2 : 22;
+  const wb = text.length * LABEL_CHAR_PX + 12;
+  g.append(el('rect', { class: 'label-brief', x: n2(-wb / 2), y: 0, width: n2(wb), height: 22, rx: 3, style: 'fill: var(--ink); stroke: var(--sheet)', 'stroke-width': 2 }));
+  g.append(el('rect', { class: 'label-full', x: n2(-w / 2), y: 0, width: n2(w), height: h, rx: 3, style: 'fill: var(--ink); stroke: var(--sheet)', 'stroke-width': 2 }));
+  g.append(el('text', { x: 0, y: 16, 'text-anchor': 'middle', 'font-size': LABEL_PX, style: 'fill: var(--sheet); stroke: none; font-family: var(--mono); font-weight: 700' }, [text]));
+  if (sub) g.append(el('text', { class: 'label-sub', x: 0, y: 31, 'text-anchor': 'middle', 'font-size': 14.5, style: 'fill: var(--sheet); stroke: none; font-family: var(--serif); font-style: italic' }, [sub]));
   return { id, g, x, y, shown: true };
 }
 
 const placeLabel = (l: Label, zoom: number): void => {
   l.g.setAttribute('transform', `translate(${n2(l.x)} ${n2(l.y)}) scale(${n2(1 / Math.max(0.2, zoom))})`);
+  l.g.classList.toggle('brief', zoom < BRIEF_ZOOM);
 };
 
 /**
@@ -533,15 +555,18 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
   for (const p of [...info.props].sort((a, b) => (a.kind === 'scorch' || a.kind === 'square' ? -1 : 0) - (b.kind === 'scorch' || b.kind === 'square' ? -1 : 0) || a.y - b.y)) props.append(drawProp(p));
   const stations = el('g', { class: 'base-stations' });
   for (const st of [...info.stations].sort((a, b) => a.y - b.y)) stations.append(drawStation(st, opts.planet ?? 0));
-  ink.append(props, stations);
+  ink.append(drawRoad(page), props, stations);
 
   const exit = exitShapes(page, 977 + page.w);
-  const exitWord = el('text', { class: 't-note', x: n2(exit.at.x), y: n2(exit.at.y), 'text-anchor': 'middle', 'font-size': 16 }, [t('ui.exit.next')]);
+  const word = t('screens.base.exitSign');
+  const exitWord = el('g', { transform: `translate(${n2(page.w - 108)} ${n2(page.h - 222)}) rotate(4)` });
+  exitWord.append(el('path', { d: 'M0 18V74', 'stroke-width': 7 }), el('path', { d: 'M-70 -19H58L80 0L58 19H-70Z', 'stroke-width': 3, style: 'fill: var(--accent)' }));
+  exitWord.append(el('text', { x: -4, y: 7, 'text-anchor': 'middle', style: 'fill: var(--sheet); stroke: none; font-family: var(--title); font-size: 18px' }, [word]));
   const exitG = el('g', { class: 'base-exit', 'data-exit-base': '1' });
   exitG.append(exit.open, exitWord);
   ink.append(exitG);
 
-  const labels: Label[] = info.stations.map((st) => makeLabel(st.id, st.x, st.y + LABEL_DY[st.id], labelText(st.id)));
+  const labels: Label[] = info.stations.map((st) => makeLabel(st.id, st.x, st.y + LABEL_DY[st.id], labelText(st.id), labelSub(st.id)));
   const tunel = makeLabel('tunel', info.hole.x, info.hole.y + TUNEL_DY, t('screens.base.station.tunel').toLocaleUpperCase('pl-PL'));
   tunel.shown = false;
   tunel.g.style.display = 'none';

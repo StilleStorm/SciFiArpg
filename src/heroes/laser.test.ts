@@ -121,7 +121,7 @@ describe('the Kartograf auto-attack is a hitscan laser', () => {
     expect(s.projectiles).toHaveLength(0);
   });
 
-  it('claims and rebuttals still apply: a hit of the claim type is a rebuttal and crits', () => {
+  it('a plain blow is no argument: a hit of the claim type does not rebut', () => {
     const s = run();
     s.player.stats.critChance = 0;
     const e = addEnemy(s, 700, 800);
@@ -135,6 +135,6 @@ describe('the Kartograf auto-attack is a hitscan laser', () => {
       s.player.attackTimer = 0;
       playerAttacks(s, grid, bus, 1 / 60);
     }
-    expect(rebutted).toBe(true);
+    expect(rebutted).toBe(false);
   });
 });

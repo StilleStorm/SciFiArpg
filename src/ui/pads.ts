@@ -19,6 +19,10 @@ import {
   type Aim,
   type Point,
 } from '../heroes/aim';
+import { ripostable } from '../combat/dispute';
+import { padType } from '../heroes/skills';
+import { ARG_CLASS, ARG_SIGN } from '../render/palette';
+import { dodgeLeft } from '../systems/dodge';
 import { t } from '../i18n';
 import { runParagraph } from '../progression/paragraphs';
 import type { RunState } from '../world/run';
@@ -145,6 +149,30 @@ export function setPadHero(heroId: HeroId): void {
  */
 export function syncPads(s: RunState): void {
   syncUltimate(s);
+  if (earT++ % 6 === 0) {
+    for (const slot of PAD_SLOTS) {
+      const n = nodes[slot];
+      if (!n) continue;
+      const type = padType(s, slot);
+      if (n.btn.dataset['arg'] !== type) {
+        // the pad wears the colour it argues in: the slot's own, or the active paragraph's
+        n.btn.dataset['arg'] = type;
+        n.btn.classList.remove(...Object.values(ARG_CLASS));
+        n.btn.classList.add(ARG_CLASS[type]);
+        n.btn.querySelector('.arg-sign')?.setAttribute('d', ARG_SIGN[type]);
+      }
+      const can = s.phase === 'run' && s.status === 'running' && ripostable(s, slot, type) !== null;
+      n.btn.classList.toggle('can', can);
+    }
+  }
+  if (dodgePad) {
+    const left = Math.round(dodgeLeft(s) * 20) / 20;
+    if (left !== dodgePad.last) {
+      dodgePad.last = left;
+      dodgePad.btn.classList.toggle('cooling', left > 0);
+      dodgePad.ring.style.strokeDashoffset = String(left * 100);
+    }
+  }
   const hero = s.player.heroId;
   const pads = s.hero.pads;
   for (const slot of PAD_SLOTS) {
@@ -176,6 +204,40 @@ export function updatePadCooldowns(cd: readonly number[], total: readonly number
     n.btn.classList.toggle('cooling', cooling);
     if (cooling) n.ring.style.strokeDashoffset = String(offset);
   }
+}
+
+// ---------- the dodge ----------
+
+/** Frames since the claims in earshot were last looked at. */
+let earT = 0;
+let dodgePad: { btn: HTMLButtonElement; ring: SVGPathElement; last: number } | null = null;
+
+/** "Unik od tematu" (systems/dodge.ts): it answers the finger going down. */
+function createDodgePad(wrap: HTMLElement, bus: Bus): void {
+  const rng = createRng(53);
+  const btn = h('button', 'pad dodge');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', t('ui.pads.dodgeLabel'));
+  const svg = el('svg', { viewBox: '-26 -26 52 52' });
+  const base = el('g', { class: 'base' }, [el('path', { d: wobblyCircle(rng, 0, 0, 23, 11, 0.03) })]);
+  const glyph = el('g', { class: 'glyph' }, [el('path', { d: 'M-13 6C-9-9 6-11 12 0M13-8L12.4 1L4-1.6', 'stroke-width': 3 }), el('path', { d: 'M-15 11H-4M-10 15H2', 'stroke-width': 2 })]);
+  const ring = el('path', { class: 'cd', d: wobblyCircle(rng, 0, 0, 25.4, 12, 0.012), pathLength: 100 });
+  ring.style.strokeDasharray = '100';
+  svg.append(base, glyph, ring);
+  const key = h('span', 'pad-key', t('ui.pads.space'));
+  key.setAttribute('aria-hidden', 'true');
+  btn.append(svg, h('span', 'word', t('ui.pads.dodge')), key);
+  let pressedAt = -Infinity;
+  btn.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    pressedAt = performance.now();
+    bus.emit('dodge');
+  });
+  btn.addEventListener('click', () => {
+    if (performance.now() - pressedAt >= CLICK_AFTER_PRESS_MS) bus.emit('dodge');
+  });
+  wrap.append(btn);
+  dodgePad = { btn, ring, last: -1 };
 }
 
 // ---------- the ultimate pad: a stamp pad that inks in as the Argument meter fills ----------
@@ -492,6 +554,11 @@ export function createPads(root: HTMLElement, bus: Bus): HTMLElement {
     const key = h('span', 'pad-key', PAD_KEY_LABEL[SLOT_CLASS[id]] ?? '');
     key.setAttribute('aria-hidden', 'true');
     btn.append(svg, word, ptag, key);
+    if (id !== 'inventory') {
+      const sign = el('svg', { viewBox: '-14 -14 28 28', class: 'pad-sign', 'aria-hidden': 'true' });
+      sign.append(el('circle', { r: 12.5, class: 'arg-disc' }), el('path', { d: '', class: 'arg-sign' }));
+      btn.append(sign);
+    }
     if (id === 'inventory') btn.setAttribute('aria-label', t('ui.pads.inventory'));
     const slot = PADS.indexOf(id);
     if (id === 'inventory') {
@@ -545,6 +612,7 @@ export function createPads(root: HTMLElement, bus: Bus): HTMLElement {
     wrap.append(btn);
     nodes.push({ btn, svg, glyph, word, ptag, ptagN: 1, ring, circles: [...base.querySelectorAll('path')], thick: false, last: -2, press: null, release: null, pressedAt: -Infinity });
   });
+  createDodgePad(wrap, bus);
   createUltimatePad(wrap);
   root.append(wrap);
   setPadHero(DEFAULT_HERO_ID);

@@ -19,15 +19,15 @@ import { planetDef } from './campaign';
 import { atExit, colliders, PAGE_INSET, type Circle, type Corner, type Obstacle, type ObstacleKind, type Page } from './pages';
 import type { RunState } from './run';
 
-/** The base page is smaller than the run pages: about one screen. */
-export const BASE_W = 900;
-export const BASE_H = 700;
+/** The base page is one street, about one landscape screen. */
+export const BASE_W = 1240;
+export const BASE_H = 600;
 /** Every station must be reachable on foot to within this many world units (the reachability checks; walking up opens nothing). */
 export const LABEL_RANGE = 90;
 /** The tap target of a station is at least this many css pixels across and high. */
 export const TAP_PX = 44;
 /** The station labels are set in this type size on the screen, whatever the zoom (css px). */
-export const LABEL_PX = 12;
+export const LABEL_PX = 14;
 /** Collision radius used for the reachability checks (the player's). */
 export const WALK_R = 13;
 
@@ -37,6 +37,9 @@ export const BASE_LAYOUTS: readonly BaseLayout[] = ['ladowisko', 'wioska', 'mias
 export type TappableStation = 'biurko' | 'kiosk' | 'tablica' | 'paczkomat' | 'urzednik' | 'przystanek';
 export type StationId = TappableStation | 'tunel';
 export const STATIONS: readonly TappableStation[] = ['biurko', 'kiosk', 'tablica', 'paczkomat', 'urzednik', 'przystanek'];
+
+/** The stations in the order they stand along the street, left to right (the base menu lists them so). */
+export const STATIONS_IN_ORDER: readonly TappableStation[] = ['tablica', 'biurko', 'kiosk', 'paczkomat', 'urzednik', 'przystanek'];
 
 export interface Station {
   id: TappableStation;
@@ -67,8 +70,13 @@ export const STATION_BOX: Record<TappableStation, Box> = {
 /** Where the margin-note label hangs: this far under the station's centre (world units), centred on it. */
 export const LABEL_DY: Record<TappableStation, number> = { biurko: 60, kiosk: 50, tablica: 32, paczkomat: 60, urzednik: 62, przystanek: 30 };
 /** The label takes this many css px per character (Space Mono at `LABEL_PX`) and is this high (text and underline). */
-export const LABEL_CHAR_PX = 7.2;
-export const LABEL_H_PX = 20;
+export const LABEL_CHAR_PX = 8.6;
+export const LABEL_H_PX = 40;
+/** Below this zoom (a phone) the labels are the names alone: the menu under the street says what each is for. */
+export const BRIEF_ZOOM = 0.9;
+export const LABEL_BRIEF_H_PX = 22;
+/** The line under the name (what one does there), px per character of the serif at 14 px. */
+export const LABEL_SUB_CHAR_PX = 6.6;
 
 export type PropKind = 'leg' | 'flag' | 'scorch' | 'hut' | 'square' | 'house';
 
@@ -114,67 +122,56 @@ interface LayoutSpec {
   props: { kind: PropKind; x: number; y: number }[];
 }
 
-/** Each layout is a different arrangement of the same stations. Coordinates in the 900 x 700 page; jittered a little by the seed. */
+/**
+ * Every base is the same street, so it is learned once: the stations stand in one row on its far side, always in the same order and
+ * place, the player arrives at its left end and the road runs right into the exit corner. A layout only changes the scenery behind.
+ */
+const STREET: Omit<LayoutSpec, 'props'> = {
+  spawn: { x: 120, y: 420 },
+  exit: 'br',
+  torn: 'bl',
+  hole: { x: 520, y: 505 },
+  stations: {
+    tablica: { x: 200, y: 292 },
+    biurko: { x: 370, y: 292 },
+    kiosk: { x: 545, y: 292 },
+    paczkomat: { x: 700, y: 286 },
+    urzednik: { x: 845, y: 286 },
+    przystanek: { x: 985, y: 326 },
+  },
+};
+/** The road: its far and near edge at the left end; it leads to the exit corner (render/stations.ts draws it). */
+export const ROAD = { y0: 378, y1: 462 } as const;
+
 const SPECS: Record<BaseLayout, LayoutSpec> = {
-  // an open field: the capsule's foot and a flag by the landing spot, the stations spread far apart
+  // an open field: the capsule's foot by the landing spot, a flag nobody claims
   ladowisko: {
-    spawn: { x: 190, y: 535 },
-    exit: 'br',
-    torn: 'tr',
-    hole: { x: 330, y: 545 },
-    stations: {
-      tablica: { x: 255, y: 290 },
-      biurko: { x: 450, y: 325 },
-      kiosk: { x: 660, y: 290 },
-      paczkomat: { x: 705, y: 480 },
-      urzednik: { x: 130, y: 380 },
-      przystanek: { x: 815, y: 330 },
-    },
+    ...STREET,
     props: [
-      { kind: 'scorch', x: 190, y: 550 },
-      { kind: 'leg', x: 95, y: 595 },
-      { kind: 'flag', x: 260, y: 640 },
+      { kind: 'scorch', x: 250, y: 528 },
+      { kind: 'leg', x: 250, y: 520 },
+      { kind: 'flag', x: 780, y: 540 },
+      { kind: 'flag', x: 1130, y: 200 },
     ],
   },
-  // huts around a lane
+  // huts behind the street
   wioska: {
-    spawn: { x: 390, y: 610 },
-    exit: 'bl',
-    torn: 'tr',
-    hole: { x: 590, y: 625 },
-    stations: {
-      kiosk: { x: 250, y: 340 },
-      biurko: { x: 440, y: 330 },
-      tablica: { x: 640, y: 280 },
-      paczkomat: { x: 770, y: 495 },
-      urzednik: { x: 500, y: 565 },
-      przystanek: { x: 650, y: 612 },
-    },
+    ...STREET,
     props: [
-      { kind: 'hut', x: 130, y: 470 },
-      { kind: 'hut', x: 315, y: 505 },
-      { kind: 'hut', x: 615, y: 490 },
-      { kind: 'hut', x: 795, y: 310 },
+      { kind: 'hut', x: 285, y: 150 },
+      { kind: 'hut', x: 1130, y: 190 },
+      { kind: 'hut', x: 250, y: 535 },
+      { kind: 'hut', x: 800, y: 535 },
     ],
   },
-  // a square with the notice board in its middle, stations round it, house fronts at the edges
+  // a town: house fronts behind the street, a paved square under it
   miasteczko: {
-    spawn: { x: 170, y: 570 },
-    exit: 'br',
-    torn: 'tl',
-    hole: { x: 305, y: 615 },
-    stations: {
-      biurko: { x: 255, y: 290 },
-      tablica: { x: 450, y: 415 },
-      kiosk: { x: 650, y: 290 },
-      paczkomat: { x: 735, y: 520 },
-      urzednik: { x: 220, y: 480 },
-      przystanek: { x: 590, y: 560 },
-    },
+    ...STREET,
     props: [
-      { kind: 'square', x: 450, y: 420 },
-      { kind: 'house', x: 80, y: 335 },
-      { kind: 'house', x: 830, y: 330 },
+      { kind: 'square', x: 690, y: 430 },
+      { kind: 'house', x: 285, y: 140 },
+      { kind: 'house', x: 940, y: 165 },
+      { kind: 'house', x: 1130, y: 180 },
     ],
   },
 };
@@ -232,11 +229,15 @@ function grown(b: Box, zoom: number): Box {
 /** The label of a station as printed (upper case, as the HUD labels are). */
 export const labelText = (id: TappableStation): string => t(`screens.base.station.${id}`).toLocaleUpperCase('pl-PL');
 
+/** What one does at the station: the second line of its label. */
+export const labelSub = (id: TappableStation): string => t(`screens.base.what.${id}`);
+
 /** The label's rectangle relative to the station's centre, for a view that shows `zoom` css px per unit. */
 export function labelBox(id: TappableStation, zoom: number): Box {
   const z = Math.max(0.2, zoom);
-  const half = (labelText(id).length * LABEL_CHAR_PX + 10) / 2 / z;
-  return { x0: -half, y0: LABEL_DY[id], x1: half, y1: LABEL_DY[id] + LABEL_H_PX / z };
+  const brief = zoom < BRIEF_ZOOM;
+  const half = ((brief ? labelText(id).length * LABEL_CHAR_PX : Math.max(labelText(id).length * LABEL_CHAR_PX, labelSub(id).length * LABEL_SUB_CHAR_PX)) + (brief ? 12 : 14)) / 2 / z;
+  return { x0: -half, y0: LABEL_DY[id], x1: half, y1: LABEL_DY[id] + (brief ? LABEL_BRIEF_H_PX : LABEL_H_PX) / z };
 }
 
 /** The tap target of the drawn object of a station (at least 44 x 44 css px), relative to its centre. */
@@ -327,7 +328,7 @@ export function unreachableGoals(page: Page): string[] {
 /** The minimum free space left between two colliders of the decor (a figure is 26 units across). */
 const DECOR_GAP = 74;
 
-const DECOR_KINDS: readonly ObstacleKind[] = ['ring', 'blot', 'sticky', 'clip', 'blot', 'note', 'ring', 'qr'];
+const DECOR_KINDS: readonly ObstacleKind[] = ['ring', 'blot', 'sticky', 'clip', 'blot', 'note', 'ring'];
 
 /**
  * The base page of a planet. A pure function of the seed. Three to five inked obstacles of the usual kinds stand
@@ -356,7 +357,7 @@ export function generateBase(seed: number, planet?: number): Page {
   add(torn);
 
   const stations: Station[] = STATIONS.map((id) => {
-    const p = move(spec.stations[id], 14);
+    const p = move(spec.stations[id], 3);
     return { id, x: p.x, y: p.y };
   });
   for (const st of stations) {
@@ -372,7 +373,7 @@ export function generateBase(seed: number, planet?: number): Page {
     });
   }
   const props: BaseProp[] = spec.props.map((p) => {
-    const q = move(p, 10);
+    const q = move(p, 8);
     return { kind: p.kind, x: q.x, y: q.y, seed: r.int(1, 1e6), rot: r.range(-0.12, 0.12) };
   });
   for (const pr of props) {
@@ -391,21 +392,21 @@ export function generateBase(seed: number, planet?: number): Page {
     ...stations.map((st) => ({ p: { x: st.x, y: st.y + LABEL_DY[st.id] + 12 }, r: 48 })),
   ];
   const decor: Obstacle[] = [];
-  const want = decorRng.int(3, 5);
+  const want = decorRng.int(1, 2);
   for (let guard = 0, n = 0; decor.length < want && guard < 400; guard++) {
     const kind = DECOR_KINDS[n % DECOR_KINDS.length] ?? 'blot';
-    const size = kind === 'blot' ? decorRng.range(26, 46) : kind === 'ring' ? decorRng.range(54, 68) : kind === 'qr' ? decorRng.range(90, 106) : decorRng.range(76, 94);
+    const size = kind === 'blot' ? decorRng.range(22, 34) : kind === 'ring' ? decorRng.range(44, 54) : decorRng.range(56, 70);
     const o: Obstacle = {
       kind,
       x: decorRng.range(90, BASE_W - 90),
-      y: decorRng.range(190, BASE_H - 80),
+      y: decorRng.range(ROAD.y1 + 20, BASE_H - 60),
       size,
       rot: kind === 'clip' ? decorRng.range(-1.4, 1.4) : decorRng.range(-0.5, 0.5),
       seed: decorRng.int(1, 1e6),
       colliders: [],
     };
     o.colliders = colliders(o);
-    const inside = o.colliders.every((c) => c.x - c.r > PAGE_INSET + 30 && c.x + c.r < BASE_W - PAGE_INSET - 30 && c.y - c.r > PAGE_INSET + 150 && c.y + c.r < BASE_H - PAGE_INSET - 30);
+    const inside = o.colliders.every((c) => c.x - c.r > PAGE_INSET + 30 && c.x + c.r < BASE_W - PAGE_INSET - 30 && c.y - c.r > ROAD.y1 && c.y + c.r < BASE_H - PAGE_INSET - 6);
     const clear =
       inside &&
       o.colliders.every(
@@ -494,6 +495,12 @@ export function tickBase(s: RunState, bus: Bus, _dt: number): void {
   if (s.phase !== 'base' || !b || s.turning) return;
   const page = s.page;
   if (!page.exit || !atExit(page, s.player)) return;
+  leaveBase(s, bus);
+}
+
+/** Walk out of the base: through the exit corner, or by the menu's button, which spares the walk. */
+export function leaveBase(s: RunState, bus: Bus): void {
+  if (s.phase !== 'base' || s.turning || s.modal) return;
   s.turning = true;
   s.player.target = null;
   bus.emit('base:exit'); // main.ts settles a run held in the tunnel, as starting another ticket does

@@ -6,6 +6,7 @@ import type { Bus } from '../../core/events';
 import type { RunState } from '../../world/run';
 import { pickTarget, radiusOf, reachOf, terenCentre, type Aim } from '../aim';
 import { cast, directionOf } from '../cast';
+import { sheetOf } from '../argument';
 import { fireAuto } from '../auto';
 import { skillAt, type HeroDef, type SkillIndex } from '../defs';
 import { areaOf, countOf, durationOf, enemiesWithin, nearestEnemy, patchOf, power, skillDamage, widthOf } from '../helpers';
@@ -214,8 +215,8 @@ const uwaga = cast(IX.uwaga, [
       const turn = k === 0 ? 0 : Math.ceil(k / 2) * UWAGA_FAN * (k % 2 === 1 ? 1 : -1);
       remark(c, p, target, turn, dmg, sk.type, false);
     }
-    if (sk.type === 'mechaniczny') return; // § 3: the copies do not repeat it
-    const together = sk.type === 'regulaminowy'; // § 2: they all aim at his target
+    if (sheetOf(sk) === 'mechaniczny') return; // § 3: the copies do not repeat it
+    const together = sheetOf(sk) === 'regulaminowy'; // § 2: they all aim at his target
     for (const m of copiesOf(s)) {
       const own = together ? target : nearestEnemy(s, m.x, m.y, UWAGA_COPY_RANGE);
       if (own) remark(c, m, own, 0, dmg, sk.type, true);
@@ -277,7 +278,7 @@ const opoznienie = cast(IX.opoznienie, [
   ({ c, s, bus, p, sk }) => {
     bindPetl(bus, s);
     const secs = OPOZNIENIE_S * durationOf(s, IX.opoznienie);
-    petlState(s).delay = { until: s.time + secs, delay: secs, share: OPOZNIENIE_SHARE * (patchOf(s, IX.opoznienie)?.dmg ?? 1), toEnemy: sk.type === 'egzystencjalny', type: sk.type };
+    petlState(s).delay = { until: s.time + secs, delay: secs, share: OPOZNIENIE_SHARE * (patchOf(s, IX.opoznienie)?.dmg ?? 1), toEnemy: sheetOf(sk) === 'egzystencjalny', type: sk.type };
     fx(c, 'ring', p.x, p.y, p.r + 14);
     bus.emit('footnote', { text: t('heroes.petlowiec.delayNote') });
   },
@@ -290,7 +291,7 @@ const opoznienie = cast(IX.opoznienie, [
  */
 const zamiana = cast(IX.zamiana, [
   ({ c, s, p, sk }) => {
-    const byEnemy = sk.type === 'egzystencjalny';
+    const byEnemy = sheetOf(sk) === 'egzystencjalny';
     const from = { x: p.x, y: p.y };
     let other: Enemy | Summon | undefined;
     if (byEnemy) {
@@ -315,7 +316,7 @@ const zamiana = cast(IX.zamiana, [
     const there = { x: other.x, y: other.y };
     fx(c, 'swap', from.x, from.y, 0, there.x, there.y);
     if (other.kind === 'summon') {
-      if (sk.type === 'regulaminowy') other.ttl = Math.max(other.ttl, COPY_S * durationOf(s, IX.zamiana));
+      if (sheetOf(sk) === 'regulaminowy') other.ttl = Math.max(other.ttl, COPY_S * durationOf(s, IX.zamiana));
       for (const en of enemiesWithin(s, from.x, from.y, ZAMIANA_R)) readToward(en, ZAMIANA_READ_S, other.id);
     }
     p.x = there.x;

@@ -1,3 +1,4 @@
+import type { DisputeState } from '../combat/dispute';
 import type { SporState } from '../combat/spor';
 import { createRng, type Rng } from '../core/rng';
 import type { Enemy, Pickup, Player, Projectile, Summon, Zone } from '../entities';
@@ -59,6 +60,8 @@ export interface RunState {
   /** The player tapped the kiosk and is walking there. */
   kioskPending: boolean;
   /** Run time at which the boss's death closes the run (null until the boss falls; -1 once reported). */
+  /** The row of answers (combat/dispute.ts); absent until the first. Never saved. */
+  dispute?: DisputeState;
   victoryAt: number | null;
   /** Per-run hero state: cooldowns, update ranks, ring buffer, death bookkeeping (heroes/state.ts). */
   hero: HeroRun;

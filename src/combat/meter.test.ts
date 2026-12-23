@@ -65,7 +65,7 @@ describe('the meter: sources', () => {
     expect(s.player.meter).toBe(0);
   });
 
-  it('an enemy striking another enemy (an attack, not the player\'s) earns no rebuttal; the player\'s attack does', () => {
+  it('an enemy striking another enemy (an attack, not the player\'s) earns no rebuttal, and neither does the player\'s plain blow: only a pad argues', () => {
     const { s, bus } = scene();
     const a = foe(s, 40);
     a.damageType = 'mechaniczny';
@@ -77,8 +77,8 @@ describe('the meter: sources', () => {
     const c = foe(s, 30);
     s.player.damageType = 'mechaniczny';
     s.player.stats.pewnoscSiebie = 1e6;
-    for (let i = 0; i < 20 && s.player.meter === 0; i++) attack(s, bus, s.player, c);
-    expect(s.player.meter).toBeCloseTo(METER_REBUTTAL, 9);
+    for (let i = 0; i < 20; i++) attack(s, bus, s.player, c);
+    expect(c.claim?.struck).toBeFalsy();
   });
 
   it('a hit on the player never fills it', () => {

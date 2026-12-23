@@ -13,7 +13,6 @@ import type { RunState } from '../world/run';
 import { drawIn } from './ink';
 import { plateSize, plateWidth } from './plates';
 import { dotPath, el, n2, polyline, wobblyLine } from './svg';
-import { washGroup } from './wash';
 
 type Pt = [number, number];
 const poly = (pts: readonly Pt[], close = false): string => polyline(pts.map(([x, y]) => ({ x, y })), close);
@@ -110,11 +109,8 @@ export function bindStopFx(bus: Bus, getState: () => RunState | null): () => voi
 }
 
 /** The stop board of the base: a taller post, three arrow plates pointing three ways, the struck timetable under them, the plate above. */
-export function drawStopBoard(r: Rng, seed: number): SVGGElement {
+export function drawStopBoard(r: Rng): SVGGElement {
   const g = el('g', {});
-  const w = washGroup(createRng(seed).fork('wash'), 'indigo', 46, { opacity: 0.24 });
-  w.setAttribute('transform', 'translate(8 -34)');
-  g.append(w);
   g.append(foot(r));
   g.append(stroke('M-2.8 0V-80M2.8 0V-80', 1.9), stroke('M-6 0h12', 1.3));
   // three arrow plates, alternately left and right, with a line of writing each

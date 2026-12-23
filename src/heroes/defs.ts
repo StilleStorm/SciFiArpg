@@ -32,6 +32,8 @@ export interface SkillDef {
   aim: AimMode;
   /** Skills 4 and 5 only: the permission (enemy family) their first rank needs in the update form (DESIGN 10.1). */
   requires?: FamilyId;
+  /** Set only on the copy `inArgument` makes: the type the skill was written with, when the pad argues in another. */
+  sheet?: DamageType;
   /** Set only on the copy `applyParagraph` makes: the patch of the active paragraph (heroes/paragraphs.ts). */
   patch?: ParagraphPatch;
 }

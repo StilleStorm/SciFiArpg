@@ -7,6 +7,7 @@ import { createRun, nextId, type RunState } from '../world/run';
 import { AUTO_AIM, fitAim, reachOf } from './aim';
 import { HEROES, type SkillIndex } from './defs';
 import { effectiveSkill, padSkill } from './loadout';
+import { MISS_CD_SHARE } from '../combat/dispute';
 import { applyParagraph, patchFields, PATCH_FIELD_LIMIT, PATCH_KEYS, type ParagraphPatch } from './paragraphs';
 import { heroById, HERO_IDS, type HeroId } from './registry';
 import { castSkill } from './skills';
@@ -189,7 +190,7 @@ describe('applyParagraph', () => {
     expect(s.player.hp).toBe(was - 30);
     const plain = scene('pralka', [[40, 0]]);
     castSkill(plain.s, plain.bus, 0);
-    expect(s.hero.cdTotal[0] - plain.s.hero.cdTotal[0]).toBeCloseTo(3, 6);
+    expect(s.hero.cdTotal[0] - plain.s.hero.cdTotal[0]).toBeCloseTo(3 * MISS_CD_SHARE, 6);
     const poor = scene('pralka', [[40, 0]], patchAt(0, { cost: 50 }));
     poor.s.player.hp = 20;
     castSkill(poor.s, poor.bus, 0);

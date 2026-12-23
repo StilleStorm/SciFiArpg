@@ -6,7 +6,7 @@ import { marginSpot, placeStamp } from './bindings';
 describe('the "margines" note', () => {
   it('sits just inside the wall of the page that is shown, the base page included', () => {
     const base = generateBase(7);
-    expect(base.w).toBeLessThan(PAGE_W);
+    expect(base.h).toBeLessThan(PAGE_H);
     const r = marginSpot('r', base.w - 30, 300, base);
     expect(r.x).toBeLessThan(base.w - base.inset);
     expect(r.x).toBeGreaterThan(base.w / 2);

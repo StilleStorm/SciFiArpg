@@ -204,7 +204,7 @@ describe('each aimed skill honours its aim', () => {
     const bus = createBus();
     addEnemy(s, 80, 0);
     const match = addEnemy(s, 0, 150);
-    match.claim = { textKey: 'x', type: 'mechaniczny' };
+    match.claim = { textKey: 'x', type: 'egzystencjalny' }; // the third pad argues existentially
     castSkill(s, bus, 2);
     expect(s.hero.dash?.drag).toBe(match.id);
     expect(s.hero.dash?.dy).toBeCloseTo(1, 6);

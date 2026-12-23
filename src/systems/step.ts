@@ -12,6 +12,7 @@ import { tickTunnel } from '../world/tunnel';
 import type { RunState } from '../world/run';
 import { enemiesAttack, playerAttacks } from './combat';
 import { trickleSpawn, updateEnemies } from './enemies';
+import { tickDodge } from './dodge';
 import { movePlayer } from './movement';
 import { tickDormancy, withAwake } from './dormancy';
 import { collectPickups } from './pickups';
@@ -29,7 +30,7 @@ export function createSim(bus: Bus) {
       if (s.phase === 'base') {
         // The base page: the player walks, the stations and the exit are watched, the pads cool down and a queued update
         // opens from the HUD line. No clock, no laws, no spawns, no fights.
-        movePlayer(s, bus, dt);
+        if (!tickDodge(s, dt)) movePlayer(s, bus, dt);
         heroBaseStep(s, bus, dt);
         tickBase(s, bus, dt);
         tickTunnel(s, bus);
@@ -42,7 +43,7 @@ export function createSim(bus: Bus) {
       tickStatuses(s.player, dt);
       for (const e of s.enemies) tickStatuses(e, dt);
       tickSpor(s, bus, dt);
-      movePlayer(s, bus, dt);
+      if (!tickDodge(s, dt)) movePlayer(s, bus, dt);
       grid.clear();
       for (const e of s.enemies) grid.insert(e);
       tickDormancy(s); // far enemies sleep: no AI step, no claims, no bubbles (LEVEL decision 4)

@@ -1,0 +1,119 @@
+.arg-disc {
+  fill: var(--arg);
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+.arg-sign {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rp-body {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 2.4;
+  paint-order: stroke;
+}
+.rp-text {
+  fill: var(--sheet);
+  stroke: none;
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.answer-line {
+  fill: none;
+  stroke: var(--arg);
+  stroke-linecap: round;
+}
+.answer-ring {
+  fill: none;
+  stroke: var(--arg);
+}
+.protocol {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  z-index: 5;
+  width: min(600px, calc(100vw - 440px));
+  min-width: 300px;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--sheet);
+  border: 2px solid var(--sheet);
+  border-left: 12px solid var(--arg);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.protocol.on {
+  display: flex;
+}
+.protocol svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.pr-words {
+  flex: 1;
+  min-width: 0;
+}
+.pr-claim,
+.pr-reply {
+  margin: 0;
+}
+.pr-claim {
+  font-style: italic;
+  font-size: 16px;
+  line-height: 19px;
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  opacity: 0.85;
+}
+.pr-reply {
+  font-size: 21px;
+  line-height: 25px;
+}
+.pr-row {
+  flex: none;
+  max-width: 78px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 16px;
+  text-align: right;
+}
+.pr-row:empty {
+  display: none;
+}
+@media (max-height: 480px) {
+  .protocol {
+    width: min(460px, calc(100vw - 430px));
+    padding: 5px 10px;
+    bottom: calc(env(safe-area-inset-bottom) + 6px);
+  }
+  .protocol svg {
+    width: 26px;
+    height: 26px;
+  }
+  .pr-claim {
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .pr-reply {
+    font-size: 16px;
+    line-height: 18px;
+  }
+}
+@media (orientation: portrait) {
+  .protocol {
+    width: calc(100vw - 20px);
+  }
+}
+.has-protocol .foot {
+  visibility: hidden;
+}

@@ -13,7 +13,9 @@ export type KeyAction =
   | { kind: 'pause' }
   | { kind: 'inventory' }
   | { kind: 'tunnel' }
-  | { kind: 'potw' };
+  | { kind: 'potw' }
+  /** The dodge (Space). */
+  | { kind: 'dodge' };
 
 /** Only the arrows steer: Q W E R are the skills (the mouse walks, DESIGN 2). */
 const DIRECTIONS: Readonly<Record<string, readonly [number, number]>> = {
@@ -61,12 +63,21 @@ export function keyAction(code: string): KeyAction | null {
       return { kind: 'tunnel' };
     case 'KeyF':
       return { kind: 'potw' };
+    case 'Space':
+      return { kind: 'dodge' };
     default:
       return null;
   }
 }
 
 /** The key numeral drawn on a pad, by the pad's class (s1..s3, ult, inv). */
+/** In the base the digits open the stations and Enter sets out (ui/baseMenu.ts): the 0-based station, 'go', or null. */
+export function baseKey(code: string): number | 'go' | null {
+  if (code === 'Enter' || code === 'NumpadEnter') return 'go';
+  const m = /^(?:Digit|Numpad)([1-6])$/.exec(code);
+  return m ? Number(m[1]) - 1 : null;
+}
+
 export const PAD_KEY_LABEL: Readonly<Record<string, string>> = { s1: 'Q', s2: 'W', s3: 'E', ult: 'R', inv: 'I' };
 
 /**
@@ -136,6 +147,10 @@ export interface KeyHandlers {
   inventory(): void;
   tunnel(): void;
   potw(): void;
+  dodge(): void;
+  /** True when the base is up and nothing covers it: its keys come first. */
+  inBase(): boolean;
+  base(what: number | 'go'): void;
 }
 
 const inFormControl = (t: EventTarget | null): boolean => t instanceof HTMLElement && t.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
@@ -162,9 +177,18 @@ export function installKeys(h: KeyHandlers): () => void {
       ev.preventDefault();
       return;
     }
+    const place = h.inBase() ? baseKey(ev.code) : null;
+    if (place !== null && !ev.repeat && !inFormControl(ev.target)) {
+      markKeyboard();
+      ev.preventDefault();
+      h.base(place);
+      return;
+    }
     const dir = DIRECTIONS[ev.code];
     const act = keyAction(ev.code);
     if (!dir && !act) return;
+    // Space on a focused button is the button's own key while no run takes input
+    if (act?.kind === 'dodge' && !h.input.enabled()) return;
     markKeyboard();
     if (inFormControl(ev.target) && act?.kind !== 'pause') return;
     ev.preventDefault();
@@ -187,6 +211,9 @@ export function installKeys(h: KeyHandlers): () => void {
         break;
       case 'potw':
         if (h.input.enabled()) h.potw();
+        break;
+      case 'dodge':
+        if (h.input.enabled()) h.dodge();
         break;
       case 'pad':
         if (!h.input.enabled() || padsDown.has(act.slot)) break;

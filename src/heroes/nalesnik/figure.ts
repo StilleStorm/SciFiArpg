@@ -184,10 +184,6 @@ function patchPancake(e: Walker, p: Parts, timeMs: number): void {
     st.rolling = rolling;
     hide(st.lie, rolling);
     hide(st.wheel, !rolling);
-    if (p.wash) {
-      if (rolling) st.wheel.insertBefore(p.wash, st.wheelInk);
-      else st.lie.insertBefore(p.wash, st.lieInk);
-    }
     st.orbit.setAttribute('transform', `translate(0 ${rolling ? WHEEL_Y + 3 : LIE_Y})`);
   }
   const a = Math.round(timeMs / 1100 / 0.15) * 0.15;

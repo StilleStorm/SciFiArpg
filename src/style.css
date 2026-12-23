@@ -195,6 +195,19 @@ button {
   stroke: none;
 }
 
+/* the player's own ground */
+.hero-mark {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+/* a raised blow (enemy wind-up): the ground it will fall on turns red */
+.raising .ground-shade {
+  fill: var(--accent);
+}
+.ghost-step .bubble {
+  display: none;
+}
+
 #page,
 #world,
 #fx,
@@ -1160,4 +1173,9 @@ s.struck-out.fresh::after {
 .page-plan .plan-dot {
   fill: var(--ink);
   stroke: none;
+}
+
+/* the foam shield is paper, not wire */
+.hero .foam circle {
+  fill: var(--sheet);
 }

@@ -313,7 +313,7 @@ describe('suspended and shielded', () => {
     e.stats.pewnoscSiebie = 1e6;
     for (let i = 0; i < 20 && s.player.hp === hp; i++) {
       e.attackTimer = 0;
-      enemiesAttack(s, bus, 0.01);
+      enemiesAttack(s, bus, 0.5);
     }
     expect(s.player.hp).toBeLessThan(hp);
   });

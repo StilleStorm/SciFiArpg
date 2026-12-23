@@ -15,6 +15,10 @@ export const LONG_HOLD_MS = 12000;
 /** A click this soon after the history opened is the tail of the tap that opened it. */
 const OPEN_GUARD_MS = 350;
 
+/** A note stays this long, and this much longer per character, ms. */
+const REST_MS = 3500;
+const REST_PER_CHAR = 55;
+
 export interface Footnotes {
   el: HTMLElement;
   /** Add a footnote; returns its number (continuous within a run). */
@@ -52,6 +56,8 @@ export function createFootnotes(root: HTMLElement): Footnotes {
   /** A long note is alone on the slip until this tween (render frames, no game state) lets the notes that waited for it through; its cancel. */
   let held: (() => void) | null = null;
   const waiting: { n: number; text: string }[] = [];
+
+  let rest: (() => void) | null = null;
 
   const line = (n: number, text: string, struck = false): HTMLElement => {
     const p = h('p', struck ? 'fn struck' : 'fn');
@@ -105,6 +111,10 @@ export function createFootnotes(root: HTMLElement): Footnotes {
       while (list.children.length > VISIBLE) list.firstElementChild?.remove();
     }
     queuePrune();
+    // in landscape a read slip leaves the page (ui/poster.css): it stays as long as it takes to read
+    el.classList.remove('rest');
+    rest?.();
+    rest = tween(1, () => undefined, { delay: REST_MS + text.length * REST_PER_CHAR, done: () => el.classList.toggle('rest', document.documentElement.dataset['orient'] === 'landscape') });
   };
   /** End the hold: print what waited (`print`), or drop it (a new slip). */
   function release(print: boolean): void {

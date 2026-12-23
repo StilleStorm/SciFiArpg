@@ -69,6 +69,9 @@ function warnOnce(key: string): void {
   console.warn(`[i18n] missing key: ${key}`);
 }
 
+/** Whether the table has this key (a text that may be missing on purpose: a claim nobody answered yet). */
+export const known = (key: string): boolean => table.has(key);
+
 export function t(key: string, params?: Params): string {
   const entry = table.get(key);
   if (entry === undefined) {

@@ -281,6 +281,9 @@ export function bindPageTurn(bus: Bus, deps: TurnDeps): () => void {
     views.clear();
     stage.world.replaceChildren();
     stage.fx.replaceChildren();
+    camera.least = 0;
+    camera.leastW = 0;
+    camera.resize();
     camera.snap(s.player.x, s.player.y);
     camera.apply();
     const ink = drawPage(stage.page, s.page, headerFor(s, headerFrame(camera)));

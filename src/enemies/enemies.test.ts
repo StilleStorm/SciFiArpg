@@ -10,7 +10,7 @@ import { updateEnemyAi, tickClaimRotation, tickEscalation, tickExistence } from 
 import { HEIGHT_MIN, assemble, assembleBoss, heightMaxOf, layoutAssembly } from './assemble';
 import { GRID_NEED_S, CONFIRM_NEED_S, onHydrant, spawnBoss } from './bosses';
 import { canMelee, confirmExistence, existenceOf } from './hooks';
-import { DEFECTS, FAMILY_DEFS, FAMILY_IDS, bodyGender, enemyName, eliteWord, tierStats } from './families';
+import { claimsFor, DEFECTS, FAMILY_DEFS, FAMILY_IDS, bodyGender, enemyName, eliteWord, tierStats } from './families';
 import { makeEnemy } from './make';
 import { rtOf } from './runtime';
 import { bodiesOf, BODIES, DECOS, HEADS, LEGS } from './parts';
@@ -192,10 +192,11 @@ describe('claims and rebuttals', () => {
     const plain = put(s, 'urzadzenia');
     expect(tickClaimRotation(plain, rng, 20)).toBe(false);
   });
-  it('powiadomienia claims are their tier names', () => {
+  it('powiadomienia claims are drawn from the list of their tier', () => {
     const s = run();
     const keys = [1, 2, 3, 4].map((tier) => put(s, 'powiadomienia', 600, 600, { tier }).claim?.textKey);
-    expect(keys).toEqual(['enemies.claim.powiadomienia.reminder', 'enemies.claim.powiadomienia.lastChance', 'enemies.claim.powiadomienia.cart', 'enemies.claim.powiadomienia.deleted']);
+    keys.forEach((k, i) => expect(claimsFor('powiadomienia', i + 1).map((c) => c.key)).toContain(k));
+    expect(new Set(keys).size).toBe(4);
   });
 });
 
@@ -407,7 +408,7 @@ describe('escalation (Powiadomienia)', () => {
     expect(e.tier).toBe(1);
     step(1.5);
     expect(e.tier).toBe(2);
-    expect(e.claim?.textKey).toBe('enemies.claim.powiadomienia.lastChance');
+    expect(claimsFor('powiadomienia', 2).map((c) => c.key)).toContain(e.claim?.textKey);
     step(20);
     expect(e.tier).toBe(3);
     step(20);

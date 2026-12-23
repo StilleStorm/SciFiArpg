@@ -38,7 +38,7 @@ describe('Q2 keys with Alt held (mysz: Alt forces the walk)', () => {
       toWorld: (x, y) => ({ x, y }),
       padDown: (slot) => void calls.push(`down${slot}`),
       padUp: (slot, commit) => void calls.push(`up${slot}${commit ? '' : '-cancel'}`),
-      escape: () => void calls.push('esc'),
+      dodge: () => undefined, inBase: () => false, base: () => undefined, escape: () => void calls.push('esc'),
       inventory: () => void calls.push('inv'),
       tunnel: () => void calls.push('tunnel'),
       potw: () => void calls.push('potw'),

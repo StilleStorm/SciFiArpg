@@ -8,13 +8,13 @@ import { MIN_VIEW_H, MIN_VIEW_H_LANDSCAPE, MIN_VIEW_W, setViewSize, viewRect, vi
 afterEach(() => setViewSize({ w: MIN_VIEW_W, h: MIN_VIEW_H }));
 
 describe('viewSizeFor', () => {
-  it('keeps the portrait view as it was: 390 wide, taller phones show more height', () => {
-    expect(viewSizeFor(390, 844)).toEqual({ w: 390, h: 844 });
+  it('portrait: 350 wide, taller phones show more height', () => {
+    expect(viewSizeFor(390, 844)).toEqual({ w: 350, h: 844 * (350 / 390) });
     const small = viewSizeFor(360, 640);
-    expect(small.h).toBeCloseTo(700, 5); // a short phone shows 700 tall and a little more than 390 wide
-    expect(small.w).toBeCloseTo(360 * (700 / 640), 5);
+    expect(small.h).toBeCloseTo(640, 5);
+    expect(small.w).toBeCloseTo(360, 5);
   });
-  it('shows 520 units of height in landscape and the window width at that scale', () => {
+  it('shows 450 units of height in landscape and the window width at that scale', () => {
     for (const [w, h] of [
       [844, 390],
       [932, 430],
@@ -27,15 +27,15 @@ describe('viewSizeFor', () => {
       expect(v.w / v.h).toBeCloseTo(w / h, 5); // the viewBox has the window's aspect: slice crops nothing
     }
     const phone = viewSizeFor(844, 390);
-    expect(phone.w).toBeCloseTo(1125.3, 0); // about 1125 x 520: the 1200-unit page fills the width
+    expect(phone.w).toBeCloseTo(973.8, 0);
     expect(phone.w).toBeLessThan(1200);
   });
-  it('figures read about a third larger in landscape than with the portrait height', () => {
+  it('figures read much larger in landscape than with the portrait height', () => {
     const px = (v: { h: number }, vh: number): number => vh / v.h; // css px per world unit
     expect(px(viewSizeFor(844, 390), 390) / (390 / MIN_VIEW_H)).toBeCloseTo(MIN_VIEW_H / MIN_VIEW_H_LANDSCAPE, 5);
   });
   it('a square window counts as portrait', () => {
-    expect(viewSizeFor(700, 700)).toEqual({ w: 700, h: 700 });
+    expect(viewSizeFor(700, 700)).toEqual({ w: 640, h: 640 });
   });
   it('never drops below the minimum view', () => {
     const v = viewSizeFor(2000, 400);

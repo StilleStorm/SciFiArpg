@@ -122,42 +122,103 @@ export function tierStats(family: FamilyId, tier: number): TierStats {
 export interface ClaimDef {
   key: string;
   type: DamageType;
+  /** The one tier of a powiadomienie that says it. */
+  tier?: number;
+  /** Only these bodies say it (a claim about a part the others lack). */
+  bodies?: readonly string[];
 }
-const C = (family: string, id: string, type: DamageType): ClaimDef => ({ key: `enemies.claim.${family}.${id}`, type });
+const C = (family: string, id: string, type: DamageType, only: Pick<ClaimDef, 'tier' | 'bodies'> = {}): ClaimDef => ({ key: `enemies.claim.${family}.${id}`, type, ...only });
 
 export const CLAIMS: Record<FamilyId, readonly ClaimDef[]> = {
   urzadzenia: [
     C('urzadzenia', 'update', 'mechaniczny'),
-    C('urzadzenia', 'offline', 'egzystencjalny'),
+    C('urzadzenia', 'unauthorized', 'mechaniczny'),
+    C('urzadzenia', 'quietCompressor', 'mechaniczny', { bodies: ['fridge'] }),
+    C('urzadzenia', 'battery', 'mechaniczny'),
+    C('urzadzenia', 'filter', 'mechaniczny'),
+    C('urzadzenia', 'speech', 'mechaniczny', { bodies: ['speaker'] }),
+    C('urzadzenia', 'range', 'mechaniczny', { bodies: ['router'] }),
+    C('urzadzenia', 'sensors', 'mechaniczny'),
     C('urzadzenia', 'newVersion', 'regulaminowy'),
     C('urzadzenia', 'warranty', 'regulaminowy'),
-    C('urzadzenia', 'unauthorized', 'mechaniczny'),
+    C('urzadzenia', 'iceSubscription', 'regulaminowy', { bodies: ['fridge'] }),
+    C('urzadzenia', 'premiumDoor', 'regulaminowy', { bodies: ['fridge', 'paczkomat'] }),
+    C('urzadzenia', 'workdays', 'regulaminowy'),
+    C('urzadzenia', 'yellowInk', 'regulaminowy', { bodies: ['printer'] }),
+    C('urzadzenia', 'dataConsent', 'regulaminowy'),
+    C('urzadzenia', 'returns', 'regulaminowy'),
+    C('urzadzenia', 'offline', 'egzystencjalny'),
     C('urzadzenia', 'faultless', 'egzystencjalny'),
+    C('urzadzenia', 'knowsYou', 'egzystencjalny'),
+    C('urzadzenia', 'relative', 'egzystencjalny'),
+    C('urzadzenia', 'listening', 'egzystencjalny', { bodies: ['speaker'] }),
+    C('urzadzenia', 'presence', 'egzystencjalny'),
+    C('urzadzenia', 'cogito', 'egzystencjalny', { bodies: ['fridge'] }),
+    C('urzadzenia', 'dreams', 'egzystencjalny'),
   ],
-  // claims are the tier names (index = tier - 1)
   powiadomienia: [
-    C('powiadomienia', 'reminder', 'regulaminowy'),
-    C('powiadomienia', 'lastChance', 'regulaminowy'),
-    C('powiadomienia', 'cart', 'regulaminowy'),
-    C('powiadomienia', 'deleted', 'egzystencjalny'),
+    C('powiadomienia', 'reminder', 'regulaminowy', { tier: 1 }),
+    C('powiadomienia', 'newTerms', 'regulaminowy', { tier: 1 }),
+    C('powiadomienia', 'lowBattery', 'mechaniczny', { tier: 1 }),
+    C('powiadomienia', 'storage', 'mechaniczny', { tier: 1 }),
+    C('powiadomienia', 'missedYou', 'egzystencjalny', { tier: 1 }),
+    C('powiadomienia', 'thinkingOfYou', 'egzystencjalny', { tier: 1 }),
+    C('powiadomienia', 'lastChance', 'regulaminowy', { tier: 2 }),
+    C('powiadomienia', 'offerEnds', 'regulaminowy', { tier: 2 }),
+    C('powiadomienia', 'restart', 'mechaniczny', { tier: 2 }),
+    C('powiadomienia', 'viruses', 'mechaniczny', { tier: 2 }),
+    C('powiadomienia', 'someoneWatching', 'egzystencjalny', { tier: 2 }),
+    C('powiadomienia', 'missingOut', 'egzystencjalny', { tier: 2 }),
+    C('powiadomienia', 'cart', 'regulaminowy', { tier: 3 }),
+    C('powiadomienia', 'withdrawConsent', 'regulaminowy', { tier: 3 }),
+    C('powiadomienia', 'cryingServer', 'mechaniczny', { tier: 3 }),
+    C('powiadomienia', 'overheating', 'mechaniczny', { tier: 3 }),
+    C('powiadomienia', 'notLoved', 'egzystencjalny', { tier: 3 }),
+    C('powiadomienia', 'streakDied', 'egzystencjalny', { tier: 3 }),
+    C('powiadomienia', 'deleted', 'egzystencjalny', { tier: 4 }),
+    C('powiadomienia', 'weKnow', 'egzystencjalny', { tier: 4 }),
+    C('powiadomienia', 'court', 'regulaminowy', { tier: 4 }),
+    C('powiadomienia', 'silenceFee', 'regulaminowy', { tier: 4 }),
+    C('powiadomienia', 'heating', 'mechaniczny', { tier: 4 }),
+    C('powiadomienia', 'wipe', 'mechaniczny', { tier: 4 }),
   ],
   wygenerowane: [
-    C('wygenerowane', 'users', 'egzystencjalny'),
-    C('wygenerowane', 'community', 'regulaminowy'),
     C('wygenerowane', 'resolution', 'mechaniczny'),
     C('wygenerowane', 'anatomy', 'mechaniczny'),
-    C('wygenerowane', 'unknown', 'egzystencjalny'),
+    C('wygenerowane', 'knees', 'mechaniczny'),
+    C('wygenerowane', 'fiveLegs', 'mechaniczny'),
+    C('wygenerowane', 'teeth', 'mechaniczny'),
+    C('wygenerowane', 'shadow', 'mechaniczny'),
+    C('wygenerowane', 'lighting', 'mechaniczny'),
+    C('wygenerowane', 'skin', 'mechaniczny'),
+    C('wygenerowane', 'community', 'regulaminowy'),
     C('wygenerowane', 'likes', 'regulaminowy'),
+    C('wygenerowane', 'aiLabel', 'regulaminowy'),
+    C('wygenerowane', 'copyright', 'regulaminowy'),
+    C('wygenerowane', 'standards', 'regulaminowy'),
+    C('wygenerowane', 'licence', 'regulaminowy'),
+    C('wygenerowane', 'noCounting', 'regulaminowy'),
+    C('wygenerowane', 'freePlan', 'regulaminowy'),
+    C('wygenerowane', 'users', 'egzystencjalny'),
+    C('wygenerowane', 'unknown', 'egzystencjalny'),
+    C('wygenerowane', 'childhood', 'egzystencjalny'),
+    C('wygenerowane', 'soul', 'egzystencjalny'),
+    C('wygenerowane', 'denial', 'egzystencjalny'),
+    C('wygenerowane', 'sincere', 'egzystencjalny'),
+    C('wygenerowane', 'unique', 'egzystencjalny'),
+    C('wygenerowane', 'imagined', 'egzystencjalny'),
   ],
 };
 
-/** A claim for a new enemy; `avoid` is the key to skip (elite rotation). */
-export function pickClaim(rng: Rng, family: FamilyId, tier: number, avoid?: string): Claim {
-  const list = CLAIMS[family];
-  if (family === 'powiadomienia') {
-    const d = list[Math.min(list.length, Math.max(1, Math.round(tier))) - 1] ?? C('powiadomienia', 'reminder', 'regulaminowy');
-    return { textKey: d.key, type: d.type };
-  }
+/** The claims an enemy may stand on: its tier's own for a powiadomienie, no claim about a part another body has for a device. */
+export function claimsFor(family: FamilyId, tier: number, body?: string): readonly ClaimDef[] {
+  const t = Math.min(4, Math.max(1, Math.round(tier)));
+  return CLAIMS[family].filter((c) => (c.tier === undefined || c.tier === t) && (c.bodies === undefined || body === undefined || c.bodies.includes(body)));
+}
+
+/** A claim for a new enemy; `avoid` is the key to skip (rotation, a new claim after a refuted one). */
+export function pickClaim(rng: Rng, family: FamilyId, tier: number, avoid?: string, body?: string): Claim {
+  const list = claimsFor(family, tier, body);
   const pool = list.filter((c) => c.key !== avoid);
   const d = rng.pick(pool.length > 0 ? pool : list);
   return { textKey: d.key, type: d.type };

@@ -72,6 +72,10 @@ export interface EnemyRt {
   dmgMult: number;
   /** Multiplier on attack speed (2 = twice as fast). */
   atkSpeed: number;
+  /** The body it was assembled with (assemble.ts), for claims only that body makes. */
+  body?: string;
+  /** Seconds until a refuted enemy finds another claim (ai.ts tickReclaim). */
+  reclaimT?: number;
   /** The "nie na temat" note was shown. */
   offTopicShown: boolean;
   /** Existence: where e is drifting to, seconds until a new target, and a pinned value. */

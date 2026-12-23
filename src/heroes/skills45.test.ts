@@ -122,7 +122,7 @@ describe('the pad loadout', () => {
     assignPad(s, 0, 0); // skill 3 goes off the pads, skill 0 comes on pad 0
     expect(castSkill(s, bus, 0)).toBe(true); // skill 0 is ready though it shares a pad with the cooling skill 3
     tick(s, bus, 1);
-    expect(s.hero.cd[3]).toBeGreaterThan(8); // a skill off the pads keeps cooling
+    expect(s.hero.cd[3]).toBeGreaterThan(5); // a skill off the pads keeps cooling
     expect(s.hero.cd[3]).toBeLessThan(s.hero.cdTotal[3]);
   });
 

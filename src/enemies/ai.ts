@@ -4,13 +4,14 @@
  * rotation, existence drift, first-meeting footnotes. `updateEnemyAi` is the one entry (systems/enemies.ts).
  */
 import { staged } from '../combat/claims';
+import { RECLAIM_S } from '../combat/dispute';
 import { applyStatus, getStatus, isSilenced, isStunned, statusSpeedMul } from '../combat/status';
 import type { Bus } from '../core/events';
 import type { Rng } from '../core/rng';
 import { clamp } from '../core/vec';
 import type { Enemy, Grid } from '../entities';
 import { t } from '../i18n';
-import { attack } from '../systems/combat';
+import { attack, standOff } from '../systems/combat';
 import { enemySpeedMul } from '../heroes/quirks';
 import { aggroMul } from '../world/laws';
 import { resolveMove } from '../world/pages';
@@ -22,7 +23,6 @@ import { tickBoss } from './bosses';
 import {
   AURA_DMG_MUL,
   AURA_RADIUS,
-  CLAIMS,
   CLAIM_ROTATE_S,
   DEFECTS,
   ELITES,
@@ -30,6 +30,7 @@ import {
   ESCALATE_S,
   SPONSOR_SPEED_MUL,
   enemyName,
+  pickClaim,
   tierStats,
 } from './families';
 import { NIEPOTWIERDZONY_E, NIEPOTWIERDZONY_EVERY_S, NIEPOTWIERDZONY_HOLD_S, ODNAWIALNY_QUIET_S, ODNAWIALNY_RATE, SHARED_AFFIXES, WIELOKROTNY_SHOTS, affixSpeedMul, affixTempoMul, hasAffix, ownAffixes, ownsAffix } from './elites';
@@ -142,12 +143,9 @@ export function tickEscalation(e: Enemy, rng: Rng, bus: Bus, dt: number): boolea
   }
   e.tier += 1;
   applyTierStats(e, true);
-  const list = CLAIMS.powiadomienia;
-  const c = list[e.tier - 1];
-  if (c) e.claim = { textKey: c.key, type: c.type };
+  e.claim = pickClaim(rng, 'powiadomienia', e.tier);
   rtOf(e).offTopicShown = false;
   e.escalateIn = e.tier < 4 ? ESCALATE_S : undefined;
-  void rng;
   bus.emit('enemy:escalated', { id: e.id, tier: e.tier, x: e.x, y: e.y });
   return true;
 }
@@ -159,11 +157,22 @@ export function tickClaimRotation(e: Enemy, rng: Rng, dt: number): boolean {
   rt.claimT -= dt;
   if (rt.claimT > 0) return false;
   rt.claimT = CLAIM_ROTATE_S;
-  const all = CLAIMS[e.family].filter((c) => c.key !== (e.claim?.base ?? e.claim?.textKey));
-  const c = rng.pick(all);
-  e.claim = { textKey: c.key, type: c.type };
+  e.claim = pickClaim(rng, e.family, e.tier, e.claim?.base ?? e.claim?.textKey, rt.body);
   if (ownsAffix(e, 'dwuetapowy')) e.claim = staged(e.claim);
   rtOf(e).offTopicShown = false;
+  return true;
+}
+
+/** A refuted enemy that is still up finds another claim after a while (RECLAIM_S), so there is always something to answer. */
+export function tickReclaim(e: Enemy, rng: Rng, dt: number): boolean {
+  const rt = rtOf(e);
+  if (e.claim?.struck !== true || rt.returned) return false;
+  rt.reclaimT = (rt.reclaimT ?? (e.boss ? RECLAIM_S.boss : RECLAIM_S.common)) - dt;
+  if (rt.reclaimT > 0) return false;
+  delete rt.reclaimT;
+  e.claim = pickClaim(rng, e.family, e.tier ?? 1, e.claim.base ?? e.claim.textKey, rt.body);
+  if (ownsAffix(e, 'dwuetapowy')) e.claim = staged(e.claim);
+  rt.offTopicShown = false;
   return true;
 }
 
@@ -312,15 +321,17 @@ function steerStep(s: RunState, e: Enemy, tx: number, ty: number, speed: number,
   return true;
 }
 
+/** Two figures stand at least this far apart, centre to centre, so each can be seen and read. */
+const ELBOW = 58;
 /** Keep apart from neighbours so a wave does not stack on one pixel. */
 function separate(e: Enemy, grid: Grid<Enemy>, near: Enemy[]): void {
   near.length = 0;
-  for (const o of grid.query(e.x, e.y, e.r * 2.6, near)) {
+  for (const o of grid.query(e.x, e.y, ELBOW + e.r, near)) {
     if (o === e) continue;
     const ox = e.x - o.x;
     const oy = e.y - o.y;
     const od = Math.hypot(ox, oy) || 0.5;
-    const min = (e.r + o.r) * 1.05;
+    const min = Math.max((e.r + o.r) * 1.05, ELBOW + (e.boss || o.boss ? 20 : 0));
     if (od >= min) continue;
     const push = ((min - od) / 2) * 0.6;
     e.x += (ox / od) * push;
@@ -338,6 +349,7 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
   if (!e.boss) tickExistence(e, ai, dt);
   tickEscalation(e, ai, bus, dt);
   tickClaimRotation(e, ai, dt);
+  tickReclaim(e, ai, dt);
   if (e.claim && ownsAffix(e, 'dwuetapowy')) e.claim = staged(e.claim); // a claim set afresh (escalation) needs its two steps again
   rt.shootT -= dt;
   meet(s, e, bus);
@@ -361,6 +373,10 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
 
   if (isStunned(e)) {
     e.moving = false;
+    return;
+  }
+  if (e.windup !== undefined) {
+    e.moving = false; // it stands while it raises a blow
     return;
   }
   if (rt.asleep) {
@@ -398,7 +414,7 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
         ty = e.y - (tg.y - e.y);
         mv = speed * 0.7;
       }
-    } else if (dp > e.attackRange * 0.75 + tg.r) {
+    } else if (dp > Math.max(e.attackRange * 0.75 + tg.r, standOff(e, tg.r))) {
       tx = tg.x;
       ty = tg.y;
       mv = speed;
@@ -421,6 +437,14 @@ function tickEnemy(s: RunState, e: Enemy, grid: Grid<Enemy>, near: Enemy[], bus:
 
   e.moving = mv > 0 && steerStep(s, e, tx, ty, mv, dt);
   separate(e, grid, near);
+  // it argues face to face, never standing in the hero's drawing: whoever is closer than that is pushed back a little each step
+  const off = standOff(e, s.player.r) - 8;
+  const dh = Math.hypot(e.x - s.player.x, e.y - s.player.y);
+  if (dh < off && dh > 0.01) {
+    const push = Math.min(off - dh, 220 * dt);
+    e.x += ((e.x - s.player.x) / dh) * push;
+    e.y += ((e.y - s.player.y) / dh) * push;
+  }
   resolveMove(s.page, e, e.r);
 
   // shots of ranged enemies (a special: silenced enemies cannot)

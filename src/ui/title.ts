@@ -1,9 +1,8 @@
-import { makeEnemy } from '../enemies/make';
 import { t } from '../i18n';
-import { drawIn, stamp } from '../render/ink';
-import { enemyBuilder } from '../render/enemyFigures';
+import { stamp } from '../render/ink';
 import { el } from '../render/svg';
 import { tween } from '../render/tween';
+import { createCoverScene } from './coverScene';
 import { h } from './dom';
 
 export interface Title {
@@ -13,11 +12,10 @@ export interface Title {
   hide(): void;
 }
 
-/** The ticket cover: agency, ticket number, a drawn device, a stamp and a typed link. */
+/** The cover: a poster of an argument in progress (ui/coverScene.ts), the ticket's title over it and one red button. */
 export function createTitle(root: HTMLElement, onStart: () => void): Title {
-  const screen = h('div', 'screen paper');
-  const frame = h('div', 'frame');
-  const art = el('svg', { class: 'cover-art', viewBox: '-40 -46 80 66', filter: 'url(#wobble-cover)', 'aria-hidden': 'true' });
+  const screen = h('div', 'screen cover');
+  const scene = createCoverScene();
   const stampSvg = el('svg', { class: 'cover-stamp', viewBox: '0 0 320 90', 'aria-hidden': 'true' });
   const stampLayer = el('g', {});
   stampSvg.append(stampLayer);
@@ -25,20 +23,18 @@ export function createTitle(root: HTMLElement, onStart: () => void): Title {
   start.type = 'button';
   start.addEventListener('click', onStart);
   const done = h('p', 'cover-done');
-  frame.append(
+  const plate = h('div', 'cover-plate');
+  plate.append(
     h('div', 'agency', t('ui.title.agency')),
     h('div', 'department', t('ui.title.department')),
-    h('hr', 'rule'),
     h('h1', 'cover-title', t('ui.title.ticket')),
     h('p', 'cover-sub', t('ui.title.number')),
     h('p', 'cover-subject', t('ui.title.subject')),
-    art,
     stampSvg,
-    start,
-    done,
-    h('p', 'cover-footer', t('ui.title.footer')),
   );
-  screen.append(frame);
+  const foot = h('div', 'cover-foot');
+  foot.append(start, done, h('p', 'cover-footer', t('ui.title.footer')));
+  screen.append(scene.el, plate, foot);
   root.append(screen);
 
   let cancel: () => void = () => undefined;
@@ -48,28 +44,16 @@ export function createTitle(root: HTMLElement, onStart: () => void): Title {
       done.textContent = t('ui.title.done', { count: n });
       screen.classList.remove('hidden');
       cancel();
-      art.replaceChildren();
       stampLayer.replaceChildren();
-      // the cover device is drawn by the game's own enemy rig (ART-1), so it is in the same hand as the run (player, 2026-11-30)
-      const device = makeEnemy(0, 0, 0, 1957, 'urzadzenia');
-      device.facing = 1; // no view flips the cover, so the rig's counter-flipped label must face the reader
-      const figure = enemyBuilder.create(device);
-      art.append(figure);
-      enemyBuilder.patch?.(device, figure, 0);
-      // the rig is drawn at play scale: fit the cover's view to the figure, feet and aerial included
-      const bb = figure.getBBox();
-      if (bb.width > 0 && bb.height > 0) {
-        const pad = Math.max(bb.width, bb.height) * 0.08;
-        art.setAttribute('viewBox', `${bb.x - pad} ${bb.y - pad} ${bb.width + 2 * pad} ${bb.height + 2 * pad}`);
-      }
-      drawIn(figure, 1100);
+      scene.start();
       cancel = tween(1, () => undefined, {
-        delay: 1250,
+        delay: 900,
         done: () => stamp(t('ui.title.stamp'), 160, 45, { parent: stampLayer, ttl: Infinity, rotation: -7, fontSize: 12 }),
       });
     },
     hide() {
       cancel();
+      scene.stop();
       screen.classList.add('hidden');
     },
   };

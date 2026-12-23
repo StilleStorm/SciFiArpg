@@ -84,7 +84,8 @@ export function makeEnemy(id: number, x: number, y: number, seed: number, family
   if (opts.named !== undefined) e.rt.named = { name: opts.named };
   applyTierStats(e, false);
   e.attackTimer = 0.6;
-  e.claim = pickClaim(createRng(seed).fork('claim'), family, e.tier);
+  e.rt.body = asm.body;
+  e.claim = pickClaim(createRng(seed).fork('claim'), family, e.tier, undefined, asm.body);
   if (ownsAffix(e, 'dwuetapowy')) e.claim = staged(e.claim);
   e.facing = seed % 2 === 0 ? 1 : -1;
   const rt = rtOf(e);

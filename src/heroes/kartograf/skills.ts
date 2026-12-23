@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { blinkOf, fitAim, LINE_SPEED, LINE_TTL, pickTarget, radiusOf, reachOf, resolveDirection, terenCentre } from '../aim';
 import { SIGHT_DX, SIGHT_DY } from '../auto';
 import { cast, firstCast } from '../cast';
+import { sheetOf } from '../argument';
 import { areaOf, countOf, durationOf, enemiesWithin, patchOf, power, reachMulOf, skillDamage, touchStatus, widthOf } from '../helpers';
 import type { SkillFn } from '../module';
 import { LEGENDA_NAMES, LEGENDA_S, MAX_ZONES, SKALA_RANGE, SKALA_S } from '../numbers';
@@ -302,7 +303,7 @@ const roza = cast(IX.roza, [
     const near = enemiesWithin(s, p.x, p.y, r);
     if (near.length === 0) return false;
     if (firstCast(s, i)) bus.emit('footnote', { text: t('heroes.kartograf.note.roza') });
-    const reverse = sk.type === 'regulaminowy';
+    const reverse = sheetOf(sk) === 'regulaminowy';
     const strike = countOf(s, i) > 0;
     zone(c, { variant: 'roza', x: p.x, y: p.y, r, ttl: ROZA_SHOW_S, own: true, max: 1 });
     fx(c, 'ring', p.x, p.y, r);

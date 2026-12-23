@@ -1,0 +1,189 @@
+/* The base's menu: a strip of cut paper along the foot of the street (ui/baseMenu.ts). */
+.base-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);
+  background: var(--sheet);
+  border-top: 3px solid var(--ink);
+  pointer-events: auto;
+}
+.bm-list {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.bm-item {
+  position: relative;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--sheet);
+}
+.bm-item:focus-visible {
+  background: var(--ink);
+  color: var(--sheet);
+}
+.bm-item:active,
+.bm-go:active {
+  transform: translateY(2px);
+}
+.bm-key {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.6;
+}
+.bm-name {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.bm-what {
+  font-style: italic;
+  font-size: 15px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm-badge {
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--sheet);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.bm-badge[hidden] {
+  display: none;
+}
+.bm-go {
+  flex: none;
+  min-width: 190px;
+  padding: 6px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--sheet);
+}
+.bm-go:focus-visible {
+  background: var(--ink);
+}
+.bm-go-word {
+  font-family: var(--title);
+  font-size: 19px;
+  line-height: 24px;
+  text-transform: uppercase;
+}
+.bm-to {
+  max-width: 230px;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 17px;
+}
+/* a phone held sideways: names only, one line each */
+@media (max-height: 480px) {
+  .base-menu {
+    gap: 8px;
+    padding-top: 6px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 6px);
+  }
+  .bm-list {
+    gap: 6px;
+  }
+  .bm-item {
+    min-height: 46px;
+    padding: 3px 6px;
+  }
+  .bm-name {
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .bm-what {
+    font-size: 12px;
+    line-height: 13px;
+  }
+  .bm-go {
+    min-width: 132px;
+    padding: 4px 10px;
+  }
+  .bm-go-word {
+    font-size: 15px;
+    line-height: 18px;
+  }
+  .bm-to {
+    max-width: 150px;
+    font-size: 12px;
+    line-height: 14px;
+  }
+}
+/* a phone held upright: the button first across the width, the stations in two rows of three under it */
+@media (orientation: portrait) {
+  .base-menu {
+    flex-direction: column-reverse;
+  }
+  .bm-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .bm-name {
+    font-size: 13px;
+  }
+  .bm-what {
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .bm-go {
+    min-height: 56px;
+  }
+  .bm-to {
+    max-width: 90vw;
+  }
+}
+/* the arrival note stands over the menu; the pads have no business in the base */
+.in-base .foot.paper,
+:root .in-base .foot.paper {
+  bottom: calc(var(--base-menu, 80px) + 10px);
+}
+.pads.in-base .pad.s1,
+.pads.in-base .pad.s2,
+.pads.in-base .pad.s3,
+.pads.in-base .pad.ult {
+  display: none;
+}
+
+@media (hover: hover) {
+  .bm-item:hover {
+    background: var(--egz);
+  }
+}

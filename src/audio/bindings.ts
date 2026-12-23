@@ -182,6 +182,12 @@ export function bindAudio(bus: Bus, deps: AudioDeps): AudioBindings {
   on('elite:slain', (e) => play('eliteSlain', placed(e.x, { when: 0.05 }))); // under the kill sound's first stroke
   on('enemy:escalated', () => play('escalate'));
   on('enemy:rebutted', () => play('strikeThrough', { when: 0.08 }));
+  // the dispute (combat/dispute.ts): an answer lands like a stamp; a pad beside the point is a crumpled sheet; the dodge is a sheet pulled away
+  on('dispute:answer', (e) => play('stamp', placed(e.x, { gain: Math.min(1.25, 0.8 + e.streak * 0.06) })));
+  on('dispute:streak', () => play('cardDrawn', { when: 0.12 }));
+  on('dispute:miss', () => play('crumple', { gain: 0.4 }));
+  on('player:dodge', () => play('paperSlide', { gain: 0.7 }));
+  on('player:dodged', () => play('scratches3', { gain: 0.6 }));
   // Spor (DESIGN 5.4): the comment is typed in like a footnote; a right reply is struck through (the stamp sound comes from the
   // 'stamp' event); a wrong one is a crumpled sheet, quietly (the racja it costs sounds through 'player:hit')
   on('spor:posted', () => play('footnote'));

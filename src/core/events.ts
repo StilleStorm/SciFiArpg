@@ -1,3 +1,5 @@
+import type { DamageType } from '../combat/damage';
+
 export type Side = 'l' | 'r' | 't' | 'b';
 /** Why a service tunnel closed (world/tunnel.ts): the player came back, a second one was cut, he died, the run ended, or the page turned. */
 /**
@@ -82,6 +84,17 @@ export interface GameEvents {
   /** A hit matched the enemy's claim: the bubble is struck through (enemies/claims in systems/combat.ts). */
   'enemy:rebutted': { id: number };
   /** First hit of another type than the claim on this enemy ("nie na temat"). */
+  /** A pad answered a claim (combat/dispute.ts): the hero's riposte is spoken, the claim falls with the blow that follows. */
+  'dispute:answer': { id: number; x: number; y: number; r: number; textKey: string; type: DamageType; streak: number; boss: boolean };
+  /** So many answers in a row. */
+  'dispute:streak': { n: number };
+  /** A pad was fired among standing claims and answered none of them. */
+  'dispute:miss': { type: DamageType };
+  /** The dodge pad was pressed. */
+  dodge: undefined;
+  'player:dodge': { x: number; y: number; dx: number; dy: number };
+  /** A blow fell beside a side-stepping hero. */
+  'player:dodged': { x: number; y: number };
   'enemy:offTopic': { id: number; x: number; y: number };
   /** The Asystent recorded a named elite (enemies/named.ts) when the player first met it. */
   'elite:named': { id: number; x: number; y: number; name: string };

@@ -285,6 +285,22 @@
       "urzednik": "Urzędnik",
       "przystanek": "Przystanki"
     },
+    "what": {
+      "tablica": "zlecenia do wzięcia",
+      "biurko": "sprawa i umiejętności",
+      "kiosk": "zakupy",
+      "paczkomat": "odbiór przesyłek",
+      "urzednik": "rozmowa",
+      "przystanek": "podróż"
+    },
+    "menu": {
+      "title": "Co można załatwić",
+      "go": "W drogę",
+      "goKey": "Enter",
+      "back": "Wróć do tunelu",
+      "page": "strona {page}",
+      "waiting": "{count}"
+    },
     "plate": {
       "kiosk": "SKLEP",
       "cisza": "CISZA"
@@ -305,7 +321,8 @@
         "1": "Miasteczko posiada rynek, biurko i ocenę 4,9. Ocenę wystawili mieszkańcy.",
         "2": "Miasteczko, w którym wszystkie okna wychodzą na rynek. Przybycie zgłaszającego odnotowano w czterdziestu egzemplarzach."
       }
-    }
+    },
+    "exitSign": "W DROGĘ"
   },
   "cards": {
     "_todo": "TODO-story: nazwy planet, streszczenia i wiersze bohatera to wypełniacze do czasu S11.",
@@ -508,13 +525,34 @@
     }
   },
   "certs": {
-    "akt1": { "name": "Zaświadczenie o zamknięciu Aktu I", "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu I rozpatrzono. Nie rozstrzyga, na czyją korzyść." },
-    "akt2": { "name": "Zaświadczenie o zamknięciu Aktu II", "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu II rozpatrzono. Dwa z nich przekierowano." },
-    "akt3": { "name": "Zaświadczenie o zamknięciu Aktu III", "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu III rozpatrzono. Wnioskodawcę odnotowano jako ostatnio widzianego." },
-    "sprawa": { "name": "Zaświadczenie o zamknięciu sprawy", "text": "Sprawę zamknięto. Błąd zgłoszono pod nr 48214. Przedmiotem sprawy nr 48214 jest wnioskodawca." },
-    "pisma1": { "name": "Zaświadczenie o złożeniu pisma", "text": "Złożono pierwsze zgłoszenie dodatkowe. Dołączono je do akt sprawy nr 48214 jako pismo nr 1." },
-    "pisma10": { "name": "Zaświadczenie o dziesięciu pismach", "text": "Do akt sprawy nr 48214 dołączono dziesięć pism. Komisja przyjmuje, że ktoś je składał." },
-    "pisma25": { "name": "Zaświadczenie o dwudziestu pięciu pismach", "text": "Akta sprawy nr 48214 liczą dwadzieścia pięć pism. Komisja nie wyklucza już istnienia wnioskodawcy." }
+    "akt1": {
+      "name": "Zaświadczenie o zamknięciu Aktu I",
+      "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu I rozpatrzono. Nie rozstrzyga, na czyją korzyść."
+    },
+    "akt2": {
+      "name": "Zaświadczenie o zamknięciu Aktu II",
+      "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu II rozpatrzono. Dwa z nich przekierowano."
+    },
+    "akt3": {
+      "name": "Zaświadczenie o zamknięciu Aktu III",
+      "text": "Komisja zaświadcza, że trzy zgłoszenia Aktu III rozpatrzono. Wnioskodawcę odnotowano jako ostatnio widzianego."
+    },
+    "sprawa": {
+      "name": "Zaświadczenie o zamknięciu sprawy",
+      "text": "Sprawę zamknięto. Błąd zgłoszono pod nr 48214. Przedmiotem sprawy nr 48214 jest wnioskodawca."
+    },
+    "pisma1": {
+      "name": "Zaświadczenie o złożeniu pisma",
+      "text": "Złożono pierwsze zgłoszenie dodatkowe. Dołączono je do akt sprawy nr 48214 jako pismo nr 1."
+    },
+    "pisma10": {
+      "name": "Zaświadczenie o dziesięciu pismach",
+      "text": "Do akt sprawy nr 48214 dołączono dziesięć pism. Komisja przyjmuje, że ktoś je składał."
+    },
+    "pisma25": {
+      "name": "Zaświadczenie o dwudziestu pięciu pismach",
+      "text": "Akta sprawy nr 48214 liczą dwadzieścia pięć pism. Komisja nie wyklucza już istnienia wnioskodawcy."
+    }
   },
   "stops": {
     "title": "Przystanki na żądanie",

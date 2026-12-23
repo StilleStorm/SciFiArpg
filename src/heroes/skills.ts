@@ -4,6 +4,7 @@
  * happened, no cooldown.
  */
 import { isSilenced, isStunned } from '../combat/status';
+import { ANSWERED_CD, besideThePoint, MISS_CD_MAX, MISS_CD_SHARE, PAD_TYPE, ripostable, riposte } from '../combat/dispute';
 import type { Bus } from '../core/events';
 import { t } from '../i18n';
 import { paragraphsFree, waivePrice } from '../world/contentKinds';
@@ -12,6 +13,9 @@ import { AUTO_AIM, fitAim, resolveAim, takeQueuedAim, type Aim, type ResolvedAim
 import { heroDef, skillAt, type PadSlot, type SkillIndex } from './defs';
 import { cooldownOf } from './helpers';
 import { withSkill } from './hitSource';
+import type { DamageType } from '../combat/damage';
+import { withArgument } from './argument';
+import { patchAt } from './grants';
 import { applyParagraph, withCast, type ParagraphPatch } from './paragraphs';
 import { heroById } from './registry';
 import { withCapstone } from './specializations';
@@ -59,18 +63,29 @@ export function fire(s: RunState, bus: Bus, skill: SkillIndex, slot: PadSlot, fr
   return withCapstone(s, skill, (patch) => cast(s, bus, skill, slot, free, aim, patch && paragraphsFree(s.buffs) ? waivePrice(patch) : patch));
 }
 
+/** The type the pad argues in now: its slot's, unless the active paragraph of its skill names another. */
+export const padType = (s: RunState, slot: PadSlot): DamageType => patchAt(s, s.hero.pads[slot])?.type ?? PAD_TYPE[slot];
+
 /** The body of `fire`, with the patch of the skill as it is cast (the paragraph, and the capstone if it belongs to this skill). */
 function cast(s: RunState, bus: Bus, skill: SkillIndex, slot: PadSlot, free: boolean, aim: Aim | undefined, patch: ParagraphPatch | undefined): boolean {
   const def = heroDef(s.player.heroId);
   const sk = applyParagraph(skillAt(def, skill), patch); // the active paragraph, laid on the data (heroes/paragraphs.ts)
   const fn = heroById(def.id).casts[sk.id];
   if (!fn) return false;
-  const aimed = fitAim(sk, aim ?? AUTO_AIM);
+  // the dispute: the pad answers the nearest claim of its type first (combat/dispute.ts); an answer alone is a cast
+  const type = patch?.type ?? PAD_TYPE[slot];
+  const target = free ? null : ripostable(s, slot, type);
+  // a tap goes for the one it answers
+  const wanted = aim ?? AUTO_AIM;
+  const aimed = fitAim(sk, target && wanted.kind === 'auto' ? { kind: 'auto', target } : wanted);
   const resolved = resolveAim(s, sk, aimed);
-  if (withSkill(free ? null : skill, () => withCast(patch, s.player.id, () => fn(s, bus, def, aimed))) === false) return false;
+  if (target) withSkill(skill, () => riposte(s, bus, target, type));
+  const did = withArgument(free ? null : type, () => withSkill(free ? null : skill, () => withCast(patch, s.player.id, () => fn(s, bus, def, aimed))));
+  if (did === false && !target) return false;
   if (patch?.cost) s.player.hp = Math.max(Math.min(1, s.player.hp), s.player.hp - patch.cost); // the price of the paragraph, never fatal
   if (!free) {
-    const total = cooldownOf(s, skill, sk.cooldown);
+    const total = target ? ANSWERED_CD : Math.min(MISS_CD_MAX, cooldownOf(s, skill, sk.cooldown) * MISS_CD_SHARE);
+    if (!target) besideThePoint(s, bus, type);
     s.hero.cd[skill] = total;
     s.hero.cdTotal[skill] = total;
     if (sk.id !== 'juzBylo') s.hero.lastCast = { skill, aim: concreteAim(resolved) };

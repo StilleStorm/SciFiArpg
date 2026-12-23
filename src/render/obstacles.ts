@@ -13,7 +13,6 @@ import { drawNpc } from './npc';
 import { drawStopPost } from './stop';
 import { tween, easeIn } from './tween';
 import { gateFigureAt } from '../world/gate';
-import { STAIN_HUES, washGroup } from './wash';
 import { hueOf, laySheet, tint } from './palette';
 import { drawWalls } from './walls';
 
@@ -46,8 +45,6 @@ function drawBlot(o: Obstacle, r: Rng): SVGGElement {
 function drawRing(o: Obstacle, r: Rng): SVGGElement {
   const g = el('g', { transform: `translate(${n2(o.x)} ${n2(o.y)})` });
   // DESIGN 3.4: the coffee soaked the paper inside the ring and a little past it; ochre or brick, seeded
-  const wr = createRng(o.seed).fork('wash');
-  g.append(washGroup(wr, wr.pick(['ochre', 'brick'] as const), o.size * 0.82, { opacity: 0.26 }));
   // the rim the cup left: the outer line broken in two places where the cup did not touch, a fine inner line, and a
   // hatched crescent on the side the coffee pooled (L1 R9)
   const s = o.size;
@@ -449,39 +446,6 @@ export function drawHeader(page: Page, header: PageHeader, opts: { cls?: string;
   return g;
 }
 
-/**
- * Two or three loose stains per page (DESIGN 3.4): someone put a wet brush down. Pale, away from the edges, the header
- * and the entry and exit, beside the obstacles rather than on them. Seeded from the page, so a page always has them.
- */
-function drawStains(page: Page): SVGGElement {
-  const g = el('g', { class: 'stains' });
-  const rng = createRng(page.obstacles.reduce((a, o) => (a ^ o.seed) >>> 0, 0x57a1 + page.index * 131)).fork('stains');
-  const n = rng.int(2, 3);
-  const keep = Math.max(page.inset + 150, 190);
-  const placed: { x: number; y: number; r: number }[] = [];
-  for (let i = 0; i < n; i++) {
-    const r = rng.range(20, 46);
-    for (let tries = 0; tries < 40; tries++) {
-      const x = rng.range(keep, page.w - keep);
-      const y = rng.range(Math.max(keep, 200), page.h - keep);
-      const clear = (c: { x: number; y: number; r: number }, gap: number): boolean => Math.hypot(c.x - x, c.y - y) > c.r + r * 0.6 + gap;
-      const free =
-        page.obstacles.every((o) => o.colliders.every((c) => clear(c, 6))) &&
-        placed.every((p) => clear(p, 40)) &&
-        clear({ ...page.entry, r: 220 }, 0) &&
-        (!page.exit || clear({ x: page.exit.x, y: page.exit.y, r: 160 }, 0));
-      if (!free && tries < 39) continue;
-      if (!free) break;
-      placed.push({ x, y, r });
-      const hue = rng.pick(STAIN_HUES);
-      const wash = washGroup(rng.fork(`s${i}`), hue, r, { opacity: rng.range(0.18, 0.22) });
-      wash.setAttribute('transform', `translate(${n2(x)} ${n2(y)})`);
-      g.append(wash);
-      break;
-    }
-  }
-  return g;
-}
 
 /** Mark an obstacle drawing so tools (shots, the smoke) can find it in the #page layer. */
 /**
@@ -743,10 +707,8 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
     'fill-rule': 'evenodd',
   });
   solid(beyond, 'var(--paper-edge)');
-  // paper grain, in world space so it moves with the page
-  const sheet = laySheet(layer, page.location);
+  const sheet = laySheet(page.location);
   const ground = el('rect', { x: 0, y: 0, width: w, height: h, stroke: 'none', style: 'fill: var(--ground)' });
-  const grain = el('rect', { x: 0, y: 0, width: w, height: h, fill: 'url(#paper)', stroke: 'none' });
   // hatched edge strip between the paper's edge and the inner frame
   const strip = el('path', {
     d: `M0 0H${w}V${h}H0ZM${inset - 5} ${inset - 5}V${h - inset + 5}H${w - inset + 5}V${inset - 5}Z`,
@@ -765,11 +727,11 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
   const ink = el('g', {});
   const floor = drawFloor(page);
   // the printed matter of the ticket under the stains (L1 R3); a location floor prints its own marks, the base has its scene
-  const print = drawPrint(page, { blocks: !floor && !page.base, number: !page.base });
+  const print = drawPrint(page, { blocks: false, number: !page.base });
   // a hit's blot dries into the paper: under the figures and pickups, above the obstacles; a new page starts clean (L1 B7, R15)
   const dried = el('g', { class: 'dried-blots' });
   clearBlots(dried);
-  layer.append(beyond, ground, grain, print, drawStains(page), ink, dried);
+  layer.append(beyond, ground, print, ink, dried);
   ink.append(strip, frame2, frame);
   if (floor) ink.append(floor);
 

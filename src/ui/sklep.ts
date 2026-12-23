@@ -87,6 +87,7 @@ export function mountSklep(container: HTMLElement, meta: { runsCompleted: number
       opts.onClose?.();
     },
   });
+  sheet.el.classList.add('sk-sheet');
   const say = (text: string): void => {
     sheet.note(text);
     opts.say?.(text);

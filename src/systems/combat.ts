@@ -17,11 +17,26 @@ import { absorbShield, playerDamageMul } from '../heroes/shield';
 import { onPlayerBlow } from './recovery';
 import { hitSkill } from '../heroes/hitSource';
 import { wearerDefence } from '../items/stats';
+import { dodgesBlow } from './dodge';
 
 type Fighter = Player | Enemy;
 
 /** A crit shoves the enemy this far away from the player; the clause Grawitacja doradcza multiplies it. */
 export const CRIT_KNOCKBACK = 12;
+
+/** The hero's plain blows come faster and lighter than the sheet says: a steady patter under the ripostes (combat/dispute.ts). A plain blow is no argument: it never answers a claim. */
+export const PLAYER_TEMPO = 0.62;
+export const PLAYER_BLOW = 0.8;
+/** An enemy raises itself for a blow this long before it falls, seconds; the hero who has left its reach by then is not hit. */
+export const WINDUP_S = 0.45;
+export const WINDUP_BOSS_S = 0.6;
+/** A fighter's drawing takes this much room round its collision circle: enemies stop this far from the hero, centre to centre `r + r + STAND`. */
+export const STAND = 36;
+export const standOff = (e: Enemy, r: number): number => e.r + r + STAND;
+/** The hero reaches whoever stands face to face with him. */
+const HERO_REACH = 84;
+/** Slack on the reach when the blow falls, units. */
+const REACH_SLACK = 12;
 
 /** Push `e` away from (fromX, fromY) by `dist * state.law.knockbackMul` units, stopping at walls and obstacles. */
 export function knockback(s: RunState, e: Enemy, fromX: number, fromY: number, dist: number): void {
@@ -36,8 +51,9 @@ export function knockback(s: RunState, e: Enemy, fromX: number, fromY: number, d
 /** One attack: roll, apply, emit. Returns true if the defender died. */
 export function attack(s: RunState, bus: Bus, attacker: Fighter, defender: Fighter): boolean {
   const guard = defender.kind === 'player' ? wearerDefence(defender, s.rngs.combat) : defender.stats; // domniemany gear may be ignored
-  const res = rollDamage(attacker.stats, guard, attacker.damageType, s.rngs.combat);
-  attacker.attackTimer = attacker.attackCooldown;
+  let res = rollDamage(attacker.stats, guard, attacker.damageType, s.rngs.combat);
+  if (attacker.kind === 'player' && !res.hit) res = rollDamage(attacker.stats, guard, attacker.damageType, s.rngs.combat); // the hero seldom misses: a blow into the air reads as a fault of the game
+  attacker.attackTimer = attacker.attackCooldown * (attacker.kind === 'player' ? PLAYER_TEMPO : 1);
   const dir = defender.x - attacker.x;
   // a walking player keeps facing where he walks (movement sets it every step); a turn here would flicker one frame
   if (Math.abs(dir) > 1 && !(attacker.kind === 'player' && attacker.moving)) attacker.facing = dir > 0 ? 1 : -1;
@@ -50,8 +66,8 @@ export function attack(s: RunState, bus: Bus, attacker: Fighter, defender: Fight
     return false;
   }
   const dealt =
-    attacker.kind === 'player' ? Math.max(1, Math.round(res.amount * playerDamageMul(attacker))) : enemyOutgoing(attacker, res.amount);
-  return applyDamage(s, bus, defender, dealt, res.crit, attacker.damageType, attacker.kind !== 'enemy'); // an enemy's blow earns the player no Argument
+    attacker.kind === 'player' ? Math.max(1, Math.round(res.amount * PLAYER_BLOW * playerDamageMul(attacker))) : enemyOutgoing(attacker, res.amount);
+  return applyDamage(s, bus, defender, dealt, res.crit, attacker.kind === 'player' ? undefined : attacker.damageType, attacker.kind !== 'enemy'); // an enemy's blow earns the player no Argument
 }
 
 /** Subtract racja, emit the hit event, and handle death. Returns true if the defender died. */
@@ -65,6 +81,7 @@ export function applyDamage(s: RunState, bus: Bus, defender: Fighter, amount: nu
   ({ amount, crit } = modifyDamage(bus, defender, amount, crit, type, s));
   if (rebuttal) meterGain(s, METER_REBUTTAL); // the Argument meter (combat/meter.ts)
   if (defender.kind === 'enemy' && defender.defect) learnDefect(s, defender.defect);
+  if (defender.kind === 'player' && dodgesBlow(s, bus)) return false;
   if (defender.kind === 'player') amount = absorbShield(defender, amount);
   // the boss fell (victoryAt set, or -1 once filed): the ticket is won, no blow may turn it into a lost one (Q2-101)
   if (defender.kind === 'player' && s.victoryAt !== null) amount = Math.min(amount, Math.max(0, defender.hp - 1));
@@ -121,7 +138,7 @@ export function playerAttacks(s: RunState, grid: Grid<Enemy>, bus: Bus, dt: numb
   let nearest: Enemy | null = null;
   let best = Infinity;
   const from = p.aimAt ?? p;
-  for (const e of grid.query(p.x, p.y, p.attackRange)) {
+  for (const e of grid.query(p.x, p.y, Math.max(p.attackRange, HERO_REACH))) {
     if (e.id === p.focus) {
       nearest = e;
       break;
@@ -139,7 +156,20 @@ export function enemiesAttack(s: RunState, bus: Bus, dt: number): void {
   const p = s.player;
   for (const e of [...s.enemies]) {
     e.attackTimer = Math.max(0, e.attackTimer - dt);
-    if (e.attackTimer > 0 || s.status !== 'running' || p.suspended || !canMelee(s, e)) continue;
-    if (Math.hypot(p.x - e.x, p.y - e.y) <= e.attackRange + p.r) attack(s, bus, e, p);
+    if (s.status !== 'running' || p.suspended || !canMelee(s, e)) {
+      delete e.windup;
+      continue;
+    }
+    const far = Math.hypot(p.x - e.x, p.y - e.y) - Math.max(e.attackRange, standOff(e, 0) + 8) - p.r;
+    if (e.windup !== undefined) {
+      e.windup -= dt;
+      if (e.windup > 0) continue;
+      delete e.windup;
+      if (far <= REACH_SLACK) attack(s, bus, e, p);
+      else e.attackTimer = e.attackCooldown * 0.6;
+      continue;
+    }
+    if (e.attackTimer > 0 || far > 0) continue;
+    e.windup = e.boss ? WINDUP_BOSS_S : WINDUP_S;
   }
 }

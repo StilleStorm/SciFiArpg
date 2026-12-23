@@ -13,11 +13,11 @@ export const MIN_VIEW_H = 640;
 export const MIN_VIEW_H_LANDSCAPE = 450;
 
 /** World size of the view for a window of vw x vh css px: at least MIN_VIEW_W x the orientation's minimum height. */
-export function viewSizeFor(vw: number, vh: number): { w: number; h: number } {
+export function viewSizeFor(vw: number, vh: number, least = 0, leastW = 0): { w: number; h: number } {
   const w = Math.max(1, vw);
   const h = Math.max(1, vh);
-  const minH = w > h ? MIN_VIEW_H_LANDSCAPE : MIN_VIEW_H;
-  const k = Math.max(MIN_VIEW_W / w, minH / h);
+  const minH = Math.max(least, w > h ? MIN_VIEW_H_LANDSCAPE : MIN_VIEW_H);
+  const k = Math.max(MIN_VIEW_W / w, minH / h, w > h ? leastW / w : 0);
   return { w: w * k, h: h * k };
 }
 
@@ -79,6 +79,10 @@ export interface Camera {
   h: number;
   /** The page the view is clamped to (kept in step with the page shown). */
   readonly bounds: { w: number; h: number };
+  /** The least height the view shows on this page (the base shows its whole street), 0 for the usual; the next `resize()` takes it. */
+  least: number;
+  /** The same for the width, landscape only. */
+  leastW: number;
   resize(): void;
   /** The rectangle in world units the camera shows at its current centre, clamped to the page like `apply()`. */
   viewRect(): { x0: number; y0: number; x1: number; y1: number };
@@ -102,9 +106,11 @@ export function createCamera(
     y: bounds.h / 2,
     w: MIN_VIEW_W,
     h: MIN_VIEW_H,
+    least: 0,
+    leastW: 0,
     bounds,
     resize() {
-      setViewSize(viewSizeFor(window.innerWidth, window.innerHeight));
+      setViewSize(viewSizeFor(window.innerWidth, window.innerHeight, cam.least, cam.leastW));
       setViewZoom(Math.max(1, window.innerWidth) / viewSize.w);
       cam.w = viewSize.w;
       cam.h = viewSize.h;

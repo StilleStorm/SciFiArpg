@@ -143,9 +143,19 @@ function inkLine(d: string, cls: string): SVGPathElement {
  * The editor's pen: two quick strokes across `g`, "skreslono" written beside it, then the
  * drawing is rubbed out and the marks fade. Removes `g` at the end. `g` must be out of the view map.
  */
+/** The strike crosses the body, not the reach of its legs: at most this wide and high, about the middle. */
+const STRIKE_MAX = 74;
+function tighten(b: Box): Box {
+  const cx = (b.x0 + b.x1) / 2;
+  const cy = (b.y0 + b.y1) / 2;
+  const hw = Math.min(b.x1 - b.x0, STRIKE_MAX) / 2;
+  const hh = Math.min(b.y1 - b.y0, STRIKE_MAX) / 2;
+  return { x0: cx - hw, y0: cy - hh, x1: cx + hw, y1: cy + hh };
+}
+
 export function strike(g: SVGGElement): Box {
   const layer = fx();
-  const box = worldBox(g);
+  const box = tighten(worldBox(g));
   const { x0, y0, x1, y1 } = box;
   const w = x1 - x0;
   const h = y1 - y0;

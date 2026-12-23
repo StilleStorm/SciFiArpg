@@ -52,7 +52,7 @@ describe('the base page of a planet', () => {
     }
   });
 
-  it('comes in three layouts, chosen by the seed, each with its own arrangement of the same stations', () => {
+  it('comes in three layouts, chosen by the seed, each the same street before other scenery', () => {
     const seen = new Map<string, ReturnType<typeof generateBase>>();
     for (let seed = 1; seed < 80 && seen.size < 3; seed++) seen.set(layoutForSeed(seed), generateBase(seed));
     expect([...seen.keys()].sort()).toEqual([...BASE_LAYOUTS].sort());
@@ -61,15 +61,15 @@ describe('the base page of a planet', () => {
       return `${Math.round((st?.x ?? 0) / 100)},${Math.round((st?.y ?? 0) / 100)}`;
     };
     for (const layout of seen.keys()) expect(seen.get(layout)?.base?.stations.map((s) => s.id).sort()).toEqual([...STATIONS].sort());
-    // the desk stands in a different place in each layout
-    expect(new Set(BASE_LAYOUTS.map((l) => where(l, 'biurko'))).size).toBe(3);
+    // learned once: every station stands in the same place in every base
+    for (const id of STATIONS) expect(new Set(BASE_LAYOUTS.map((l) => where(l, id))).size, id).toBe(1);
     // each layout has its own props
     expect(seen.get('ladowisko')?.base?.props.map((p) => p.kind)).toEqual(expect.arrayContaining(['leg', 'flag']));
     expect(seen.get('wioska')?.base?.props.some((p) => p.kind === 'hut')).toBe(true);
     expect(seen.get('miasteczko')?.base?.props.some((p) => p.kind === 'square')).toBe(true);
   });
 
-  it('is about one screen: 900 x 700, with a torn corner and a bottom exit', () => {
+  it('is about one screen: a street, 1240 x 600, with a torn corner and a bottom exit', () => {
     const p = generateBase(5);
     expect([p.w, p.h]).toEqual([BASE_W, BASE_H]);
     expect(p.exit?.corner[0]).toBe('b');
@@ -400,7 +400,7 @@ describe('the base end of the tunnel', () => {
     expect(tn).not.toBeNull();
     expect(tn?.pageIndex).toBe(BASE_END);
     expect(tunnelPageOf(s)).toBe(BASE_END);
-    expect(dist(tn ?? { x: 0, y: 0 }, s.page.spawn)).toBeLessThan(260);
+    expect(dist(tn ?? { x: 0, y: 0 }, s.page.spawn)).toBeLessThan(420);
     tickTunnel(s, bus); // the player stands off the hole: the hole is armed
     expect(s.tunnel?.armed).toBe(true);
     expect(log).toEqual([]);

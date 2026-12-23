@@ -48,8 +48,7 @@ describe('attack:started', () => {
     }
     expect(w.started).toHaveLength(attempts);
     expect(w.hits + w.misses).toBe(attempts);
-    expect(w.hits).toBeGreaterThan(0);
-    expect(w.misses).toBeGreaterThan(0);
+    expect(w.hits).toBeGreaterThan(w.misses);
     const first = w.started[0];
     expect(first).toEqual({ attackerId: s.player.id, attacker: 'player', x: 600, y: 800, tx: 630, ty: 810, ranged: false });
   });
@@ -81,7 +80,9 @@ describe('attack:started', () => {
     const attempts = 100;
     for (let i = 0; i < attempts; i++) {
       e.attackTimer = 0;
-      enemiesAttack(s, w.bus, 1 / 60);
+      enemiesAttack(s, w.bus, 1 / 60); // it raises itself
+      e.windup = 0;
+      enemiesAttack(s, w.bus, 1 / 60); // the blow falls
     }
     expect(w.started).toHaveLength(attempts);
     expect(w.started.every((ev) => ev.attacker === 'enemy' && ev.attackerId === e.id && !ev.ranged)).toBe(true);

@@ -14,7 +14,6 @@ import { attackAt, type AttackAnim, driveHeroStroke, driveLash, driveLaser, scri
 import { appendParts, buildMoon, patchMoon } from './heroFx';
 import { el, n2 } from './svg';
 import { setDepth, type Builder } from './view';
-import { washGroup } from './wash';
 import '../ui/forms.css';
 
 const LEG_PERIOD_MS = 150;
@@ -40,10 +39,9 @@ const parts = new WeakMap<SVGGElement, Parts>();
 /** The render-layer calls a hero's `drive` may make (heroes/figureKit.ts). */
 const DRIVE_FX: DriveFx = { driveLash, driveLaser, setStroke };
 
-/** The lists of a drawing in the order of ART-direction 2.4: paper, (wash), hatch, contour, detail, ink shapes, dots. */
-function appendInk(g: SVGGElement, def: FigureDef | PartDef, detailW: string, wash: SVGGElement | null): void {
+/** The lists of a drawing in the order of ART-direction 2.4: paper, hatch, contour, detail, ink shapes, dots. */
+function appendInk(g: SVGGElement, def: FigureDef | PartDef, detailW: string): void {
   for (const d of def.paper ?? []) g.append(el('path', { d, class: 'cut', 'stroke-width': CUT_RIM }));
-  if (wash) g.append(wash);
   for (const d of def.hatch ?? []) g.append(el('path', { d, fill: 'url(#hatch)', stroke: 'none' }));
   for (const [cx, cy, r] of def.hatchCircles ?? []) g.append(el('path', { d: circlePath(cx, cy, r), fill: 'url(#hatch)', stroke: 'none' }));
   for (const d of def.body ?? []) g.append(el('path', { d }));
@@ -55,7 +53,7 @@ function appendInk(g: SVGGElement, def: FigureDef | PartDef, detailW: string, wa
 
 function buildPart(name: PartName, def: PartDef, detailW: string): SVGGElement {
   const g = el('g', { 'data-part': name });
-  appendInk(g, def, detailW, null);
+  appendInk(g, def, detailW);
   if (def.tail) g.append(el('g', { 'data-tail': 1, 'stroke-width': detailW }, def.tail.map((d) => el('path', { d }))));
   return g;
 }
@@ -84,10 +82,8 @@ export interface FigureOpts {
   caption?: string;
   /** Extra size factor (HERO_SCALE on the page). */
   size?: number;
-  /** Paint a wash under the strokes (on the page only; the profile card stays plain). */
-  wash?: boolean;
-  /** Half-strength stain (copies and decoys of the hero). */
-  faint?: boolean;
+  /** The red ring on the ground under the player's own figure: which one is mine is seen at a glance. */
+  mark?: boolean;
 }
 
 /** The ground tick (ART-direction 2.7): two short strokes under the feet, in the detail pen; it never moves. */
@@ -110,14 +106,10 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
   const sc = def.scale * (opts.size ?? 1);
   const inner = el('g', { class: 'fig', transform: `scale(${n2(sc)})`, 'stroke-width': n2(HERO_CONTOUR_PX / sc) });
   const detailW = n2(HERO_DETAIL_PX / sc);
+  const feetY = (rig ? rig.feet : LEGACY_FEET) * sc;
+  g.append(el('ellipse', { class: opts.mark ? 'ground-shade hero-mark' : 'ground-shade', cx: 0, cy: n2(feetY), rx: 38, ry: 13 }));
   if (rig) g.append(el('g', { 'data-part': 'under', transform: `scale(${n2(sc)})`, 'stroke-width': detailW }, [el('path', { d: groundTick(rig) })]));
   g.append(inner);
-  let wash: SVGGElement | null = null;
-  if (opts.wash) {
-    // DESIGN 3.4: a stain in the hero's hue, offset from the figure, under every stroke and scaling with it
-    const at = figure.wash;
-    wash = washGroup(createRng(at.seed).fork('wash'), figure.hue, at.r, { cx: at.cx, cy: at.cy, faint: opts.faint === true });
-  }
   const mkLegs = (): SVGPathElement[] => [0, 1].map((i) => el('path', { 'data-leg': i, d: def.legs[0][i as 0 | 1], ...(def.legHatch ? { fill: 'url(#hatch)' } : rig ? { fill: PAPER } : {}) }));
   const legDetailDef = def.legDetail;
   const mkLegDetail = (): SVGPathElement[] => (legDetailDef ? [0, 1].map((i) => el('path', { 'data-legd': i, d: legDetailDef[0][i as 0 | 1], 'stroke-width': detailW })) : []);
@@ -132,9 +124,8 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
     inner.append(...legs, ...legDetail, torso);
   }
   const host = torso ?? inner;
-  if (!rig && wash) host.append(wash);
   for (const [cx, cy, r] of def.echo ?? []) host.append(el('path', { d: circlePath(cx, cy, r), 'stroke-dasharray': '1.5 2.5', 'stroke-width': detailW }));
-  appendInk(host, rig ? def : { ...def, paper: [] }, detailW, rig ? wash : null);
+  appendInk(host, rig ? def : { ...def, paper: [] }, detailW);
   if (!rig) inner.dataset['part'] = 'body';
   const named: Partial<Record<PartName, SVGGElement>> = {};
   for (const [name, partDef] of Object.entries(def.parts ?? {}) as [PartName, PartDef][]) {
@@ -173,7 +164,7 @@ export function buildHeroFigure(heroId: HeroId, opts: FigureOpts = {}): SVGGElem
   const motion = restMotion();
   motion.rot = rig?.stance ?? 0;
   motion.py = rig ? rig.feet : LEGACY_FEET;
-  const p: Parts = { inner, torso, over, motion, named, tail, speech, speechPaths, bob: 0, lx: 0, ly: 0, sig: {}, posed: false, legs, legDetail, foam, caption, wash, heroId, scale: sc, rim, pancake: { squash: 1, roll: 0, flip: 1, lastMs: 0, px: null, py: null } };
+  const p: Parts = { inner, torso, over, motion, named, tail, speech, speechPaths, bob: 0, lx: 0, ly: 0, sig: {}, posed: false, legs, legDetail, foam, caption, heroId, scale: sc, rim, pancake: { squash: 1, roll: 0, flip: 1, lastMs: 0, px: null, py: null } };
   // ART 2.7: the figure layer is ordered by the y of the feet (render/view.ts); the hero's feet are this far under its position
   setDepth(g, (rig ? rig.feet : LEGACY_FEET) * sc);
   parts.set(g, p);
@@ -411,17 +402,16 @@ export function patchFigure(e: Walker, g: SVGGElement, timeMs: number): void {
     g.dataset['sus'] = String(sus);
     g.classList.toggle('suspended', sus);
   }
-  if ((p.caption || p.wash) && e.facing !== undefined && g.dataset['face'] !== String(e.facing)) {
+  if (p.caption && e.facing !== undefined && g.dataset['face'] !== String(e.facing)) {
     g.dataset['face'] = String(e.facing);
     p.caption?.setAttribute('transform', e.facing < 0 ? 'scale(-1 1)' : '');
-    p.wash?.setAttribute('transform', e.facing < 0 ? 'scale(-1 1)' : '');
   }
 }
 
 // ---------- builders ----------
 
 export const playerBuilder: Builder<Player> = {
-  create: (e) => buildHeroFigure(e.heroId, { foam: heroById(e.heroId).figure.foam === true, size: HERO_SCALE, wash: true }),
+  create: (e) => buildHeroFigure(e.heroId, { foam: heroById(e.heroId).figure.foam === true, size: HERO_SCALE, mark: true }),
   // the recoil is driven from `player:hit` (render/bindings.ts -> recoilHero)
   patch: (e, g, timeMs) => patchFigure(e, g, timeMs),
   drawInMs: 0,
@@ -445,7 +435,7 @@ export const summonBuilder: Builder<Summon> = {
       } else appendParts(thing, things);
       return thing;
     }
-    const opts: FigureOpts = { dotted: true, size: HERO_SCALE, wash: true, faint: true };
+    const opts: FigureOpts = { dotted: true, size: HERO_SCALE };
     if (e.variant === 'decoy') opts.caption = t('heroes.kartograf.decoy');
     return buildHeroFigure(e.heroId, opts);
   },
@@ -526,7 +516,7 @@ export function wrapEnemyBuilder(base: Builder<Enemy>): Builder<Enemy> {
   const wrapped: Builder<Enemy> = {
     create(e) {
       if (!e.copyOf) return base.create(e);
-      const g = buildHeroFigure(e.copyOf.heroId, { caption: t('heroes.copy.caption'), size: HERO_SCALE, wash: true, faint: true });
+      const g = buildHeroFigure(e.copyOf.heroId, { caption: t('heroes.copy.caption'), size: HERO_SCALE });
       g.dataset['copy'] = '1';
       return g;
     },

@@ -147,6 +147,8 @@ interface FigState {
   torsoTf: string;
   headCur: string;
   armCur: string;
+  /** A blow is raised now (the red ground is shown). */
+  raised: boolean;
   /** The existence last drawn (-1: solid), and the depth rank last told to the layer. */
   exist: number;
   rank: number;
@@ -294,7 +296,7 @@ const CHAR_W = 8;
 /** The round badge with the sign of the claim's type, on the bubble's left edge. */
 const BADGE_R = 12;
 
-function bubbleBox(lines: string[]): { w: number; h: number } {
+export function bubbleBox(lines: string[]): { w: number; h: number } {
   return { w: Math.max(...lines.map((l) => l.length), 4) * CHAR_W + 16, h: lines.length * BUBBLE_LINE + 9 };
 }
 
@@ -385,7 +387,7 @@ function bubbleOf(e: Enemy, top: number, pivot: number, text: string, key: strin
     `L${n2(tr)} ${n2(yb)}L${n2(ta + 1.5 + j())} ${n2(yb + 8)}L${n2(tl)} ${n2(yb)}` +
     `L${n2(x0 + r)} ${n2(yb + j() * 0.5)}Q${n2(x0)} ${n2(yb)} ${n2(x0)} ${n2(yb - r)}L${n2(x0 + j())} ${n2(yt + r)}Q${n2(x0)} ${n2(yt)} ${n2(x0 + r)} ${n2(yt)}Z`;
   // the bubble is a patch of clean paper: another figure's strokes never cross the words
-  g.append(el('path', { d, 'stroke-width': 1.3, fill: 'var(--paper)' }));
+  g.append(el('path', { d, 'stroke-width': 2.2, fill: 'var(--sheet)' }));
   lines.forEach((line, i) => {
     const text = el(
       'text',
@@ -400,6 +402,12 @@ function bubbleOf(e: Enemy, top: number, pivot: number, text: string, key: strin
     );
     g.append(text);
   });
+  // the badge: the sign of the claim's type on its colour (the figure's own, render/palette.ts), so the answer is read off the bubble
+  if (cls === 'bubble' && e.claim) {
+    const badge = el('g', { transform: `translate(${n2(x0 + 1)} ${n2(yt + 2)})` });
+    badge.append(el('circle', { r: BADGE_R, class: 'arg-disc' }), el('path', { d: ARG_SIGN[e.claim.type], class: 'arg-sign' }));
+    g.append(badge);
+  }
   g.dataset['box'] = `${n2(x0)} ${n2(yt)} ${n2(w)} ${n2(h)}`;
   const tf = bubbleTransform(pivot);
   if (tf) g.setAttribute('transform', tf);
@@ -662,7 +670,6 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
   const torso = el('g', { 'data-rig': 'torso' });
   fig.append(legsG, torso);
   const hipY = -asm.legLen;
-  const bodyH = hipY - layout.bodyTop;
   // only the legs of a common figure are broken by the existence dashes (a boss keeps its dashed detail)
   const detailDash: SVGPathElement[] = e.boss ? dashPaths : [];
   let contour: SVGPathElement | null = null;
@@ -820,6 +827,7 @@ function buildFigure(e: Enemy, g: SVGGElement): FigState {
     torsoTf: '',
     headCur: headTf,
     armCur: armTf,
+    raised: false,
     exist: -1,
     rank: 0,
     tier: e.tier,
@@ -1376,7 +1384,18 @@ function patchEnemy(e: Enemy, g: SVGGElement, timeMs: number): void {
   let arot = 0;
   let atkPose = 0;
   const live = attackAt(g, timeMs, ENEMY_ATTACK_MS);
-  if (live) {
+  // a raised blow: it leans back with its arm up on a red patch of ground until the blow falls (systems/combat.ts WINDUP_S)
+  const raised = e.windup !== undefined;
+  if (raised !== st.raised) {
+    st.raised = raised;
+    g.classList.toggle('raising', raised);
+  }
+  if (raised) {
+    ax = -9;
+    ay = -3;
+    arot = -9;
+    atkPose = 1;
+  } else if (live) {
     const off = enemyOffset(live.t, live.a.ranged);
     ax = live.a.ux * st.flip * off;
     ay = live.a.uy * off;
@@ -1621,11 +1640,18 @@ function offTopicSpot(id: number, x: number, y: number): { x: number; y: number 
   return { x: x + side * (st.hw + 10 + OFF_TOPIC_HALF_W), y: y + (st.top + st.feet) / 2 };
 }
 
+/** One "nie na temat" at a time: a crowd hit beside the point says it once. */
+const OFF_TOPIC_EVERY_MS = 1400;
+let lastOffTopic = -OFF_TOPIC_EVERY_MS;
+
 /** Marginal notes and stamps that belong to enemies: "nie na temat", "ESKALACJA". Returns an unsubscribe. */
 export function bindEnemyFx(bus: Bus): () => void {
   const rng = createRng(0xe4e);
   const offs = [
     bus.on('enemy:offTopic', (ev) => {
+      const now = performance.now();
+      if (now - lastOffTopic < OFF_TOPIC_EVERY_MS) return;
+      lastOffTopic = now;
       const at = offTopicSpot(ev.id, ev.x, ev.y);
       marginNote(t('combat.offTopic'), at.x, at.y, rng.range(-6, 4), 1100);
     }),

@@ -1,0 +1,660 @@
+/*
+ * The poster layer of the interface (DESIGN 3.6), loaded last: the form in the corner and the pads are cut from flat paper with a
+ * thick ink edge, big enough to read at arm's length. Colour on a pad is the type it argues in (render/palette.ts), nothing else.
+ */
+
+/* ---------- the form in the corner ---------- */
+.hud.paper {
+  background-image: none;
+  background-color: var(--sheet);
+  border-bottom: 3px solid var(--ink);
+}
+.hud .field > label {
+  font-size: 12px;
+  line-height: 20px;
+}
+.hud .blank {
+  border-bottom: 0;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 20px;
+  line-height: 20px;
+}
+.hud .racja {
+  flex: 1.7;
+}
+.hud .racja .blank,
+.hud .arg .blank {
+  position: relative;
+  min-height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--struck);
+  overflow: hidden;
+}
+.hud .racja .blank svg,
+.hud .arg .blank svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+.hud .racja .whole,
+.hud .racja .lost,
+.hud .arg .whole {
+  stroke: none;
+}
+.hud .racja .left {
+  stroke: #e2574a;
+  stroke-width: 24;
+}
+.hud .arg .left {
+  stroke: var(--ink);
+  stroke-width: 24;
+}
+.hud .arg.full .left {
+  stroke: var(--accent);
+}
+.hud .racja .bracket {
+  stroke-width: 2;
+}
+.hud .racja .val,
+.hud .racja .val.long {
+  right: auto;
+  left: 6px;
+  top: 0;
+  z-index: 1;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 19px;
+}
+#ui.low-racja::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 9px solid var(--accent);
+  pointer-events: none;
+  animation: low-racja 0.9s steps(2, jump-none) infinite;
+}
+@keyframes low-racja {
+  from { opacity: 0.85; }
+  to { opacity: 0.25; }
+}
+:root[data-orient='landscape'] .hud {
+  width: min(430px, 48vw);
+  border-right: 3px solid var(--ink);
+}
+:root[data-orient='landscape'] .lefty .hud {
+  border-left: 3px solid var(--ink);
+}
+
+/* ---------- the pads ---------- */
+.pad {
+  --pad: 64px;
+  width: calc(var(--pad) + 20px);
+}
+.pad svg {
+  width: var(--pad);
+  height: var(--pad);
+  stroke-width: 2.1;
+}
+.pad.inv { --pad: 48px; }
+.pad.dodge { --pad: 54px; }
+.pad .base > path:first-child {
+  fill: var(--arg, var(--sheet));
+  stroke-width: 3;
+}
+.pad .base > path + path {
+  display: none;
+}
+.pad .word {
+  margin-top: 0;
+  padding: 0 6px;
+  background: var(--ink);
+  color: var(--sheet);
+  -webkit-text-stroke: 0;
+  font-style: normal;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 18px;
+  border-radius: 3px;
+}
+.pad .pad-sign {
+  position: absolute;
+  left: 2px;
+  top: -4px;
+  width: 24px;
+  height: 24px;
+}
+.pad .pad-key {
+  position: absolute;
+  right: 2px;
+  left: auto;
+  top: -4px;
+  min-width: 22px;
+  padding: 0 4px;
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+.pad.cooling .base > path:first-child {
+  fill: var(--struck);
+}
+.pad .cd {
+  stroke-width: 5;
+}
+/* a claim of this colour stands in earshot and the pad is ready: it asks to be pressed */
+.pad.can:not(.cooling) svg:first-child {
+  animation: pad-can 0.5s steps(3, jump-none) infinite alternate;
+}
+@keyframes pad-can {
+  from { transform: scale(1); }
+  to { transform: scale(1.13); }
+}
+.pad.s1:not(.can):not(.cooling) svg:first-child,
+.pad.s2:not(.can):not(.cooling) svg:first-child,
+.pad.s3:not(.can):not(.cooling) svg:first-child {
+  opacity: 0.82;
+}
+.pad.dodge {
+  right: 104px;
+  bottom: calc(var(--band-bottom) + env(safe-area-inset-bottom) + 100px);
+}
+.lefty .pad.dodge {
+  right: auto;
+  left: 104px;
+}
+:root:not([data-orient='landscape']) .pad.s3 {
+  bottom: calc(var(--band-bottom) + env(safe-area-inset-bottom) + 104px);
+}
+:root:not([data-orient='landscape']) .pad.s2 {
+  right: 96px;
+}
+:root:not([data-orient='landscape']) .lefty .pad.s2 {
+  right: auto;
+  left: 96px;
+}
+:root:not([data-orient='landscape']) .pad.ult {
+  bottom: calc(var(--band-bottom) + env(safe-area-inset-bottom) + 196px);
+}
+/* landscape phone: an arc under the thumb */
+:root[data-orient='landscape'] .pad.dodge {
+  right: calc(var(--side-r) + 176px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+:root[data-orient='landscape'] .lefty .pad.dodge {
+  right: auto;
+  left: calc(var(--side-l) + 176px);
+}
+:root[data-orient='landscape'] .pad.s3 {
+  bottom: calc(env(safe-area-inset-bottom) + 106px);
+}
+/* a desk: Q W E in a row, as on the keyboard, the dodge to their left, the stamp above */
+@media (orientation: landscape) and (min-height: 481px) {
+  .pad {
+    --pad: 78px;
+  }
+  .pad.dodge {
+    --pad: 62px;
+  }
+  .pad.inv {
+    --pad: 52px;
+  }
+  :root[data-orient='landscape'] #ui:not(.lefty) .pad.s1 { right: 214px; bottom: 16px; }
+  :root[data-orient='landscape'] #ui:not(.lefty) .pad.s2 { right: 114px; bottom: 16px; }
+  :root[data-orient='landscape'] #ui:not(.lefty) .pad.s3 { right: 14px; bottom: 16px; }
+  :root[data-orient='landscape'] #ui:not(.lefty) .pad.dodge { right: 320px; bottom: 16px; }
+  :root[data-orient='landscape'] #ui:not(.lefty) .pad.ult { right: 14px; bottom: 132px; }
+  :root[data-orient='landscape'] .lefty .pad.s1 { left: 14px; bottom: 16px; }
+  :root[data-orient='landscape'] .lefty .pad.s2 { left: 114px; bottom: 16px; }
+  :root[data-orient='landscape'] .lefty .pad.s3 { left: 214px; bottom: 16px; }
+  :root[data-orient='landscape'] .lefty .pad.dodge { left: 320px; bottom: 16px; }
+  :root[data-orient='landscape'] .lefty .pad.ult { left: 14px; bottom: 132px; }
+  .protocol {
+    width: min(600px, calc(100vw - 840px));
+    min-width: 340px;
+  }
+  :root[data-orient='landscape'] .foot.paper {
+    width: min(560px, calc(100vw - 840px));
+    min-width: 340px;
+  }
+}
+
+/* ---------- the notes at the foot ---------- */
+.foot.paper {
+  background-image: none;
+  background-color: var(--sheet);
+  border-top: 3px solid var(--ink);
+  font-size: 17px;
+  line-height: 21px;
+}
+.foot::before {
+  display: none;
+}
+.foot .fn {
+  max-height: none;
+}
+/* landscape: the newest note alone, whole, on a slip that leaves when it has been read */
+:root[data-orient='landscape'] .foot.paper {
+  height: auto;
+  max-height: 46vh;
+  padding: 7px 14px 8px;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+:root[data-orient='landscape'] .foot .fn:not(:last-child) {
+  display: none;
+}
+:root[data-orient='landscape'] .foot:not(:has(.fn)) {
+  display: none;
+}
+.foot.paper.rest {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-height: 480px) {
+  .protocol {
+    display: none !important; /* a phone held sideways: the balloon by the hero says it, the thumbs need the edge */
+  }
+  .foot.paper {
+    font-size: 14px;
+    line-height: 17px;
+  }
+  .pad {
+    --pad: 58px;
+  }
+  .pad .word {
+    font-size: 12px;
+    line-height: 15px;
+  }
+}
+
+.base-label .label-brief,
+.base-label.brief .label-sub,
+.base-label.brief .label-full {
+  display: none;
+}
+.base-label.brief .label-brief {
+  display: inline;
+}
+.pads.in-base .pad.dodge {
+  display: none;
+}
+@media (pointer: coarse) {
+  .pad .pad-key,
+  .bm-key {
+    display: none;
+  }
+}
+
+/* ---------- the cover ---------- */
+:root {
+  --cover-sky: #9fd0dc;
+  --cover-hill: #e59a72;
+  --cover-ground: #b9cf98;
+  --paper-noise: none !important; /* flat paper: grain under type cost more than it gave */
+}
+.screen.cover {
+  padding: 0;
+  overflow: hidden;
+  background: var(--cover-ground);
+}
+.cover-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cover-scene text {
+  stroke: none;
+  fill: var(--ink);
+}
+.cover-scene .cover-strike {
+  stroke: var(--accent);
+  stroke-width: 8;
+}
+.claim-card .rp-body {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.claim-card .rp-text {
+  font-family: var(--serif);
+  font-style: italic;
+  fill: var(--ink);
+  stroke: none;
+}
+.riposte .rp-text {
+  fill: var(--sheet);
+}
+.cover-plate {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 3.2vw);
+  top: calc(env(safe-area-inset-top) + 5vh);
+  padding: 2.6vh 2.4vw 3vh;
+  background: var(--sheet);
+  border: 3px solid var(--ink);
+  transform: rotate(-1.4deg);
+}
+.cover-plate .cover-title,
+:root[data-orient='landscape'] .cover-plate .cover-title {
+  margin: 1.4vh 0 0;
+  font-size: min(4.3vw, 8.8vh);
+  letter-spacing: 0.02em;
+}
+.cover-plate .cover-sub,
+:root[data-orient='landscape'] .cover-plate .cover-sub {
+  font-size: min(2.4vw, 5vh);
+  margin-top: 0.5vh;
+}
+.cover-plate .cover-subject,
+:root[data-orient='landscape'] .cover-plate .cover-subject {
+  margin-top: 1.2vh;
+  font-size: max(15px, 1.5vw);
+}
+.cover-plate .agency {
+  font-size: max(10px, 1vw);
+}
+.cover-plate .department {
+  margin-top: 2px;
+  font-size: max(14px, 1.25vw);
+}
+.cover-plate .cover-stamp,
+:root[data-orient='landscape'] .cover-plate .cover-stamp {
+  left: auto;
+  right: 14px;
+  top: auto;
+  bottom: -52px;
+  width: 250px;
+  margin: 0;
+}
+.cover-foot {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 3.2vw);
+  bottom: calc(env(safe-area-inset-bottom) + 5vh);
+}
+.cover-foot .start,
+:root[data-orient='landscape'] .cover-foot .start {
+  display: block;
+  margin: 0;
+  padding: 1.9vh 3.4vw;
+  background: var(--accent);
+  color: var(--sheet);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  font-family: var(--title);
+  font-size: max(20px, 2.1vw);
+  letter-spacing: 0.04em;
+}
+.cover-foot .start:active {
+  transform: translate(2px, 3px);
+}
+.cover-foot .cover-done {
+  margin: 1.4vh 0 0;
+  font-size: max(12px, 0.95vw);
+}
+.cover-foot .cover-footer {
+  margin: 2px 0 0;
+  font-size: max(13px, 1.1vw);
+}
+@media (orientation: portrait) {
+  .cover-plate {
+    right: 6vw;
+    left: 5vw;
+    top: calc(env(safe-area-inset-top) + 4vh);
+    padding: 20px 18px 26px;
+  }
+  .cover-plate .cover-title { font-size: 8.3vw; }
+  .cover-plate .cover-sub { font-size: 5.6vw; }
+  .cover-foot { left: 5vw; right: 5vw; text-align: center; bottom: calc(env(safe-area-inset-bottom) + 28px); }
+  .cover-foot .start { width: 100%; padding: 16px; font-size: 23px; }
+}
+
+/* ---------- forms ---------- */
+/* one loud button on every form: what most people come to press */
+.choose,
+.install,
+.form-btn,
+.rs-enter,
+.roster .start,
+.ticket .start,
+.tk-actions .start,
+.desk-actions .start,
+:root[data-orient='landscape'] .start {
+  background: var(--accent);
+  color: var(--sheet);
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 4px;
+  outline: 0 !important;
+  font-family: var(--title);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  padding: 10px 24px 9px !important;
+}
+.install[disabled] {
+  background: var(--struck);
+  color: var(--ink);
+  opacity: 1;
+}
+.frame,
+.ps-frame,
+.sheet.full {
+  border: 3px solid var(--ink);
+  outline: 0;
+}
+.sheet.full::before {
+  display: none;
+}
+.screen.paper {
+  background-color: var(--paper-edge);
+}
+.screen.paper > .frame {
+  background: var(--sheet);
+}
+.ps {
+  background-color: var(--paper-edge);
+}
+.ps-frame {
+  background: var(--sheet);
+}
+.ps-title,
+.rs-title {
+  font-size: 21px;
+  letter-spacing: 0.02em;
+}
+.sheet h2 {
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+/* the update form: three cards to pick from */
+.sheet .entries {
+  display: grid;
+  gap: 10px;
+}
+.sheet .entry {
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 4px;
+  padding: 11px 14px 10px !important;
+  background: #fff9ea;
+}
+.sheet .entry .title {
+  font-size: 17px;
+}
+.sheet .entry .desc {
+  font-size: 17px;
+  line-height: 1.22;
+}
+.sheet .entry.picked {
+  background: var(--egz);
+}
+/* the user profile: the hero first, as a poster */
+.profile .avatar {
+  background: var(--hero-hue, var(--mech));
+  border: 3px solid var(--ink);
+  height: 210px;
+  width: 210px;
+}
+.profile .side {
+  align-self: center;
+}
+.profile .name {
+  font-size: 22px;
+  letter-spacing: 0;
+}
+.profile .skills .sn {
+  font-size: 14px;
+}
+.pf-rule {
+  margin: 2px 0 8px;
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.25;
+}
+:root[data-orient='landscape'] .profile .avatar {
+  width: 150px;
+  height: 150px;
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-orient='landscape'] .profile .avatar {
+    width: 250px;
+    height: 262px;
+  }
+  .profile .name {
+    font-size: 26px;
+  }
+  .screen:not(.cover),
+  .ps,
+  .sheet.full {
+    zoom: 1.3;
+  }
+  /* a form is a page, not a wall */
+  .screen.paper > .frame,
+  .ps > .ps-frame {
+    width: 100%;
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+  .sheet.full {
+    inset: 5vh auto auto 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: auto;
+    min-height: 60vh;
+  }
+}
+
+/* ---------- the station sheets ---------- */
+.ps-frame {
+  padding: 0 0 8px !important;
+  overflow: hidden;
+}
+.ps-frame > :not(.ps-head) {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+.ps-head {
+  align-items: center;
+  padding: 11px 18px 10px;
+  margin-bottom: 8px;
+  background: var(--sheet-hue, #cfdcb8);
+  border-bottom: 3px solid var(--ink);
+}
+.ps-sub {
+  font-size: 15px;
+}
+.board-sheet { --sheet-hue: #e0b985; }
+.desk-sheet { --sheet-hue: #dd9f86; }
+.sk-sheet { --sheet-hue: #efb7a5; }
+.paczkomat-sheet { --sheet-hue: #93bdb8; }
+.npc-sheet { --sheet-hue: #cbbcd8; }
+.stops-sheet { --sheet-hue: #b4cd98; }
+.ps-close {
+  padding: 8px 14px 6px;
+  background: var(--ink);
+  color: var(--sheet);
+  border: 0 !important;
+  border-radius: 4px;
+  font-size: 13px;
+  text-decoration: none;
+}
+/* a link that does something looks like something that can be pressed */
+.ps .link-btn,
+.ps .ps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 16px 5px !important;
+  background: #fff9ea;
+  border: 2.5px solid var(--ink) !important;
+  border-radius: 4px;
+  text-decoration: none !important;
+  font-weight: 700;
+}
+.ps .pz-btn {
+  border: 2.5px solid var(--ink);
+  outline: 0;
+  border-radius: 4px;
+  background: #fff9ea;
+}
+.ps .link-btn:hover,
+.ps .ps-btn:hover {
+  background: var(--egz);
+}
+.board-notice,
+.bq-card {
+  border-width: 2px !important;
+  border-radius: 4px;
+  background: #fff9ea;
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  /* a short sheet is a short sheet */
+  .ps {
+    justify-content: center;
+    background-color: rgb(56 66 74 / 0.82);
+  }
+  .ps > .ps-frame {
+    flex: 0 1 auto;
+    min-height: 300px;
+  }
+}
+/* the profile's two halves */
+.profile .top {
+  display: flex;
+  gap: 18px;
+}
+.profile .avatar {
+  flex: none;
+  overflow: hidden;
+}
+@media (max-height: 480px) {
+  .profile .pf-note,
+  .profile .side .photo-note {
+    display: none;
+  }
+  .profile .rule {
+    display: none;
+  }
+  :root[data-orient='landscape'] .profile .avatar {
+    width: 124px;
+    height: 124px;
+  }
+  .profile .name {
+    font-size: 17px !important;
+  }
+  .choose {
+    padding: 6px 22px 5px !important;
+  }
+}

@@ -13,7 +13,7 @@ const at = (id: number, x: number, y: number, opts: Parameters<typeof makeEnemy>
 describe('claim bubble focus', () => {
   const p = { x: 500, y: 500 };
 
-  it('picks the nearest enemy within 260 units and nobody beyond', () => {
+  it('picks the nearest enemy in earshot and nobody beyond', () => {
     const a = at(1, 500 + 200, 500);
     const b = at(2, 500 + 100, 500);
     const far = at(3, 500 + BUBBLE_RADIUS + 30, 500);
@@ -21,30 +21,30 @@ describe('claim bubble focus', () => {
     expect(nearestBubbleEnemy([far], p)).toBeNull();
   });
 
-  it('shows at most two: bosses, then elites, then the nearest; the newly drawn count toward the cap', () => {
+  it('shows at most three: bosses, then elites, then the nearest; the newly drawn count toward the cap', () => {
     const near = at(1, 600, 500);
     const other = at(2, 700, 500);
     const elite = at(3, 1000, 1000, { elite: 'zweryfikowany' });
     const fresh = at(4, 1100, 1100);
     rtOf(fresh).age = BUBBLE_NEW_S - 0.5;
-    expect(BUBBLE_CAP).toBe(2);
+    expect(BUBBLE_CAP).toBe(3);
     updateBubbleFocus([near, other, elite, fresh], p);
     expect(bubbleShown(elite)).toBe(true);
     expect(bubbleShown(near)).toBe(true);
-    expect(bubbleShown(other)).toBe(false);
+    expect(bubbleShown(other)).toBe(true);
     expect(bubbleShown(fresh)).toBe(false);
-    // without the near one, the fresh one (beyond the radius, in its grace) takes the second place
+    // without the near one, the fresh one (beyond the radius, in its grace) takes the last place
     expect(pickBubbles([other, elite, fresh].filter((e) => e !== other), p)).toEqual([elite.id, fresh.id]);
     rtOf(fresh).age = BUBBLE_NEW_S + 0.1;
     expect(pickBubbles([elite, fresh], p)).toEqual([elite.id]);
     const boss = at(5, 1200, 1200);
     boss.boss = true;
-    expect(pickBubbles([near, elite, boss], p)).toEqual([boss.id, elite.id]);
+    expect(pickBubbles([near, elite, boss], p)).toEqual([boss.id, elite.id, near.id]);
   });
 
-  it('a crowd of six still shows two, and the one shown keeps its place in a near tie', () => {
+  it('a crowd of six still shows three, and the one shown keeps its place in a near tie', () => {
     const crowd = [0, 1, 2, 3, 4, 5].map((i) => at(10 + i, 520 + i * 12, 500));
-    expect(pickBubbles(crowd, p)).toEqual([10, 11]);
+    expect(pickBubbles(crowd, p)).toEqual([10, 11, 12]);
     expect(pickBubbles(crowd, p, 2, new Set([12]))).toEqual([12, 10]);
     expect(pickBubbles(crowd, p, 2, new Set([15]))).toEqual([10, 11]);
   });

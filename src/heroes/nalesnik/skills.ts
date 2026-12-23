@@ -2,6 +2,7 @@
 import { t } from '../../i18n';
 import { blinkOf, pickTarget, radiusOf, reachOf, resolveDirection, terenCentre } from '../aim';
 import { cast, firstCast } from '../cast';
+import { sheetOf } from '../argument';
 import { rankOf } from '../grants';
 import { areaOf, countOf, durationOf, enemiesWithin, patchOf, power, reachMulOf, skillDamage } from '../helpers';
 import type { SkillFn } from '../module';
@@ -150,7 +151,7 @@ const pierscien = cast(IX.pierscien, [
       until: s.time + secs,
       type: sk.type,
       mul: PIERSCIEN_DAMAGE * power(s, i) * takeMass(s),
-      existence: sk.type === 'egzystencjalny',
+      existence: sheetOf(sk) === 'egzystencjalny',
       inside: new Set(),
     };
     fx(c, 'ring', p.x, p.y, mid + half);

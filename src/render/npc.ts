@@ -1,14 +1,13 @@
 /**
  * The figure primitive for the people of the base pages (world/npc.ts): a standing clerk in the manner of the anchor (DESIGN 3.1),
  * a long coat, a head too small for it, spectacles, a stack of forms in one arm and a rubber stamp raised in the other. Ink
- * strokes on paper, hatching, one pale wash; no fills but paper, ink and hatch. Drawn once by `render/stations.ts drawStation`
+ * strokes on paper, hatching; no fills but paper, ink and hatch. Drawn once by `render/stations.ts drawStation`
  * about the station's centre (extent x -34..34, y -76..56, the tap box in world/base.ts), so it takes the wobble and the draw-in
  * of the other stations. `look` varies the little things (hair, spectacles, tie, the thickness of the stack).
  */
 import { createRng, type Rng } from '../core/rng';
 import type { NpcDef } from '../world/npc';
 import { dotPath, el, n2, polyline, wobblyCircle, wobblyLine } from './svg';
-import { washGroup } from './wash';
 
 type Pt = [number, number];
 const poly = (pts: readonly Pt[], close = false): string => polyline(pts.map(([x, y]) => ({ x, y })), close);
@@ -35,9 +34,6 @@ const scrawl = (r: Rng, x: number, y: number, len: number): string => {
 export function drawNpc(def: NpcDef): SVGGElement {
   const r = createRng(def.look * 7919 + 31).fork('npc');
   const g = el('g', { 'data-npc': def.id });
-  const wash = washGroup(createRng(def.look).fork('wash'), 'ochre', 46, { opacity: 0.26 });
-  wash.setAttribute('transform', 'translate(4 -2)');
-  g.append(wash);
 
   // legs with a knee each, shoes pointing outward
   for (const side of [-1, 1]) {

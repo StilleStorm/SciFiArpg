@@ -105,7 +105,7 @@ describe('the final ticket as one page', () => {
     expect(s.page.base?.stations.map((st) => st.id)).toContain('biurko');
     expect(s.page.obstacles.some((o) => o.station === 'biurko')).toBe(false);
     expect(s.page.obstacles.filter((o) => o.station !== undefined && o.station !== 'prop').length).toBe(5); // kiosk, tablica, paczkomat, urzednik and the stop board (S21a)
-    expect(s.page.w).toBe(900);
+    expect(s.page.w).toBe(1240);
   });
   it('is the same layout as the base the player left', () => {
     const base = createRun(11, { plan: finalePlan(11), phase: 'base' });

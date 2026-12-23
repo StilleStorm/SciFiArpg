@@ -12,9 +12,9 @@ import type { Box } from './keepOut';
 
 export { shiftInto } from './keepOut';
 
-export const BUBBLE_RADIUS = 260;
+export const BUBBLE_RADIUS = 330;
 export const BUBBLE_NEW_S = 1.2;
-export const BUBBLE_CAP = 2;
+export const BUBBLE_CAP = 3;
 /** A bubble already shown counts as this much nearer, so two enemies at about the same distance do not swap bubbles every frame. */
 const KEEP_BIAS = 30;
 
