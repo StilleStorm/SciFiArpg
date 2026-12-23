@@ -149,7 +149,7 @@ export function createPosters(root: HTMLElement, bus: Bus, deps: PosterDeps): Po
   return {
     frame(s) {
       now = s;
-      if (!s || box || met.has(s.page) || s.status !== 'running' || s.time < MIN_TIME_S) return;
+      if (!s || box || s.modal || s.turning || met.has(s.page) || s.status !== 'running' || s.time < MIN_TIME_S) return;
       for (const e of s.enemies) {
         if (e.boss !== true) continue;
         if (Math.hypot(e.x - s.player.x, e.y - s.player.y) > MEET_R) continue;
