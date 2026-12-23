@@ -88,6 +88,27 @@
 :root[data-orient='landscape'] .lefty .hud {
   border-left: 3px solid var(--ink);
 }
+/* the second line of the form: every entry as wide as its words, the rest is spread between them */
+.hud .hud-row + .hud-row {
+  justify-content: space-between;
+}
+.hud .hud-row + .hud-row .field {
+  flex: 0 0 auto;
+}
+.hud .rep .blank {
+  word-spacing: -0.3em;
+}
+@media (max-width: 740px) {
+  :root[data-orient='landscape'] .hud {
+    width: 50vw;
+  }
+  .hud .hud-row + .hud-row .field > label {
+    font-size: 10.5px;
+  }
+  .hud .hud-row + .hud-row .blank {
+    font-size: 13px;
+  }
+}
 
 /* ---------- the pads ---------- */
 .pad {

@@ -316,6 +316,9 @@ render-audio`.
 One-letter words are bound to the next with U+00A0 by `t()`. No user-facing strings in `.ts`.
 
 ## Test hook and scripts
+`scripts/smoke.mjs` runs its parts a, b and c side by side on ports `SMOKE_PORT`+420..422; `SMOKE_PART=b` runs one. At the folded corner a script takes a referral
+with `pickCard(page, nth)` (`scripts/browser.mjs`); `scripts/pathwalk.mjs` taps the corner and lets the hero find the way, as a player does.
+
 `window.__game`: `start(seed, opts)`, `go`, `state`, `meta/setMeta`, `screen`, `advance(s)`, `turnTo(page)`, `attack`, `hitEnemy`, `killEnemy`,
 `hurtPlayer`, `placePlayer`, `snapshot`, `footnote(text)`, `notes()`, `giveItem`, `giveNamed({set, piece}|{unique}, {wear, ground})`,
 `recomputeStats`, `giveAwizo`, `awizos`, `endRun`, `renameItem`, `demoInventory`, `openInventory`, `openSklep`, `openKiosk`, `setTheme`,

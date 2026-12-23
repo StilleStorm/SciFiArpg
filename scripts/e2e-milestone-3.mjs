@@ -203,7 +203,7 @@ async function leg(browser, orient, heroKey) {
       if (now.i !== from || now.t) break; // the walk had reached the exit: the page turns once the sheet is put away
     }
     log.turned = await page.waitForFunction((k) => window.__game.state()?.pageIndex === k + 1 && !window.__game.state().turning, from, { timeout: 8000 }).then(() => true, () => false);
-    log.walk = walked && { steps: walked.steps, reason: walked.reason };
+    log.walk = walked && { steps: walked.steps, taps: walked.taps, reason: walked.reason };
     await sleep(300);
     await settle();
     return log;

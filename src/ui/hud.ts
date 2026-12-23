@@ -148,7 +148,10 @@ function field(labelKey: string, extra = ''): { root: HTMLElement; value: HTMLEl
  */
 export function reputacjaText(s: RunState): string {
   const p = s.player;
-  const progress = `${s.law.reversed ? '\u2212' : ''}${Math.round(p.xp)}/${xpToNext(p.level)}`;
+  const need = xpToNext(p.level);
+  const sign = s.law.reversed ? '\u2212' : '';
+  // four digits over four do not fit the slip: from there on a share; the Karta osobowa keeps the full figures
+  const progress = need >= 1000 ? `${sign}${Math.min(99, Math.floor((p.xp / need) * 100))}%` : `${sign}${Math.round(p.xp)}/${need}`;
   return `${p.level} \u00b7 ${progress}`;
 }
 

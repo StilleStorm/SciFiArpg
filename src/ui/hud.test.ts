@@ -10,6 +10,14 @@ describe('reputacjaText', () => {
     s.law.reversed = true;
     expect(reputacjaText(s)).toMatch(/^1 · −12\/\d+$/);
   });
+  it('prints a share once the figures have four digits, never a full one before the level', () => {
+    const s = createRun(2);
+    s.player.level = 28;
+    s.player.xp = 1284;
+    expect(reputacjaText(s)).toMatch(/^28 · \d\d?%$/);
+    s.player.xp = 1e6;
+    expect(reputacjaText(s)).toBe('28 · 99%');
+  });
 });
 
 describe('bracketPath (S20, Opóźnienie on the racja line)', () => {
