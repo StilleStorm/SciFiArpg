@@ -196,7 +196,7 @@ async function leg(browser, orient, heroKey) {
     const from = await ev(() => window.__game.state().pageIndex);
     let walked = null;
     for (let k = 0; k < 6; k++) {
-      walked = await page.evaluate(pathWalk, 40);
+      walked = await page.evaluate(pathWalk, 80);
       if (walked.turned || !walked.modal || (walked.modal === 'skierowanie' && (await pickCard(page)))) break;
       await settle(); // a sheet of the law (the code of Weryfikacja dwuetapowa) holds the run: take it, walk on
       const now = await ev(() => ({ i: window.__game.state().pageIndex, t: window.__game.state().turning }));
