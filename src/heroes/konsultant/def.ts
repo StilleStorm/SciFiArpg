@@ -7,7 +7,7 @@ export const def: HeroDef = defineHero('konsultant', {
   racjaPerLevel: 10,
   speed: 128,
   r: 13,
-  baseStats: { pewnoscSiebie: 95, upor: 38, dmgMin: 4, dmgMax: 8, critChance: 0.1, resist: { regulaminowy: 10 } },
+  baseStats: { pewnoscSiebie: 95, upor: 44, dmgMin: 5, dmgMax: 10, critChance: 0.1, resist: { regulaminowy: 10 } },
   auto: { type: 'regulaminowy', range: 190, cooldown: 0.75, projectile: true, lash: true },
   traits: { trialSpeed: 2, seesDefects: true, buffKillGwiazdki: 1 },
   skills: [
