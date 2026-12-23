@@ -13,6 +13,10 @@ plugins, connectors), which the player trims in Claude settings, not in the repo
   `git push origin --delete` for it. Check with `git ls-remote origin`.
 - Remind them of the rule: `main` is live; work goes to the work branch; release only on their word.
 
+## Stage: beta (the player's word, 2026-12-23)
+Live since 2026-12-23: `0b47fa6`, everything below included. Earlier live versions to go back to: `cd30adf`, `fb8b5e4`, `1f7b8f5` (the last alpha).
+Not known yet: how it plays on a real phone (the player is trying it), how it sounds, whether the later planets stay fun. The player's notes come first.
+
 ## The rework (2026-12-23, on the player's word: "zrób z tego szkieletu coś rewelacyjnego", full free hand)
 The idea was good, the look and the play were not readable, so the jokes were lost. What changed, newest truth first:
 - **Landscape only** (player, 2026-12-23): manifest, full screen + lock on *Rozpocznij*, one notice when upright (`ui/turnNote.ts`).
