@@ -697,7 +697,7 @@ function footprinted(g: SVGElement, o: Obstacle): SVGElement {
 /** Fill the #page layer: the margin, the frame, the hatched edge and every obstacle. */
 export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): SVGGElement {
   layer.replaceChildren();
-  layer.parentNode?.querySelectorAll(':scope > .base-labels').forEach((n) => n.remove()); // the base's labels live beside the world layer
+  layer.ownerDocument.querySelectorAll('#stage > .base-labels').forEach((n) => n.remove()); // the base's labels live beside the world layer
   const { w, h, inset } = page;
   const pad = 600;
 

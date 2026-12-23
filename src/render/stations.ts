@@ -584,9 +584,8 @@ export function drawBase(layer: SVGGElement, page: Page, opts: { header: PageHea
   labelLayer.append(folk.words);
   // the labels are margin notes written over the page: they hang above the figures (the hero must not cover a clerk's label),
   // in a group beside the world layer that drawPage clears again when the next page is drawn (S28c)
-  const host = layer.parentNode;
-  const worldLayer = host?.querySelector(':scope > #world');
-  if (host && worldLayer) host.insertBefore(labelLayer, worldLayer.nextSibling);
+  const worldLayer = layer.ownerDocument.getElementById('world');
+  if (worldLayer) worldLayer.after(labelLayer);
   else ink.append(labelLayer);
   let lastZoom = -1;
   const place = (): void => {

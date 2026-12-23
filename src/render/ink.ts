@@ -279,8 +279,12 @@ export function blot(x: number, y: number, size: number, crit = false): void {
   node.setAttribute('d', d);
   node.style.opacity = '';
   node.setAttribute('transform', `translate(${n2(x)} ${n2(y)})`);
+  let shade = -1;
   const mix = (pct: number): void => {
-    node.style.fill = `color-mix(in srgb, var(--ink) ${Math.round(pct)}%, var(--paper))`;
+    const step = Math.round(pct / 13) * 13; // in a few steps: a drying blot must not have the floor painted again every frame
+    if (step === shade) return;
+    shade = step;
+    node.style.fill = `color-mix(in srgb, var(--ink) ${Math.min(100, step)}%, var(--paper))`;
   };
   mix(BLOT_WET);
   const large = size >= BLOT_LARGE;

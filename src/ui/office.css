@@ -61,15 +61,15 @@
   background: var(--sheet);
   border: 2.5px solid var(--accent);
   transform: rotate(-3deg);
-  opacity: 0;
+  visibility: hidden;
 }
 .inst.appealed .in-seal {
   animation: in-seal 2.6s linear;
 }
 @keyframes in-seal {
-  0% { opacity: 0; transform: rotate(-3deg) scale(1.5); }
-  5%, 85% { opacity: 1; transform: rotate(-3deg) scale(1); }
-  100% { opacity: 0; }
+  0% { visibility: visible; border-width: 7px; }
+  6% { border-width: 2.5px; }
+  100% { visibility: visible; }
 }
 .in-text {
   display: flex;
@@ -106,13 +106,13 @@
   animation: in-down 300ms ease-out;
 }
 @keyframes in-up {
-  from { transform: scale(1.7) rotate(-4deg); }
+  from { margin-top: 26px; }
 }
 @keyframes ag-drop {
-  from { transform: translateY(-80px); }
+  from { margin-top: -80px; }
 }
 @keyframes in-down {
-  30% { transform: translateY(12px) rotate(3deg); }
+  30% { margin-top: 12px; }
 }
 .agenda {
   list-style: none;

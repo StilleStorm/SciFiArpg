@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import { bubbleShown, replyBox } from '../render/bubbleFocus';
 import { type Box, inflate, overlaps } from '../render/keepOut';
 import { ARG_CLASS } from '../render/palette';
-import { attr, el, n2, wobblyCircle } from '../render/svg';
+import { el, n2, wobblyCircle } from '../render/svg';
 import { dodgeLeft } from '../systems/dodge';
 import { alongRoute, routeTo } from '../world/route';
 import type { RunState } from '../world/run';
@@ -79,6 +79,23 @@ export const patchShows = (foe: Vec, hero: Vec): boolean => Math.abs(foe.x - her
 /** When only hidden ones were raised for this long, s (about three blows), the lesson takes any. */
 const HIDDEN_S = 3 * DODGE_WINDUP;
 
+/** Windows that touch become one: the sheet is a single shape with holes, and two holes over each other would close again. Pure. */
+export function joinWindows(boxes: readonly Box[]): Box[] {
+  const out: Box[] = [];
+  for (const b of boxes) {
+    let cur = { ...b };
+    for (let i = 0; i < out.length; i++) {
+      const o = out[i];
+      if (!o || !overlaps(cur, o)) continue;
+      cur = { x0: Math.min(cur.x0, o.x0), y0: Math.min(cur.y0, o.y0), x1: Math.max(cur.x1, o.x1), y1: Math.max(cur.y1, o.y1) };
+      out.splice(i, 1);
+      i = -1; // the bigger one may touch what the smaller did not
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
 /** A window cut with scissors: a box with its corners taken off, none of the cuts quite straight. */
 function cut(b: Box): string {
   const c = Math.min(16, (b.x1 - b.x0) / 4, (b.y1 - b.y0) / 4);
@@ -95,9 +112,9 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   const wrap = h('div', 'lesson hidden');
   const svg = el('svg', { 'aria-hidden': 'true' });
   // one set of nodes, moved while the view settles: what is being drawn in is not started again
-  const defs = el('defs');
-  const veil = el('rect', { class: 'ls-veil', mask: 'url(#ls-cut)' });
-  const rim = el('rect', { class: 'ls-rim', mask: 'url(#ls-edge)' });
+  // (one shape with holes, not a mask: a full-screen mask laid anew at every breath of a bubble flashed on phones)
+  const veil = el('path', { class: 'ls-veil', 'fill-rule': 'evenodd' });
+  const rim = el('path', { class: 'ls-rim' });
   const block = el('path', { class: 'ls-block', 'fill-rule': 'evenodd' });
   const under = el('path', { class: 'ls-link under', pathLength: 1 });
   const over = el('path', { class: 'ls-link over', pathLength: 1 });
@@ -118,6 +135,7 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   let stood = 0;
   let heard = 0;
   let hand: SVGGElement | null = null;
+  let tapping = 0;
   let page: object | null = null;
   let hidden = 0;
 
@@ -189,15 +207,10 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
     const cx = (pad.x0 + pad.x1) / 2;
     const cy = (pad.y0 + pad.y1) / 2;
     const r = Math.max(pad.x1 - pad.x0, pad.y1 - pad.y0) / 2 + 14;
-    const round = wobblyCircle(pen, cx, cy, r, 12, 0.03);
-    const d = holes.map(cut);
-    const sheet = { x: 0, y: 0, width: W, height: H };
-    const mask = (id: string, wide: boolean): SVGMaskElement =>
-      el('mask', { id, maskUnits: 'userSpaceOnUse', ...sheet }, [
-        el('rect', { ...sheet, fill: wide ? '#000' : '#fff' }),
-        ...(wide ? [...d, round].map((p) => el('path', { d: p, fill: '#fff', stroke: '#fff', 'stroke-width': 11, 'stroke-linejoin': 'round' })) : []),
-        ...[...d, round].map((p) => el('path', { d: p, fill: '#000' })),
-      ]);
+    const disc: Box = { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r };
+    const windows = joinWindows(holes);
+    const alone = !windows.some((b) => overlaps(b, disc)); // a figure under the pad: the two share a window
+    const cuts = (alone ? [...windows.map(cut), wobblyCircle(pen, cx, cy, r, 12, 0.03)] : joinWindows([...holes, disc]).map(cut)).join('');
     const a = signs ? boxOf(signs) : holes[0];
     const from = a ? { x: (a.x0 + a.x1) / 2, y: (a.y0 + a.y1) / 2 } : { x: cx, y: cy };
     const sign = now.step === 'claim' ? now.pad.querySelector('.pad-sign') : null;
@@ -206,8 +219,8 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
     // the line goes up from the sign, over what is said, and down on the pad from above, as a hand would draw it
     const top = Math.max(6, Math.min(...holes.map((k) => k.y0), from.y) - 34);
     const line = `M${n2(from.x)} ${n2(from.y - 15)}C${n2(from.x + 12)} ${n2(top)} ${n2(to.x - 6)} ${n2(Math.min(top, to.y - 120))} ${n2(to.x)} ${n2(to.y - 17)}`;
-    defs.replaceChildren(mask('ls-cut', false), mask('ls-edge', true));
-    for (const n of [veil, rim]) attr(n, { width: W, height: H });
+    veil.setAttribute('d', `M0 0H${W}V${H}H0Z${cuts}`);
+    rim.setAttribute('d', cuts);
     // everything but the pad is out of reach while the world waits
     block.setAttribute('d', `M0 0H${W}V${H}H0ZM${n2(cx - r)} ${n2(cy)}a${n2(r)} ${n2(r)} 0 1 0 ${n2(2 * r)} 0a${n2(r)} ${n2(r)} 0 1 0 ${n2(-2 * r)} 0Z`);
     for (const n of [under, over]) n.setAttribute('d', now.step === 'claim' ? line : '');
@@ -221,7 +234,7 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
   function open(s: RunState, step: 'claim' | 'dodge', foe: Enemy, pad: HTMLElement, key: string, label: string): void {
     dropHand();
     const desk = deps.desk();
-    svg.replaceChildren(defs, veil, rim, block, under, over, ring);
+    svg.replaceChildren(veil, rim, block, under, over, ring);
     now = { step, foe: foe.id, pad, key, drawn: [] };
     text.textContent = t(`lesson.${step}`);
     todo.textContent = t(`lesson.${step}Do${desk ? 'Desk' : ''}`, { key: label });
@@ -302,6 +315,12 @@ export function createLessons(root: HTMLElement, fx: () => SVGGElement, deps: Le
           deps.learnt('walk');
           dropHand();
         } else if (stood >= WALK_AFTER_S && !hand) point(s);
+        if (hand) {
+          // the hand taps; moved here and not by a style sheet, whose animation would lift it onto a layer of its own
+          tapping = (tapping + dt) % 1.2;
+          const up = Math.max(0, Math.sin((tapping / 0.72) * Math.PI)) * (tapping < 0.72 ? 1 : 0);
+          hand.querySelector('.ls-hand')?.setAttribute('transform', `translate(${n2(-3 * up)} ${n2(-9 * up)})`);
+        }
       }
       if (deps.due('claim')) {
         for (const slot of [0, 1, 2] as const) {

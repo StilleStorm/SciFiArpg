@@ -197,7 +197,7 @@ export function updatePadCooldowns(cd: readonly number[], total: readonly number
     const skill = shownPads[slot];
     const left = cd[skill] ?? 0;
     const len = Math.max(0.01, total[skill] ?? 1);
-    const offset = left > 0 ? Math.round((left / len) * 200) / 2 : -1;
+    const offset = left > 0 ? Math.round((left / len) * 40) * 2.5 : -1; // forty steps to a turn: each one repaints the pad
     if (offset === n.last) continue;
     n.last = offset;
     const cooling = left > 0;

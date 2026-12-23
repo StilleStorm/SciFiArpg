@@ -142,13 +142,13 @@ export function createPagePlan(parent: HTMLElement): PagePlan {
           r?.classList.add('seen');
         }
       }
-      const nx = Math.round(p.x / 10);
-      const ny = Math.round(p.y / 10);
+      const nx = Math.round(p.x / 30);
+      const ny = Math.round(p.y / 30);
       if (nx !== dx || ny !== dy) {
         dx = nx;
         dy = ny;
-        dot.setAttribute('cx', String(nx * 10));
-        dot.setAttribute('cy', String(ny * 10));
+        dot.setAttribute('cx', String(nx * 30));
+        dot.setAttribute('cy', String(ny * 30));
       }
       if (!cornerShown && corner && exitSeen(s.page.exit, p.x, p.y, p.revealsPage)) {
         cornerShown = true;

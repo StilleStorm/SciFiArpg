@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { overlaps } from '../render/keepOut';
-import { patchShows, slipSpot } from './lesson';
+import { patchShows, slipSpot, joinWindows } from './lesson';
 
 describe('Pouczenie', () => {
   const view = { w: 844, h: 390 };
@@ -21,5 +21,15 @@ describe('Pouczenie', () => {
     expect(overlaps(at, hero) || overlaps(at, pad)).toBe(false);
     expect(at.x0).toBeGreaterThanOrEqual(0);
     expect(at.x1).toBeLessThanOrEqual(view.w);
+  });
+});
+
+describe('the windows of the held sheet', () => {
+  const box = (x0: number, y0: number, x1: number, y1: number) => ({ x0, y0, x1, y1 });
+  it('keeps windows that stand apart', () => {
+    expect(joinWindows([box(0, 0, 10, 10), box(20, 0, 30, 10)])).toHaveLength(2);
+  });
+  it('makes one of windows that touch, also through a third', () => {
+    expect(joinWindows([box(0, 0, 10, 10), box(18, 0, 30, 10), box(8, 2, 20, 8)])).toEqual([box(0, 0, 30, 10)]);
   });
 });

@@ -157,6 +157,16 @@ button {
   touch-action: manipulation;
 }
 
+/* the printed page: its own layer for good, so that the camera only slides it (a repaint of the floor every frame is what made phones lag) */
+#ground {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
 #stage {
   position: fixed;
   inset: 0;
@@ -314,10 +324,13 @@ button {
   stroke-linejoin: round;
 }
 
+/* the form over the fight: its own layer for good, repainted only where it changes */
 #ui {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  overflow: clip;
+  will-change: transform;
 }
 .hidden {
   display: none !important;
@@ -751,9 +764,6 @@ pattern line {
 }
 
 /* a prop under a pad or a margin note is pencilled (render/propYield.ts) */
-[data-obstacle='prop'] {
-  transition: opacity 0.25s;
-}
 /* under a pad the prop is "pencilled" (L1 R7): thin dashed outline, no hatching, still ink on paper, not a ghost */
 [data-obstacle='prop'].yield :is(path, circle, ellipse, rect, polyline, polygon) {
   stroke-width: 1px;
@@ -765,25 +775,21 @@ pattern line {
 }
 
 /* a figure standing over the header: the print fades back (render/headerYield.ts) */
-.page-header {
-  transition: opacity 0.25s;
-}
 .page-header.yield {
   opacity: 0.18;
 }
 
 /* ---------- Footnotes: a fresh note slides up into place ---------- */
 .fn.fresh {
+  position: relative;
   animation: fn-in 220ms ease-out;
 }
 @keyframes fn-in {
   from {
-    transform: translateY(12px);
-    opacity: 0;
+    top: 14px;
   }
   to {
-    transform: none;
-    opacity: 1;
+    top: 0;
   }
 }
 .foot {
@@ -1175,9 +1181,6 @@ s.struck-out.fresh::after {
 }
 
 /* Claim bubbles: only the few that matter are shown (render/bubbleFocus.ts); the rest stay in the DOM. */
-.bubble {
-  transition: opacity 0.18s linear;
-}
 .cap-off > [data-part='caption'],
 .cap-off > [data-part='elite-rule'] {
   opacity: 0;

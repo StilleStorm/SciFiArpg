@@ -4,6 +4,8 @@ export type Theme = 'day' | 'night' | 'auto';
 
 export interface Stage {
   svg: SVGSVGElement;
+  /** The sheet under the stage that holds `page`: as big as the page, moved as a whole by the camera and never repainted by it. */
+  ground: SVGSVGElement;
   page: SVGGElement;
   world: SVGGElement;
   fx: SVGGElement;
@@ -17,6 +19,7 @@ export function getStage(): Stage {
   const q = <T extends Element>(sel: string): T => must(document.querySelector<T>(sel), sel);
   return {
     svg: q<SVGSVGElement>('#stage'),
+    ground: q<SVGSVGElement>('#ground'),
     page: q<SVGGElement>('#page'),
     world: q<SVGGElement>('#world'),
     fx: q<SVGGElement>('#fx'),

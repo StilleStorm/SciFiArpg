@@ -68,6 +68,8 @@ const OVERSCAN_BOTTOM_LANDSCAPE = 150;
  * down past its top edge and an exit in a top corner of a 2400x3000 page of zones comes out from under it.
  */
 const OVERSCAN_TOP_LANDSCAPE = 170;
+/** Blank paper the ground sheet carries beyond the page on every side: more than any overscan below lets the view show. */
+export const GROUND_MARGIN = 280;
 /** Camera lag: bigger = snappier. */
 const FOLLOW_RATE = 5;
 
@@ -95,12 +97,21 @@ export interface Camera {
   screenToWorld(clientX: number, clientY: number): Vec;
 }
 
+const n3 = (v: number): string => String(Math.round(v * 1000) / 1000);
+/** A length in css px, moved to the nearest whole device pixel. */
+const toDevice = (v: number): number => {
+  const d = window.devicePixelRatio || 1;
+  return Math.round(v * d) / d;
+};
+
 export function createCamera(
   svg: SVGSVGElement,
   filter: SVGFilterElement,
   bounds: { w: number; h: number },
+  ground?: SVGSVGElement,
 ): Camera {
   let lastView = '';
+  let lastSheet = '';
   let lastFilter = '';
 
   const cam: Camera = {
@@ -133,10 +144,22 @@ export function createCamera(
     apply() {
       const left = axisX(cam.x, cam.w, bounds.w, cam.h);
       const top = axis(cam.y, cam.h, bounds.h, cam.w > cam.h ? OVERSCAN_TOP_LANDSCAPE : OVERSCAN, cam.w > cam.h ? OVERSCAN_BOTTOM_LANDSCAPE : OVERSCAN);
-      const view = `${left.toFixed(1)} ${top.toFixed(1)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`;
+      // css px per unit, and the view set on whole device pixels: the sheet and the figures move in the same steps
+      const k = Math.max(1, window.innerWidth) / cam.w;
+      const [px, py] = [toDevice(left * k), toDevice(top * k)];
+      const view = `${n3(px / k)} ${n3(py / k)} ${cam.w.toFixed(1)} ${cam.h.toFixed(1)}`;
       if (view !== lastView) {
         lastView = view;
         svg.setAttribute('viewBox', view);
+        if (ground) ground.style.transform = `translate(${n3(-GROUND_MARGIN * k - px)}px, ${n3(-GROUND_MARGIN * k - py)}px)`;
+      }
+      const sheet = `${bounds.w} ${bounds.h} ${k}`;
+      if (ground && sheet !== lastSheet) {
+        lastSheet = sheet;
+        const [w, h] = [bounds.w + 2 * GROUND_MARGIN, bounds.h + 2 * GROUND_MARGIN];
+        ground.setAttribute('viewBox', `${-GROUND_MARGIN} ${-GROUND_MARGIN} ${w} ${h}`);
+        ground.style.width = `${n3(w * k)}px`;
+        ground.style.height = `${n3(h * k)}px`;
       }
       // The wobble filter only needs to cover what is on screen.
       const f = `${(left - 8).toFixed(0)} ${(top - 8).toFixed(0)} ${(cam.w + 16).toFixed(0)} ${(cam.h + 16).toFixed(0)}`;

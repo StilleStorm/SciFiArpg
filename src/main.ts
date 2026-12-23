@@ -101,7 +101,7 @@ const bus = createBus();
  * zones, the 1200x1600 boss page); the sheet default only covers the title before the first page exists.
  */
 const bounds = { w: PAGE_W, h: PAGE_H };
-const camera = createCamera(stage.svg, stage.wobble, bounds);
+const camera = createCamera(stage.svg, stage.wobble, bounds, stage.ground);
 camera.resize();
 const wobble = createWobble(stage);
 let meta = loadMeta();

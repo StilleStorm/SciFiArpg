@@ -78,8 +78,8 @@
   animation: low-racja 0.9s steps(2, jump-none) infinite;
 }
 @keyframes low-racja {
-  from { opacity: 0.85; }
-  to { opacity: 0.25; }
+  from { border-width: 9px; }
+  to { border-width: 3px; }
 }
 :root[data-orient='landscape'] .hud {
   width: min(430px, 48vw);
@@ -171,12 +171,12 @@
   stroke-width: 5;
 }
 /* a claim of this colour stands in earshot and the pad is ready: it asks to be pressed */
-.pad.can:not(.cooling) svg:first-child {
+.pad.can:not(.cooling) .base > path:first-child {
   animation: pad-can 0.5s steps(3, jump-none) infinite alternate;
 }
 @keyframes pad-can {
-  from { transform: scale(1); }
-  to { transform: scale(1.13); }
+  from { stroke-width: 3; }
+  to { stroke-width: 7.5; }
 }
 .pad.s1:not(.can):not(.cooling) svg:first-child,
 .pad.s2:not(.can):not(.cooling) svg:first-child,
@@ -770,7 +770,6 @@
 
 /* the way out */
 .exit-pointer {
-  transition: opacity 260ms;
   pointer-events: none;
 }
 .exit-pointer circle {
@@ -1065,7 +1064,7 @@
 }
 @keyframes ask-in {
   from {
-    transform: translateX(-30px) rotate(-3deg);
+    margin-left: -30px;
   }
 }
 @media (orientation: landscape) and (min-height: 481px) {
@@ -1372,9 +1371,6 @@
   font-weight: 700;
   fill: var(--sheet);
   stroke: none;
-}
-.dv-plate {
-  transition: opacity 140ms;
 }
 .dv-plate.quiet {
   opacity: 0;

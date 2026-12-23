@@ -17,6 +17,8 @@
     <link rel="preload" href="/fonts/EBGaramond-Regular.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
+    <!-- The printed page (floor, walls, props): painted once, then only slid under the figures by the camera (render/camera.ts). -->
+    <svg id="ground" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g id="page"></g></svg>
     <svg
       id="stage"
       xmlns="http://www.w3.org/2000/svg"
@@ -59,7 +61,6 @@
           <image id="paper-tile" width="256" height="256" />
         </pattern>
       </defs>
-      <g id="page"></g>
       <g id="world"></g>
       <g id="fx"></g>
     </svg>
