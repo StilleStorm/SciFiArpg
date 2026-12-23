@@ -7,7 +7,7 @@ import { createBus } from '../core/events';
 import { DAILY_PAGES, DAILY_PICKS, DAILY_PLANETS, dailyCharacter, dailyFor, dailyKey, dayOf, enterResult, fitDaily, GRADE_AT, gradeOf, scoreOf, shiftDay, streakOf, toBook, type DailyBook } from './daily';
 import { createRun, type RunState } from './run';
 
-const KEYS = Array.from({ length: 60 }, (_, i) => shiftDay('2026-12-01', i));
+const KEYS = Array.from({ length: 400 }, (_, i) => shiftDay('2026-12-01', i));
 const start = (key: string): RunState => {
   const d = dailyFor(key);
   const s = createRun(d.seed, { daily: { key }, plan: d.plan, pageCount: d.pageCount, heroId: d.heroId, character: dailyCharacter(d), ticketNumber: d.number, office: true });

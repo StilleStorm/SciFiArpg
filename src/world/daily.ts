@@ -62,14 +62,12 @@ function shuffled<T>(r: Rng, list: readonly T[]): T[] {
 
 /** Everybody gets a turn before anybody comes again: the list is dealt anew every round, and a round never starts with the one who closed the last. */
 function dealt<T>(label: string, list: readonly T[], day: number): T {
-  const round = (n: number): T[] => {
-    const a = shuffled(createRng(0x5eed).fork(`${label} ${n}`), list);
-    return a;
-  };
+  const round = (n: number): T[] => shuffled(createRng(0x5eed).fork(`${label} ${n}`), list);
   const n = Math.floor(day / list.length);
   const now = round(n);
   const before = round(n - 1);
-  if (now[0] === before[before.length - 1]) now.push(...now.splice(0, 1));
+  // the first two change places; the last one stays, so the next round can be judged by the plain deal
+  if (now[0] === before[before.length - 1]) now.splice(0, 2, ...now.slice(0, 2).reverse());
   const got = now[((day % list.length) + list.length) % list.length];
   if (got === undefined) throw new Error('daily: nothing to deal');
   return got;
