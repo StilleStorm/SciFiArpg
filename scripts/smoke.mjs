@@ -4059,6 +4059,26 @@ try {
   );
   await shot('14-forty-enemies');
   check('40 enemies on the page for the measurement', perf.enemies >= 40, String(perf.enemies));
+
+  // the closing protocol: a won ticket of some length ends on its poster over the base; the button files it
+  await page.evaluate(() => window.__game.start(7));
+  await sleep(600);
+  await page.evaluate(() => {
+    const s = window.__game.state();
+    s.enemies.length = 0;
+    s.kills = 20;
+    s.dispute = { streak: 0, best: 13, until: 0, total: 19 };
+    s.time += 200;
+    s.victoryAt = s.time;
+  });
+  await page.locator('.closing .cl-go').waitFor({ state: 'visible', timeout: 6000 }).catch(() => undefined);
+  await sleep(900);
+  await shot('15-closing');
+  const closing = await page.evaluate(() => ({ screen: window.__game.screen(), finding: document.querySelector('.closing')?.dataset.finding ?? null, text: document.querySelector('.closing')?.textContent ?? '' }));
+  await page.locator('.closing .cl-go').click({ timeout: 3000 }).catch(() => undefined);
+  await sleep(300);
+  const filed = await page.evaluate(() => document.querySelector('.closing') === null);
+  check('the closing protocol stands over the base with its finding, no key shows, and the button files it', closing.screen === 'baza' && closing.finding === 'bezsporna' && !/screens\./.test(closing.text) && filed, JSON.stringify({ ...closing, filed }));
   if (PERF_MAX !== null) check(`average frame under ${PERF_MAX} ms`, avg <= PERF_MAX, `${avg.toFixed(2)} ms`);
 } catch (e) {
   problems.push(`script: ${e instanceof Error ? e.message : String(e)}`);

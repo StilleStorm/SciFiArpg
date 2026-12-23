@@ -88,7 +88,7 @@ export function movePlayer(s: RunState, bus: Bus, dt: number): void {
       p.moving = true;
       if (Math.abs(dx) > 0.5) p.facing = dx > 0 ? 1 : -1;
       const side = resolveMove(s.page, p, p.r);
-      if (side) {
+      if (side && Math.hypot(p.x - bx, p.y - by) < step * 0.25) { // pressed against the frame; sliding along it is still a walk
         if (s.edgeCooldown <= 0) {
           s.edgeCooldown = EDGE_NOTE_COOLDOWN;
           bus.emit('page:edge', { x: p.x, y: p.y, side });

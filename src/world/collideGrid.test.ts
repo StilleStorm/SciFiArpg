@@ -32,11 +32,13 @@ describe('resolveMove on the collider grid', () => {
     for (const page of pages) {
       for (let i = 0; i < 500; i++) {
         const p = { x: rng.range(page.inset + 40, page.w - page.inset - 40), y: rng.range(page.inset + 40, page.h - page.inset - 40) };
+        if (page.gen >= 2 && !page.zones.some((z) => p.x > z.x && p.x < z.x + z.w && p.y > z.y && p.y < z.y + z.h)) continue; // the void beyond the rooms
         const r = rng.range(10, 40);
         const a = { ...p };
         const b = { ...p };
         resolveMove(page, a, r);
         scan(page, b, r);
+        if (page.gen >= 2 && !page.zones.some((z) => b.x > z.x && b.x < z.x + z.w && b.y > z.y && b.y < z.y + z.h)) continue; // a wall threw it out of the rooms
         expect(Math.hypot(a.x - b.x, a.y - b.y), `page ${page.index} point ${i}`).toBeLessThan(1e-6);
       }
     }

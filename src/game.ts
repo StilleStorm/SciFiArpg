@@ -94,6 +94,9 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
   let pausedByGame = false;
   /** Render clock for the base page (ms): the base does not advance `RunState.time`, which drives the figures' walk cycle in the run. */
   let animMs = 0;
+  /** Where the hero was seen last, and how far the view leans ahead of the walk (world units). */
+  const seenAt = { x: 0, y: 0 };
+  const ahead = { x: 0, y: 0 };
   /** The drawn base page, while the state is in the base (labels, the exit, the header). */
   let baseView: BaseView | null = null;
   /** The camera's page bounds follow the page that is shown (the base page is smaller than the run's pages). */
@@ -234,7 +237,18 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
         if (!s.turning) staticCull.frame(v, s.page);
         views.sync(ents, s.time * 1000, { cull: v });
       }
-      camera.follow(s.player.x, s.player.y, dtSec);
+      // the view leans the way the hero walks (and a little up, from under the form): what is ahead is seen before it speaks
+      const hop = s.phase === 'run' && !s.turning && dtSec > 0;
+      const [px, py] = [s.player.x - seenAt.x, s.player.y - seenAt.y];
+      const far = Math.hypot(px, py);
+      const lean = 1 - Math.exp(-2.2 * dtSec);
+      const walks = hop && far > 0.2 && far < 60;
+      ahead.x += ((walks ? (px / far) * camera.w * 0.1 : 0) - ahead.x) * lean * (walks || !hop ? 1 : 0.35);
+      ahead.y += ((walks ? (py / far) * camera.h * 0.15 : 0) - ahead.y) * lean * (walks || !hop ? 1 : 0.35);
+      seenAt.x = s.player.x;
+      seenAt.y = s.player.y;
+      const lift = !hop ? 0 : s.spor?.prompt ? -0.1 : 0.04; // the replies to a boss lie along the foot: the fight moves up from under them
+      camera.follow(s.player.x + ahead.x, s.player.y + ahead.y - camera.h * lift, dtSec);
       camera.apply();
     },
     onMouse(hold) {

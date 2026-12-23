@@ -80,5 +80,107 @@
         }
       }
     }
+  },
+  "room": {
+    "rownina": {
+      "0": "Łąka do ustalenia",
+      "1": "Horyzont, część pierwsza",
+      "2": "Horyzont, część druga",
+      "3": "Miejsce po drzewie",
+      "4": "Trawa tymczasowa",
+      "5": "Pole widzenia",
+      "6": "Teren bez zastrzeżeń",
+      "7": "Skrót dłuższy"
+    },
+    "przedmiescie": {
+      "0": "Ogródek pokazowy",
+      "1": "Podjazd sąsiada",
+      "2": "Cisza po 22",
+      "3": "Trawnik na niby",
+      "4": "Grill w budowie",
+      "5": "Sąsiad widzi",
+      "6": "Parking gości gości",
+      "7": "Plac zabaw poważnych"
+    },
+    "magazyn": {
+      "0": "Rzeczy bez pary",
+      "1": "Zwroty zwrotów",
+      "2": "Wydania niewydane",
+      "3": "Paczki niczyje",
+      "4": "Ostrożnie, puste",
+      "5": "Góra nie ta",
+      "6": "Ekspres, dział powolny",
+      "7": "Regał zapasowy"
+    },
+    "miasto": {
+      "0": "Rynek wtórny",
+      "1": "Ulica ślepa, lecz czujna",
+      "2": "Plac im. Placu",
+      "3": "Skwer nieodebrany",
+      "4": "Objazd objazdu",
+      "5": "Centrum obok centrum",
+      "6": "Deptak w jedną stronę",
+      "7": "Przejście upartych"
+    },
+    "biuro": {
+      "0": "Narada o naradach",
+      "1": "Kubki podpisane",
+      "2": "Biuro otwarte, zamknięte",
+      "3": "Dział działów",
+      "4": "Gabinet bez osoby",
+      "5": "Poczekalnia właściwa",
+      "6": "Poczekalnia zastępcza",
+      "7": "Cicha praca głośna"
+    },
+    "serwerownia": {
+      "0": "Chmura, parter",
+      "1": "Kopia zapasowa kopii",
+      "2": "Szafa, która wie",
+      "3": "Zimny korytarz",
+      "4": "Ciepły korytarz",
+      "5": "Kabel donikąd",
+      "6": "Dziennik z wczoraj",
+      "7": "Nie wyłączać. Nigdy"
+    },
+    "jaskinia": {
+      "0": "Echo, kopia",
+      "1": "Ciemność standardowa",
+      "2": "Nacieki i przecieki",
+      "3": "Dno pierwsze",
+      "4": "Dno drugie",
+      "5": "Wilgoć bez opłat",
+      "6": "Sala nieoświetlona celowo",
+      "7": "Światło w tunelu, atrapa"
+    },
+    "wyzyna": {
+      "0": "Widok na widok",
+      "1": "Punkt wyższy",
+      "2": "Zbocze odwoławcze",
+      "3": "Przepaść w remoncie",
+      "4": "Szczyt do akceptacji",
+      "5": "Wiatr dyżurny",
+      "6": "Echo nieczynne",
+      "7": "Kamień luzem"
+    },
+    "archiwum": {
+      "0": "Sprawy zamknięte na klucz",
+      "1": "Sprawy otwarte przeciągiem",
+      "2": "Litera Ż",
+      "3": "Akta akt",
+      "4": "Teczki bez zdarzeń",
+      "5": "Zdarzenia bez teczek",
+      "6": "Kurz, oryginał",
+      "7": "Rok, którego nie było"
+    },
+    "centrum": {
+      "0": "Kolejka do kolejki",
+      "1": "Okienko nieczynne",
+      "2": "Okienko czynne, puste",
+      "3": "Numerki do numerków",
+      "4": "Przerwa, część stała",
+      "5": "Hala cierpliwości",
+      "6": "Strefa uśmiechu",
+      "7": "Wyjście, ale nie to"
+    }
   }
 }

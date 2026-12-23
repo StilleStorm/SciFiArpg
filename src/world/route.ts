@@ -20,6 +20,9 @@ interface Grid {
 }
 const grids = new WeakMap<Page, Grid>();
 
+const inRoom = (page: Page, x: number, y: number): boolean =>
+  page.gen < 2 || page.zones.length < 2 || page.zones.some((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
+
 function gridOf(page: Page, r: number): Grid {
   const { key, all } = pageColliders(page);
   const old = grids.get(page);
@@ -32,7 +35,7 @@ function gridOf(page: Page, r: number): Grid {
     for (let x = 0; x < cols; x++) {
       const px = (x + 0.5) * CELL;
       const py = (y + 0.5) * CELL;
-      if (px < lo || py < lo || px > page.w - lo || py > page.h - lo) shut[y * cols + x] = 1;
+      if (px < lo || py < lo || px > page.w - lo || py > page.h - lo || !inRoom(page, px, py)) shut[y * cols + x] = 1;
     }
   }
   for (const c of all) {

@@ -58,6 +58,7 @@ import { bindCampaign, clampPriority, planetDef, clearReopened, cloneCampaign, d
 import { createTitle } from './ui/title';
 import { acceptTicket, leaveBase, STATIONS_IN_ORDER } from './world/base';
 import { createBaseMenu } from './ui/baseMenu';
+import { createClosing } from './ui/closing';
 import { createProtocol } from './ui/protocol';
 import { bindDispute } from './render/dispute';
 import { createExitPointer } from './render/exitPointer';
@@ -666,6 +667,7 @@ bindFx(
 const exitPointer = createExitPointer(() => stage.fx, camera);
 const dispute = bindDispute(bus, { layer: () => stage.fx, camera, views: game.views, getState: () => game.state });
 createProtocol(stage.ui, bus);
+const closing = createClosing(stage.ui, bus);
 bus.on('dodge', () => void (game.state && startDodge(game.state, bus)));
 bus.on('dispute:answer', () => loop.freeze(70)); // the blow of an argument is felt
 bindPageTurn(bus, { stage, camera, views: game.views, getState: () => game.state, bounds });
@@ -731,10 +733,12 @@ bus.on('run:ended', (e) => {
   const s = game.state;
   if (!s || screen !== 'run') return;
   save(settleRun(meta, s, e.outcome)); // Historia entry, the character as it ended, the bookmark torn up
+  const report = e.outcome === 'ukonczono' ? closing.record(s) : null;
   game.stop();
   nextSeed = freshSeed(); // the next ticket is another planet
   const caseClosed = e.outcome === 'ukonczono' && s.plan?.kind === 'final' && s.campaign?.caseClosed === true; // the campaign closed the case (world/campaign.ts settled it first)
   go('baza');
+  report?.(); // the poster of the closed ticket stands over the base and its cards until it is filed
   // the final footnote (STORY 8.4) is printed again on the base it returns to: the run's slip is cleared with the new ticket, and the note
   // is the one the player is meant to read at leisure (its last sentence is the hook for "Sprawę wznowiono")
   if (caseClosed) printNote(t('story.finale.footnote'));

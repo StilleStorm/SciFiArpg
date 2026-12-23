@@ -29,6 +29,7 @@ function run(): RunState {
   s.player.x = 600;
   s.player.y = 800;
   s.page.obstacles.length = 0;
+  s.page.zones = []; // an open field: no void between rooms
   return s;
 }
 

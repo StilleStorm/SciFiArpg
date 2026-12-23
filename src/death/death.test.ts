@@ -52,6 +52,7 @@ describe('Petla', () => {
     const notes: string[] = [];
     bus.on('footnote', (e) => notes.push(e.text));
     const p = s.player;
+    s.page.zones = []; // an open field: no void between the rooms
     p.x = 700;
     p.y = 900;
     p.hp = 0;

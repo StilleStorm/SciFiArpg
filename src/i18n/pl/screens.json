@@ -556,5 +556,35 @@
     "note": "Żądanie zgłasza się przejściem obok przystanku. Pojazdu nie przewidziano.",
     "none": "Nie zarejestrowano przystanków.",
     "go": "Do strony {page}"
+  },
+  "closing": {
+    "head": "Protokół zamknięcia · zgłoszenie nr {number}",
+    "stamp": "ROZPATRZONO",
+    "struck": "Zjawiska skreślone",
+    "answers": "Odpowiedzi na temat",
+    "best": "Najdłuższy ciąg trafnych",
+    "dodged": "Tematy zmienione w porę",
+    "time": "Czas rozpatrzenia",
+    "timeValue": "{min} min {sec} s",
+    "quote": "Do akt włączono wymianę zdań",
+    "go": "Do bazy",
+    "finding": {
+      "bezsporna": {
+        "title": "Racja bezsporna",
+        "lead": "Strona przeciwna odpadła z dyskusji, a następnie z planety. Uwag nie wniesiono, ponieważ nie było komu."
+      },
+      "uzasadniona": {
+        "title": "Racja uzasadniona",
+        "lead": "Argumenty dotyczyły tematu. Komisja nie spotkała się z tym wcześniej i prosi o wyrozumiałość."
+      },
+      "wiekszosciowa": {
+        "title": "Racja większościowa",
+        "lead": "Co drugi argument trafiał w sedno. Pozostałe trafiały w obecnych."
+      },
+      "rozped": {
+        "title": "Racja siłą rozpędu",
+        "lead": "Zjawiska ustąpiły. Przekonane nie zostały, ale o przekonanie nikt nie pytał."
+      }
+    }
   }
 }

@@ -372,3 +372,5 @@ prompt)`. Hits: `hooks.modifyDamage` -> `gate.ts anomaliaHit` (phase 2 x `face.d
 - `systems/dodge.ts`: `player.dodge`, bus `player:dodge|dodged`. `systems/combat.ts`: `e.windup`, `WINDUP_S`, `ENEMY_BLOW`, `standOff`.
 - `render/`: `palette`, `balloon`, `dispute` (ripostes; call `frame()` after `game.render`), `exitPointer` (same). `ui/`: `coverScene`, `baseMenu`,
   `protocol` (the dispute at the foot of a desk screen), `turnNote`, `poster.css` (last import of `main.ts`).
+- `world/route.ts` (`routeTo`, `clearWay`, `alongRoute`; grid cached per page by `pageColliders(page).key`), `render/roomFloor.ts` (`drawRooms`), `ui/closing.ts`
+  (`record(s)` before `game.stop()`, the returned function shows the poster after `go('baza')`).

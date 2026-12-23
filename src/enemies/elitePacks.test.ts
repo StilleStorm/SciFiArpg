@@ -186,6 +186,7 @@ describe('named elites', () => {
   it('carries two or three distinct affixes and a recorded name', () => {
     for (let seed = 1; seed < 12; seed++) {
       const s = run(seed);
+      s.page.zones = []; // an open field
       const e = spawnElite(s, 'powiadomienia', { x: 900, y: 900 }, 'pilny', { makeNamed: true, pack: false });
       expect(e).not.toBeNull();
       if (!e) continue;

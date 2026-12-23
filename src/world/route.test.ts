@@ -24,17 +24,25 @@ describe('the way round things', () => {
   it('has every leg clear of colliders, and a point inside one ends beside it', () => {
     const s = createRun(5, {});
     const a = { x: s.player.x, y: s.player.y };
-    const c = s.page.obstacles.flatMap((o) => o.colliders).find((o) => Math.hypot(o.x - a.x, o.y - a.y) > 700);
-    if (!c) throw new Error('no collider');
+    const last = s.page.zones.find((z) => z.kind === 'route' && z.order === 2);
+    const prop = s.page.obstacles.find((o) => !o.wall && o.colliders.length > 0 && last && o.x > last.x && o.x < last.x + last.w && o.y > last.y && o.y < last.y + last.h);
+    const c = prop?.colliders[0];
+    if (!c) throw new Error('no prop in the third room');
     const way = routeTo(s.page, a, { x: c.x, y: c.y }, 13);
-    let at = a;
-    for (const p of way.slice(1)) {
-      expect(clearWay(s.page, way[0] === p ? a : at === a ? (way[0] ?? a) : at, p, 13)).toBe(true);
-      at = p;
-    }
+    way.reduce((from, to) => {
+      expect(clearWay(s.page, from, to, 13)).toBe(true);
+      return to;
+    }, a);
     const end = { ...(way[way.length - 1] ?? a) };
+    expect(Math.hypot(end.x - c.x, end.y - c.y)).toBeLessThan(c.r + 120);
     const was = { ...end };
     resolveMove(s.page, end, 13);
     expect(Math.hypot(end.x - was.x, end.y - was.y)).toBeLessThan(1);
+  });
+  it('sets down in a room whoever leaps over a wall into the void', () => {
+    const s = createRun(2, {});
+    const p = { x: 2000, y: 200 };
+    resolveMove(s.page, p, 13);
+    expect(s.page.zones.some((z) => p.x > z.x && p.x < z.x + z.w && p.y > z.y && p.y < z.y + z.h)).toBe(true);
   });
 });

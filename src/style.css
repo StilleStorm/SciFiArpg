@@ -195,6 +195,34 @@ button {
   stroke: none;
 }
 
+/* the rooms of a page (render/roomFloor.ts) */
+.room-floor {
+  fill: color-mix(in srgb, var(--ground) 58%, var(--room));
+  stroke: none;
+}
+.room-print {
+  fill: var(--shade);
+  stroke: none;
+  opacity: 0.3;
+}
+.room-name {
+  fill: var(--ink);
+  stroke: none;
+  opacity: 0.2;
+}
+.room-shut {
+  fill: var(--paper-edge);
+  stroke: none;
+}
+:root[data-theme='night'] .room-floor {
+  fill: color-mix(in srgb, var(--ground) 82%, var(--room));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) .room-floor {
+    fill: color-mix(in srgb, var(--ground) 82%, var(--room));
+  }
+}
+
 /* the player's own ground */
 .hero-mark {
   stroke: var(--accent);

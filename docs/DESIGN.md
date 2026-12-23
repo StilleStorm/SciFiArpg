@@ -268,6 +268,12 @@ strike. The first thing the player sees is the game's one joke and its one rule.
 
 ---
 
+### 4.0 Rooms (2026-12-23)
+Each zone of a run page is a room: its own flat floor from the sheet's hues, one of five bold floor prints and its name painted on the floor in Michroma
+(`world.room.<location>.0-7`, dry office humour, at most three lines). Cells outside the rooms are cut out of the paper; whoever leaps there is set
+down in the nearest room. A click walks round things (`world/route.ts`, A* over the colliders); the red arrow follows the same road. The view leans
+ahead of the walk. Encounters: `LEVEL_DENSITY` 2.5, up to three packs a room; common xp and drops are cut to match.
+
 ### 4.1 The base, the tunnel, pause and save (the Diablo structure)
 - **The base is a street** (2026-12-23): the hero lands at the left, six stations stand in one row along the road (tablica, biurko,
   kiosk, paczkomat, urzędnik, przystanki), each with a black name plate, and the road ends in the red corner W DROGĘ at the right. The
@@ -619,6 +625,12 @@ Slots: **broń**, **nakrycie głowy**, **odzież**, **przyrząd** (instrument/tr
 ---
 
 ## 9. Death, economy, narration
+### 9.0 The closing protocol (2026-12-23)
+A won ticket ends on a full-screen poster (`ui/closing.ts`) before the base: the hero large on the colour of the finding, the stamp ROZPATRZONO,
+the finding with its comment (*Racja bezsporna / uzasadniona / większościowa / siłą rozpędu*, by the share of kills that were answers to the point
+and the longest row), five rows of figures, and one exchange from this very run entered into the record. *Do bazy*, Enter, Space or Esc files it.
+A run under a minute or five kills has nothing to report and shows none.
+
 
 ### 9.1 Death: one of three outcomes, chosen at random when you lose all racja
 - **Zgłoszenie.** A ticket form appears: "Twoje zgłoszenie jest dla nas ważne. Szacowany czas

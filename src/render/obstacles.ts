@@ -14,6 +14,7 @@ import { drawStopPost } from './stop';
 import { tween, easeIn } from './tween';
 import { gateFigureAt } from '../world/gate';
 import { hueOf, laySheet, tint } from './palette';
+import { drawRooms } from './roomFloor';
 import { drawWalls } from './walls';
 
 const solid = (node: SVGElement, fill: string): void => {
@@ -731,7 +732,8 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
   // a hit's blot dries into the paper: under the figures and pickups, above the obstacles; a new page starts clean (L1 B7, R15)
   const dried = el('g', { class: 'dried-blots' });
   clearBlots(dried);
-  layer.append(beyond, ground, print, ink, dried);
+  const rooms = drawRooms(page, sheet);
+  layer.append(beyond, ground, ...(rooms ? [rooms] : []), print, ink, dried);
   ink.append(strip, frame2, frame);
   if (floor) ink.append(floor);
 

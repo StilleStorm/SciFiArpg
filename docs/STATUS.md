@@ -25,6 +25,8 @@ The idea was good, the look and the play were not readable, so the jokes were lo
 - **Base**: a street of six stations and a menu along the foot (DESIGN 4.1).
 - **Cover**: a living poster (`ui/coverScene.ts`). **Profile**: photo, name and story at one glance.
 - Walk cycles are swung through (`poseKit.ts walkBetween`), the dodge is a leap, recoils are bigger.
+- **Rooms** with named floors, more encounters, blows that count (`ENEMY_BLOW`), walking round obstacles, the view leaning ahead (DESIGN 4.0).
+- **The closing protocol** after a won ticket (DESIGN 9.0, `ui/closing.ts`).
 - Rollback point: `1f7b8f5` was live before the rework.
 
 ## Where things are (2026-10-31, M5 complete; where it disagrees with the rework above, the rework wins)

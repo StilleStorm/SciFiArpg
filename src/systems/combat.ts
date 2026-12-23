@@ -31,7 +31,7 @@ export const PLAYER_BLOW = 0.8;
 export const WINDUP_S = 0.45;
 export const WINDUP_BOSS_S = 0.6;
 /** A raised blow is seen coming, so the one that lands counts. */
-export const ENEMY_BLOW = 1.7;
+export const ENEMY_BLOW = 2.2;
 /** A fighter's drawing takes this much room round its collision circle: enemies stop this far from the hero, centre to centre `r + r + STAND`. */
 export const STAND = 36;
 export const standOff = (e: Enemy, r: number): number => e.r + r + STAND;

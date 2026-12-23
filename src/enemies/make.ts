@@ -35,6 +35,9 @@ export interface MakeOpts {
   named?: string;
 }
 
+/** An answer to the point fells a common in two or three words, not in one: the claim gets its time to be read. */
+const TOUGH = 1.2;
+
 /** Apply the numbers of (family, tier) to an enemy, keeping the hp fraction. Used at birth and on escalation. */
 export function applyTierStats(e: Enemy, keepFraction: boolean): void {
   const st = scaleStats(tierStats(e.family, e.tier), enemyScaleOf(e));
@@ -51,7 +54,7 @@ export function applyTierStats(e: Enemy, keepFraction: boolean): void {
     const v = DEFECTS[e.defect].vuln;
     resist[v] = (resist[v] ?? 0) - DEFECT_VULN;
   }
-  e.hpMax = Math.max(1, Math.round(st.hp * hpMul));
+  e.hpMax = Math.max(1, Math.round(st.hp * hpMul * TOUGH));
   e.hp = Math.max(1, Math.round(e.hpMax * frac));
   e.speed = st.speed * jitter;
   e.r = Math.round(asm.radius * (elite ? 1.1 : 1));

@@ -47,6 +47,7 @@ function scene(heroId: HeroId, bus: Bus, rankedSkill?: SkillIndex): RunState {
   const s = createRun(SEED, { heroId });
   s.enemies.length = 0;
   s.page.obstacles.length = 0;
+  s.page.zones = []; // an open field: no void between rooms
   s.player.x = 600;
   s.player.y = 800;
   const p = s.player;

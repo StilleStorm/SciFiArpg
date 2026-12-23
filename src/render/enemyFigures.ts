@@ -439,7 +439,7 @@ function strikeBubble(bubble: SVGGElement, animate: boolean): void {
  */
 function eliteCaption(e: Enemy, asm: Assembly, feet: number): SVGTextElement[] {
   // A paper halo under the letters, so a neighbour's figure or bubble in a crowded pack does not eat the word.
-  const style = `${FONT.serif}; fill: var(--ink); stroke: var(--paper); stroke-width: 4; stroke-linejoin: round; paint-order: stroke`;
+  const style = `${FONT.serif}; fill: var(--ink); stroke: var(--sheet); stroke-width: 5; stroke-linejoin: round; paint-order: stroke`;
   const name = rtOf(e).named?.name;
   // the step a two-step claim stands at (dwuetapowy, STORY 8.11) is typed after the first line of the caption, so it reads even
   // while the claim bubble is hushed (a stamp on the page) or another enemy speaks instead
@@ -453,7 +453,7 @@ function eliteCaption(e: Enemy, asm: Assembly, feet: number): SVGTextElement[] {
   const cut = name.indexOf(', ');
   const lines = cut > 0 ? [name.slice(0, cut), name.slice(cut + 2)] : [name];
   const size = [readableUnits(11, 11), readableUnits(11)];
-  const titleStyle = `${FONT.title}; fill: var(--ink); stroke: var(--paper); stroke-width: 4; stroke-linejoin: round; paint-order: stroke`;
+  const titleStyle = `${FONT.title}; fill: var(--ink); stroke: var(--sheet); stroke-width: 5; stroke-linejoin: round; paint-order: stroke`;
   const texts = lines.map((line, i) =>
     el(
       'text',

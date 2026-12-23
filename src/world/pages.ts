@@ -588,6 +588,24 @@ export function atExit(page: Page, pos: Vec): boolean {
  * Push a circle out of obstacles and keep it inside the page walls. Mutates `pos`.
  * Returns the wall that was hit, if any (used for the "margines" note).
  */
+/** Beyond the rooms there is no page: whoever leaps or is thrown over a wall into the void is set down in the nearest room. */
+function backInside(page: Page, pos: Vec, r: number): void {
+  let best: Vec | null = null;
+  let bestD = Infinity;
+  for (const z of page.zones) {
+    if (pos.x >= z.x && pos.x <= z.x + z.w && pos.y >= z.y && pos.y <= z.y + z.h) return;
+    const m = r + 24;
+    const x = Math.max(z.x + m, Math.min(z.x + z.w - m, pos.x));
+    const y = Math.max(z.y + m, Math.min(z.y + z.h - m, pos.y));
+    const d = dist(pos, { x, y });
+    if (d < bestD) [best, bestD] = [{ x, y }, d];
+  }
+  if (best) {
+    pos.x = best.x;
+    pos.y = best.y;
+  }
+}
+
 /** Colliders of a page bucketed in COLLIDE_CELL cells (a page of zones has hundreds); rebuilt when the obstacle list changes. */
 interface CollideGrid {
   obstacles: readonly Obstacle[];
@@ -659,6 +677,7 @@ export function resolveMove(page: Page, pos: Vec, r: number): Side | null {
       }
     }
   }
+  if (page.gen >= 2 && page.zones.length > 1) backInside(page, pos, r);
   let hit: Side | null = null;
   const lo = page.inset + r;
   if (pos.x < lo) {
