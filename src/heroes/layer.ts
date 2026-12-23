@@ -17,6 +17,7 @@ import { createDeathForms, type DeathForms } from '../ui/deathForms';
 import { updatePadCooldowns, setPadHero, syncPads } from '../ui/pads';
 import { createUpdateForm, type UpdateForm } from '../ui/update';
 import { nextId, type RunState } from '../world/run';
+import { referralXp } from '../world/referrals';
 import { takeChosenNote } from './chosen';
 import { heroDef } from './defs';
 import { onPlayerHit } from './quirks';
@@ -127,7 +128,7 @@ export function createHeroLayer(deps: HeroLayerDeps): HeroLayer {
       s.pickups.push(createPickup(nextId(s), ev.x, ev.y, item.number > 0 ? item.number : s.nextItemNumber++, item));
       bus.emit('footnote', { text: t('heroes.copy.killed') });
     }
-    gainXp(s, bus, Math.round(xpForKill(tier) * levelXpMul(s.page.gen, tier))); // a common on a page of zones gives LEVEL_XP_MUL; each level gained emits player:levelup, handled below
+    gainXp(s, bus, Math.round(xpForKill(tier) * levelXpMul(s.page.gen, tier) * referralXp(s))); // a common on a page of zones gives LEVEL_XP_MUL; each level gained emits player:levelup, handled below
   });
 
   // A level up only queues the update (progression/queue.ts): a margin note and the HUD line announce it.

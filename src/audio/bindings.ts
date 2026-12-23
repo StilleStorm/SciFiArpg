@@ -5,6 +5,7 @@
 import type { Bus, GameEvents } from '../core/events';
 import type { Enemy } from '../entities';
 import { heroById, HERO_IDS, type HeroId } from '../heroes/registry';
+import type { DeviceId } from '../world/devices';
 import type { RunState } from '../world/run';
 import { getMix } from './context';
 import { panFor } from './pan';
@@ -37,6 +38,9 @@ export function beastBody(existence: number | undefined): number {
   const e = Math.min(1, Math.max(0.3, existence ?? 1));
   return ((e - 0.3) / 0.7) ** 2 * 0.95 + 0.05;
 }
+
+/** What each office device sounds like. */
+const DEVICE_SOUNDS: Record<DeviceId, SfxName> = { regal: 'shelfFall', numerkomat: 'queueBell', ksero: 'copier', niszczarka: 'shredder', poczta: 'tubePost' };
 
 /** Which law:trigger kinds make a sound, and which. */
 export const LAW_SOUNDS: Record<string, SfxName> = {
@@ -186,6 +190,18 @@ export function bindAudio(bus: Bus, deps: AudioDeps): AudioBindings {
   on('dispute:answer', (e) => play('stamp', placed(e.x, { gain: Math.min(1.25, 0.8 + e.streak * 0.06) })));
   on('dispute:streak', () => play('cardDrawn', { when: 0.12 }));
   on('dispute:miss', () => play('crumple', { gain: 0.4 }));
+  // the office itself (world/devices.ts, world/meeting.ts, combat/instance.ts)
+  on('device:used', (e) => play(DEVICE_SOUNDS[e.kind], placed(e.x)));
+  on('meeting:opened', () => play('crumple', { gain: 0.7 }));
+  on('meeting:point', () => play('gavel'));
+  on('meeting:closed', () => {
+    play('gavel');
+    play('gavel', { when: 0.18 });
+  });
+  on('prize:offered', () => play('inventoryOpen'));
+  on('prize:taken', () => play('stamp'));
+  on('referral:ask', () => play('inventoryOpen'));
+  on('instance:changed', (e) => play(e.up ? 'instanceUp' : 'sentBack', { rate: 0.86 + e.n * 0.1 }));
   on('player:dodge', () => play('paperSlide', { gain: 0.7 }));
   on('player:dodged', () => play('scratches3', { gain: 0.6 }));
   // Spor (DESIGN 5.4): the comment is typed in like a footnote; a right reply is struck through (the stamp sound comes from the

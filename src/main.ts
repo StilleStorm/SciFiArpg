@@ -67,6 +67,10 @@ import { createExitPointer } from './render/exitPointer';
 import { startDodge } from './systems/dodge';
 import { npcAt } from './world/npc';
 import { bindContent } from './world/content';
+import { bindReferrals } from './world/referrals';
+import { bindDevices } from './render/devices';
+import { bindChoices } from './ui/choice';
+import { createOffice } from './ui/office';
 import { bindQuests, cloneQuests, completeQuest, dropQuest, questPlanet, questsOf, takeQuest, visitClerk, questById } from './world/quests';
 import { bindLaws, lawHooks } from './world/laws';
 import { PAGE_H, PAGE_W } from './world/pages';
@@ -689,6 +693,10 @@ bindCampaign(bus, () => game.state);
 // Side tickets count kills, finds and pages of the run proper (world/quests.ts).
 bindQuests(bus, () => game.state);
 bindContent(bus, () => game.state); // teczka taps and page-content redraws (world/content.ts)
+bindReferrals(bus, () => game.state); // what a kill gives under the department the case goes through (world/referrals.ts)
+const devices = bindDevices(bus, { layer: () => stage.fx, camera, getState: () => game.state });
+bindChoices(stage.ui, bus, () => game.state); // three cards: where the case goes, what the narada grants (ui/choice.ts)
+const office = createOffice(hud.el, bus);
 bindStopFx(bus, () => game.state); // a registered stop is drawn again with its pen ring (render/stop.ts)
 // Przystanki (world/stops.ts): registering is saved at once; a tap on a registered stop in a run settles it as Zakończ (the bookmark points at that page).
 bus.on('stop:registered', () => {
@@ -765,6 +773,8 @@ const loop = createLoop({
     game.render(dt);
     posters.frame(screen === 'run' ? game.state : null);
     dispute.frame();
+    devices.frame();
+    office.frame(live() ? game.state : null);
     if (game.state) exitPointer.frame(game.state);
     audio.frame();
     if (live() && game.state) hud.update(game.state);

@@ -47,6 +47,7 @@ import { createAudioHook, type AudioHook } from './audio/hook';
 import type { CampaignView } from './ui/ticketModel';
 import type { PriorityId } from './world/campaign';
 import { createContentHook, type ContentHook } from './world/content';
+import { createOfficeHook, type OfficeHook } from './world/officeHook';
 import { createQuestHook, type QuestHook } from './world/quests';
 import { createStopsHook, type StopsHook } from './world/stops';
 import { gateHolds, installGate, type GateKind } from './world/gate';
@@ -171,6 +172,8 @@ export interface GameHook {
   audio: AudioHook;
   /** Page content (world/content.ts): teczki, seals, events; stamps on the player. */
   content: ContentHook;
+  /** Devices, the narada and the referrals (world/officeHook.ts). */
+  office: OfficeHook;
   /** Side tickets (world/quests.ts): the board's offers, taking, finishing and reporting one. */
   quests: QuestHook;
   /** Przystanki (world/stops.ts, S21a): the registered stops, registering one, standing at the post, travelling from the board. */
@@ -355,6 +358,7 @@ export function installTestHook(deps: HookDeps): void {
     finale: createFinaleHook({ getState: () => game.state, bus: deps.bus, start: (seed, opts) => deps.go('run', seed, opts), step: () => game.update(1 / 60) }),
     audio: createAudioHook(),
     content: createContentHook(() => game.state, deps.bus),
+    office: createOfficeHook(() => game.state, deps.bus),
     quests: createQuestHook(() => game.state, deps.bus),
     stops: createStopsHook(() => game.state, deps.bus, deps.travelToStop),
     gate: {

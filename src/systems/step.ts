@@ -4,6 +4,9 @@ import type { Bus } from '../core/events';
 import { createGrid, type Enemy } from '../entities';
 import { tickBase } from '../world/base';
 import { contentPre, tickContent } from '../world/content';
+import { tickDevices } from '../world/devices';
+import { tickMeeting } from '../world/meeting';
+import { instancePre, tickInstance } from '../combat/instance';
 import { trackEnemies } from '../world/enemyInfo';
 import { lawPre, tickLaw } from '../world/laws';
 import { tickPageTurn } from '../world/pageTurn';
@@ -40,6 +43,7 @@ export function createSim(bus: Bus) {
       trackEnemies(s.enemies);
       const undoContent = contentPre(s); // seals lay their numbers on the step, outside the clause's
       const undoLaw = lawPre(s);
+      const undoInstance = instancePre(s);
       tickStatuses(s.player, dt);
       for (const e of s.enemies) tickStatuses(e, dt);
       tickSpor(s, bus, dt);
@@ -60,8 +64,12 @@ export function createSim(bus: Bus) {
       updateLoot(s, bus, dt);
       flushFinaleNotes(s, bus); // the finale's notes, also after its last body fell
       tickContent(s, bus, dt);
+      tickDevices(s, bus, dt);
+      tickMeeting(s, bus, dt);
+      tickInstance(s, bus, dt);
       tickStops(s, bus);
       trickleSpawn(s, dt);
+      undoInstance();
       undoLaw();
       undoContent();
       // a form, a sheet or a death slip opened inside this step (update form, death): no clause opens a second sheet over it,

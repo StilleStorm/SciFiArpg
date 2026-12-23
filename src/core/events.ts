@@ -155,6 +155,24 @@ export interface GameEvents {
   'content:event': { event: string; id: number; phase: 'active' | 'done' | 'failed'; x: number; y: number };
   /** Page content `id` changed state: its drawing is made again (render/obstacles.ts redrawContent). */
   'content:changed': { id: number };
+  /** An office device started to work (world/devices.ts); 'changed' = its drawing is made again; 'posted' = the pneumatic post carried the hero from x, y to x2, y2. */
+  'device:used': { id: number; kind: 'regal' | 'numerkomat' | 'ksero' | 'niszczarka' | 'poczta'; x: number; y: number };
+  'device:changed': { id: number };
+  'device:posted': { id: number; x: number; y: number; x2: number; y2: number };
+  /** A narada (world/meeting.ts): opened inside a circle, a point of the agenda called, closed; then one of three things is offered and taken. */
+  'meeting:opened': { x: number; y: number; r: number };
+  'meeting:point': { point: number; x: number; y: number };
+  'meeting:closed': { x: number; y: number };
+  /** The table was laid on the page that is already up (test hook). */
+  'meeting:drawn': undefined;
+  'prize:offered': undefined;
+  'prize:taken': undefined;
+  /** The corner asks where the case goes next (world/referrals.ts), and the answer. */
+  'referral:ask': undefined;
+  'referral:picked': { id: string; to: number };
+  /** The row of answers reached another instance or fell from one (combat/instance.ts); an answer heard by the bystanders. */
+  'instance:changed': { n: number; up: boolean };
+  'instance:echo': { x: number; y: number; r: number };
 }
 
 type Args<K extends keyof GameEvents> = GameEvents[K] extends undefined ? [] : [GameEvents[K]];

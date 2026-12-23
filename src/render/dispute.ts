@@ -103,6 +103,15 @@ export function bindDispute(bus: Bus, deps: { layer: () => SVGGElement; camera: 
       ring.style.strokeWidth = String(10 * (1 - q));
     }, { ease: easeOut, done: () => ring.remove() });
   });
+  bus.on('instance:echo', (e) => {
+    // the answer is heard round the room: one thick ring of paper runs out to where it reaches
+    const ring = el('circle', { cx: n2(e.x), cy: n2(e.y), r: 30, class: 'echo-ring', 'stroke-width': 13 });
+    deps.layer().append(ring);
+    tween(300, (q) => {
+      ring.setAttribute('r', n2(30 + (e.r - 30) * q));
+      ring.style.strokeWidth = String(13 * (1 - q));
+    }, { ease: easeOut, done: () => ring.remove() });
+  });
   bus.on('dispute:miss', (e) => {
     const s = deps.getState();
     if (s) marginNote(t(`combat.dispute.miss.${e.type}.${pick.int(0, 4)}`), s.player.x, s.player.y - 78, pick.range(-3, 3), 1500);

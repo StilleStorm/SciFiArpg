@@ -879,6 +879,61 @@ export const RECIPES = {
     { ...click(3400, 0.34, { q: 3, decay: 0.006, role: 'tail' }), repeat: 10, spread: 0.13 },
     { ...click(1300, 0.2, { q: 3, decay: 0.008, role: 'tail' }), repeat: 5, spread: 0.1, delay: 0.02 },
   ], 0.04, 4),
+  // ---------- office devices, the narada, the instances ----------
+  /** A shelf goes over: the creak while it tips, the board on the floor, then the files after it. */
+  shelfFall: combat([
+    { ...noise(420, 0.05, 0.3, { q: 7, pitchDrop: -0.3, attack: 0.01 }), repeat: 4, spread: 0.26 },
+    noise(1500, 0.06, 0.6, { q: 0.8, delay: 0.38 }),
+    thump(66, 0.2, 1.1, { delay: 0.38, pitchDrop: 0.4 }),
+    thump(44, 0.3, 0.7, { delay: 0.385, pitchDrop: 0.1, role: 'sub' }),
+    { ...noise(2400, 0.03, 0.34, { q: 1.4, delay: 0.42, role: 'tail' }), repeat: 11, spread: 0.36 },
+  ], 0.3, 8),
+  /** The number dispenser: paper torn off, and the one-tone bell every queue knows. */
+  queueBell: light([
+    noise(3400, 0.05, 0.3, { q: 1.4, attack: 0.01 }),
+    pluck(784, 0.5, 0.42, { delay: 0.09, bright: 5200 }),
+    pluck(622, 0.7, 0.36, { delay: 0.3, bright: 4600 }),
+  ], 0.3, 6),
+  /** The copier: the lamp travels there and back, a sheet comes out. */
+  copier: light([
+    noise(520, 0.34, 0.26, { q: 3, attack: 0.09, pitchDrop: -0.7, role: 'tail' }),
+    noise(900, 0.3, 0.22, { q: 3, attack: 0.05, pitchDrop: 0.5, delay: 0.36, role: 'tail' }),
+    click(2300, 0.4, { delay: 0.7 }),
+    noise(2700, 0.12, 0.26, { q: 0.9, attack: 0.02, pitchDrop: 0.4, delay: 0.7 }),
+  ], 0.3, 6),
+  /** The shredder: a motor of grains that bites, and strips falling out of it. */
+  shredder: combat([
+    click(2100, 0.4),
+    thump(74, 0.18, 0.8, { pitchDrop: 0.2 }),
+    { ...noise(240, 0.04, 0.5, { q: 2.4, role: 'body' }), repeat: 34, spread: 1.1 },
+    { ...noise(3100, 0.022, 0.3, { q: 2, role: 'tail', delay: 0.05 }), repeat: 40, spread: 1.3 },
+  ], 0.4, 7),
+  /** The pneumatic post: a cough of air, the capsule in the pipe, the flap. */
+  tubePost: light([
+    noise(700, 0.24, 0.42, { q: 1.1, attack: 0.02, pitchDrop: -1.6 }),
+    { ...click(1500, 0.24, { q: 3, decay: 0.008, role: 'tail' }), repeat: 5, spread: 0.2, delay: 0.05 },
+    thump(120, 0.09, 0.5, { delay: 0.27, pitchDrop: 0.3 }),
+    click(2600, 0.36, { delay: 0.28 }),
+  ], 0.2, 6),
+  /** A point of the agenda: the chair raps the table once. */
+  gavel: light([
+    click(1700, 0.42),
+    thump(118, 0.1, 0.75, { pitchDrop: 0.25 }),
+    pluck(196, 0.12, 0.3, { bright: 1800 }),
+  ], 0.15, 6),
+  /** The case goes up an instance: two raps and a bell over them. `rate` rises with the court. */
+  instanceUp: light([
+    thump(110, 0.09, 0.6, { pitchDrop: 0.2 }),
+    thump(140, 0.09, 0.7, { pitchDrop: 0.2, delay: 0.1 }),
+    pluck(587, 0.6, 0.4, { delay: 0.1, bright: 5200 }),
+    pluck(880, 0.7, 0.3, { delay: 0.17, bright: 6000 }),
+  ], 0.2, 6),
+  /** Sent back for reconsideration: the same bell let down, and a page thrown on the pile. */
+  sentBack: light([
+    pluck(440, 0.3, 0.34, { bright: 2600, pitchDrop: 0.2 }),
+    noise(900, 0.12, 0.3, { q: 1, delay: 0.08, pitchDrop: 0.4 }),
+    thump(96, 0.09, 0.5, { delay: 0.1, pitchDrop: 0.3 }),
+  ], 0.2, 5),
 } satisfies Record<string, Recipe>;
 
 // Level calibration (levels.ts) is applied here so the recipes above stay readable.

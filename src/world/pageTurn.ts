@@ -26,6 +26,7 @@ import { gateKey, gateLiftKey, stepGate } from './gate';
 import { canLeave, onPageEntered } from './laws';
 import { atExit } from './pages';
 import { LEVEL_GEN } from '../balance/level';
+import { askReferral, crowdMul, settleReferral } from './referrals';
 import { populateLevel } from './levelSpawn';
 import type { RunState } from './run';
 
@@ -67,7 +68,7 @@ interface Wave {
 export function planWaves(s: RunState): Wave[] {
   const L = s.law;
   const last = s.pageIndex >= s.pageCount - 1;
-  const total = Math.max(2, Math.round((5 + s.pageIndex * 2 + (last ? -1 : 0)) * L.enemyCountMul));
+  const total = Math.max(2, Math.round((5 + s.pageIndex * 2 + (last ? -1 : 0)) * L.enemyCountMul * crowdMul(s)));
   const dominant = s.ticket.family;
   const others = FAMILY_IDS.filter((f) => f !== dominant);
   const mainCount = Math.max(1, Math.round(total * 0.6));
@@ -177,7 +178,10 @@ export function enterPage(s: RunState, bus: Bus, index: number): void {
 /** Per step: populate a fresh page, watch the exit, the kiosk and the end of the run. */
 export function tickPageTurn(s: RunState, bus: Bus): void {
   if (s.turning || s.modal || s.phase === 'base') return; // the base page has its own watch (world/base.ts tickBase)
-  if (s.populate) populatePage(s, bus);
+  if (s.populate) {
+    populatePage(s, bus);
+    settleReferral(s, bus);
+  }
 
   if (s.victoryAt !== null && s.victoryAt >= 0 && s.time >= s.victoryAt) {
     s.victoryAt = -1;
@@ -197,6 +201,7 @@ export function tickPageTurn(s: RunState, bus: Bus): void {
 
   if (!s.page.gate && s.page.exit && s.pageIndex < s.pageCount - 1 && atExit(s.page, s.player)) {
     if (canLeave(s, bus)) {
+      if (askReferral(s, bus, s.pageIndex + 1)) return; // the cards answer: pickReferral turns the page
       s.turning = true;
       s.player.target = null;
       bus.emit('page:turn', { from: s.pageIndex, to: s.pageIndex + 1 });

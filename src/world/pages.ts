@@ -7,6 +7,8 @@ import type { LocationType } from './campaign';
 import { locationSpec, propColliders, propSpec, type PropSpec } from './planets/locations';
 import { LEVEL_GEN } from '../balance/level';
 import { generateLevelPage, sheetZone } from './levelPage';
+import type { Device } from './devices';
+import type { Meeting } from './meeting';
 import type { WallRun, Zone } from './zones';
 import { CONTENT, EVENT_IDS, SEAL_IDS, type EventId, type PageContent } from './contentKinds';
 
@@ -91,6 +93,10 @@ export interface Page {
   gate?: PageGate;
   /** Teczki, pieczęcie and the event of this page (world/contentKinds.ts); placed from the seed, mutated by world/content.ts. Absent on the base page. */
   content?: PageContent[];
+  /** Office devices that take part in a fight (world/devices.ts); absent on the base page. */
+  devices?: Device[];
+  /** The table of a narada (world/meeting.ts). */
+  meeting?: Meeting;
   /** The stop of this page (DESIGN 4.1 Przystanki), set by `installStops` for a campaign ticket; absent on the base page, the finale and plan-less runs. */
   stop?: PageStop;
   /** Layout generation (balance/level.ts): 1 = the old 1200x1600 sheet (boss page, finale, base, tunnel), 2 = zones on a route. */
@@ -447,7 +453,7 @@ const CONTENT_KEEP = 260;
 /** Edge of the paper content keeps off (also clear of the header). */
 const CONTENT_EDGE = 150;
 
-interface ContentSite {
+export interface ContentSite {
   index: number;
   last: boolean;
   obstacles: Obstacle[];

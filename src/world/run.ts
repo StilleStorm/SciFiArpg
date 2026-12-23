@@ -15,6 +15,10 @@ import { finalePage } from './finale';
 import { mixForPlanet, planetDef, type CampaignState, type TicketPlan } from './campaign';
 import type { QuestState } from './quests';
 import type { ActiveBuff } from './contentKinds';
+import { installDevices } from './devices';
+import { installMeetings } from './meeting';
+import type { Offer, Referral } from './referrals';
+import type { Item } from '../items/types';
 
 import type { MissionMix } from '../enemies/families';
 import { applyBookmark, type Bookmark } from '../save/bookmark';
@@ -52,7 +56,7 @@ export interface RunState {
   /** The regulamin's modifiers; neutral values when none is active (world/laws.ts documents each). */
   law: LawFlags;
   /** A sheet that waits for an answer; the simulation is frozen while it is open. */
-  modal: 'cookies' | 'update' | 'code' | null;
+  modal: 'cookies' | 'update' | 'code' | 'skierowanie' | 'nagroda' | null;
   /** The page-turn sweep is running; the simulation is frozen. */
   turning: boolean;
   /** The current page still needs its enemies (set on entry, cleared by populate). */
@@ -92,6 +96,16 @@ export interface RunState {
   stops?: Stops;
   /** The seal stamps on the player now (world/content.ts ticks them; run only, never saved). Absent = none. */
   buffs?: ActiveBuff[];
+  /** The corners ask which department the case goes through (world/referrals.ts); absent on runs made without it (tests). */
+  routing?: true;
+  /** The cards lying on the page now. */
+  offer?: Offer;
+  /** The department chosen for the page it names. */
+  referral?: Referral;
+  /** What the minutes of a narada offer (world/meeting.ts). */
+  prize?: Item[];
+  /** Devices whose note has been printed on this ticket. */
+  devicesTold?: string[];
 }
 
 /** Optional overrides for tests and screenshots; everything else comes from the seed. */
@@ -110,6 +124,8 @@ export interface RunOptions {
   phase?: 'base' | 'run';
   /** Planet, priority and clause from the campaign; the ticket is made from it (ticketForPlan) and the enemies scale with it. */
   plan?: TicketPlan;
+  /** Rooms with devices and meetings, corners with referrals (main.ts turns it on; a bare state in a test has none). */
+  office?: boolean;
 }
 
 export function createRun(seed: number, opts: RunOptions = {}): RunState {
@@ -126,6 +142,10 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
   const pages = final ? [finalePage(seed)] : generateRunPages(rng, ticket.pageCount, plan ? planetDef(plan.planet).locations : undefined, plan ? planetDef(plan.planet).locationSplit : undefined);
   if (plan) applyPlanetGates(pages, planetDef(plan.planet).gates);
   if (ticketHasStops(plan)) installStops(pages, rng); // after the gates: the post keeps clear of a barrier (world/stops.ts)
+  if (opts.office && !final) {
+    installMeetings(pages, rng);
+    installDevices(pages, rng);
+  }
   const runPage = pages[0] ?? generateRunPages(rng, 1)[0];
   if (!runPage) throw new Error('no page');
   const phase = opts.phase ?? 'run';
@@ -161,6 +181,7 @@ export function createRun(seed: number, opts: RunOptions = {}): RunState {
     summons: [],
     zones: [],
     phase,
+    ...(opts.office && !final ? { routing: true as const } : {}),
     ...(plan ? { plan: { ...plan, lawId: ticket.lawId }, mix: mixForPlanet(plan.planet) } : {}),
   };
   if (phase === 'base') {

@@ -1302,3 +1302,121 @@
     display: none;
   }
 }
+
+/* office devices, the narada */
+.dv-body,
+.device-fx {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dv-rim {
+  fill: var(--sheet);
+  stroke: var(--sheet);
+  stroke-width: 13;
+}
+.dv-stand {
+  fill: var(--shade);
+  stroke: var(--sheet);
+  stroke-width: 4;
+  stroke-dasharray: 11 8;
+}
+.dv-shade {
+  fill: var(--shade);
+  stroke: none;
+}
+.dv-digits {
+  font-family: var(--mono);
+  font-weight: 700;
+  fill: var(--sheet);
+  stroke: none;
+}
+.dv-plate rect {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 2.5;
+}
+.dv-plate text {
+  fill: var(--sheet);
+  stroke: none;
+}
+.dv-name {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.dv-hint {
+  font-family: var(--serif);
+  font-style: italic;
+}
+.device.used .dv-body {
+  opacity: 0.62;
+}
+.device.used .dv-plate text {
+  opacity: 0.7;
+}
+.dv-thud {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.dv-light {
+  fill: #fffdf4;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.dv-arm {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-width: 9;
+  stroke-dasharray: 70 44;
+  vector-effect: non-scaling-stroke;
+}
+.dv-ticket path {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 2.6;
+}
+.dv-ticket text {
+  font-family: var(--mono);
+  font-weight: 700;
+  fill: var(--ink);
+  stroke: none;
+}
+.dv-capsule path {
+  fill: #c2a06f;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.mt-line {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-width: 5;
+  stroke-dasharray: 16 14;
+}
+.mt-tape {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-width: 15;
+}
+.mt-tape.edge {
+  stroke: var(--ink);
+  stroke-width: 21;
+}
+.mt-tape.red {
+  stroke: var(--accent);
+  stroke-dasharray: 24 24;
+}
+.mt-close {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 15;
+  stroke-dasharray: 24 24;
+}
+
+.echo-ring {
+  fill: none;
+  stroke: var(--sheet);
+}

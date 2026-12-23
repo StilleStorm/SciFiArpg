@@ -182,5 +182,122 @@
       "6": "Strefa uśmiechu",
       "7": "Wyjście, ale nie to"
     }
+  },
+  "device": {
+    "used": "wykorzystano",
+    "regal": {
+      "name": "Regał",
+      "hint": "przewraca się na wrogów",
+      "stamp": "ZARCHIWIZOWANO",
+      "note": "Regał przewrócił się zgodnie z instrukcją. Instrukcja leżała na najwyższej półce."
+    },
+    "numerkomat": {
+      "name": "Numerkomat",
+      "hint": "ustawia wrogów w kolejkę",
+      "stamp": "NASTĘPNY PROSZĘ",
+      "note": "Pobrano numerki. Kolejka jest sprawiedliwa: wszyscy czekają w niej tak samo niepotrzebnie."
+    },
+    "ksero": {
+      "name": "Kserokopiarka",
+      "hint": "wydaje dwie kopie bohatera",
+      "stamp": "ZA ZGODNOŚĆ",
+      "note": "Kopie są zgodne z oryginałem. Oryginał poproszono o potwierdzenie, że jest zgodny z kopiami."
+    },
+    "niszczarka": {
+      "name": "Niszczarka",
+      "hint": "wciąga wszystkich w pobliżu",
+      "stamp": "ZNISZCZONO",
+      "note": "Niszczarka przyjmuje dokumenty, osoby trzecie i zdania odrębne. Paragonów nie wydaje."
+    },
+    "poczta": {
+      "name": "Poczta pneumatyczna",
+      "hint": "przenosi na drugi koniec",
+      "stamp": "DORĘCZONO",
+      "note": "Zgłaszającego nadano jako przesyłkę poleconą. Odbiór pokwitował sam, z braku innych świadków."
+    }
+  },
+  "meeting": {
+    "name": "Narada",
+    "hint": "podejdź, żeby otworzyć obrady",
+    "over": "obrady zakończono",
+    "stamp": "UCHWALONO",
+    "note": "Na czas obrad salę zamyka się taśmą. Obrady trwają, dopóki ktoś jest innego zdania.",
+    "agenda": "Porządek obrad",
+    "point": {
+      "1": "sprawy bieżące",
+      "2": "sprawy zaległe",
+      "3": "wolne wnioski"
+    },
+    "prizeTitle": "Protokół z narady",
+    "prizeLead": "Uchwalono przyznać jedną rzecz. O pozostałych dwóch uchwalono milczeć.",
+    "prizeStamp": "PRZYZNANO",
+    "worn": "Teraz: {name}, {stats}",
+    "bare": "Teraz w tym miejscu nic nie ma."
+  },
+  "referral": {
+    "title": "Dokąd skierować sprawę?",
+    "lead": "Wydział wybiera strona. Skutki również.",
+    "titleBoss": "Ostatni przystanek",
+    "leadBoss": "Za tymi drzwiami ktoś ma inne zdanie na każdy temat.",
+    "stamp": "SKIEROWANO",
+    "risk": {
+      "0": "odpoczynek",
+      "1": "coś za coś",
+      "2": "ryzyko"
+    },
+    "stolowka": {
+      "name": "Stołówka",
+      "plus": "Racja do pełna i jedno potwierdzenie na wynos.",
+      "minus": "Teczek przy posiłku nie wydaje się.",
+      "note": "Wydano posiłek regeneracyjny. Regeneracja nastąpiła w terminie, posiłek nieco później."
+    },
+    "skrot": {
+      "name": "Skrót służbowy",
+      "plus": "O połowę mniej przeciwników.",
+      "minus": "Mniej spraw, a więc i mniej reputacji.",
+      "note": "Skrót okazał się krótszy. Urząd ustala, jak mogło do tego dojść."
+    },
+    "zaopatrzenie": {
+      "name": "Zaopatrzenie",
+      "plus": "Cztery urządzenia więcej na stronie.",
+      "minus": "Teczek nie ma. Są w zamówieniu.",
+      "note": "Sprzęt wydano za pokwitowaniem. Pokwitowanie wydano za sprzętem."
+    },
+    "szkolenie": {
+      "name": "Sala szkoleń",
+      "plus": "Dwie pieczęcie od razu, na półtorej minuty.",
+      "minus": "Przeciwników przyszło na szkolenie więcej.",
+      "note": "Szkolenie ukończono z wynikiem pozytywnym. Wynik ustalono przed szkoleniem."
+    },
+    "tajna": {
+      "name": "Kancelaria tajna",
+      "plus": "Trzy teczki więcej.",
+      "minus": "Pilnuje ich o jedną trzecią więcej przeciwników.",
+      "note": "Dokumenty tajne leżą na widoku. Tam nikt ich nie szuka."
+    },
+    "kasa": {
+      "name": "Kasa",
+      "plus": "Każdy pokonany dopłaca dwie gwiazdki.",
+      "minus": "Opłata z góry: jedna piąta racji.",
+      "note": "Kasa pobrała opłatę za możliwość zarobku. Paragon jest płatny osobno."
+    },
+    "narada": {
+      "name": "Sala narad",
+      "plus": "Po naradzie jedna z trzech rzeczy do wyboru.",
+      "minus": "Przed trzecim punktem nikt nie wychodzi.",
+      "note": "Na tej stronie odbędzie się narada. Jej przebieg ustalono, brakuje jeszcze uczestników."
+    },
+    "kontrola": {
+      "name": "Wydział kontroli",
+      "plus": "Dwa pewne przedmioty, co najmniej nietypowe.",
+      "minus": "Mają je dwaj kontrolerzy. Oddają niechętnie.",
+      "note": "Kontrolerzy są już na miejscu. Sprawdzają, czy są na miejscu."
+    },
+    "zaleglosci": {
+      "name": "Dział zaległości",
+      "plus": "Reputacja i łup większe o ponad połowę.",
+      "minus": "Zaległości także.",
+      "note": "W dziale zaległości przybyło spraw. Dział uznaje to za dowód, że pracuje."
+    }
   }
 }

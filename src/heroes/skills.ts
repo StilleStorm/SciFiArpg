@@ -4,6 +4,7 @@
  * happened, no cooldown.
  */
 import { isSilenced, isStunned } from '../combat/status';
+import { instanceOf, LAST_CD } from '../combat/instance';
 import { ANSWERED_CD, besideThePoint, MISS_CD_MAX, MISS_CD_SHARE, PAD_TYPE, ripostable, riposte } from '../combat/dispute';
 import type { Bus } from '../core/events';
 import { t } from '../i18n';
@@ -84,7 +85,7 @@ function cast(s: RunState, bus: Bus, skill: SkillIndex, slot: PadSlot, free: boo
   if (did === false && !target) return false;
   if (patch?.cost) s.player.hp = Math.max(Math.min(1, s.player.hp), s.player.hp - patch.cost); // the price of the paragraph, never fatal
   if (!free) {
-    const total = target ? ANSWERED_CD : Math.min(MISS_CD_MAX, cooldownOf(s, skill, sk.cooldown) * MISS_CD_SHARE);
+    const total = target ? (instanceOf(s) >= 5 ? LAST_CD : ANSWERED_CD) : Math.min(MISS_CD_MAX, cooldownOf(s, skill, sk.cooldown) * MISS_CD_SHARE);
     if (!target) besideThePoint(s, bus, type);
     s.hero.cd[skill] = total;
     s.hero.cdTotal[skill] = total;

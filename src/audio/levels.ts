@@ -99,4 +99,12 @@ export const TRIMS: Record<string, number> = {
   starsPickup: 1,
   eliteNamed: 0.8,
   eliteSlain: 0.8,
+  shelfFall: 0.76,
+  queueBell: 0.5,
+  copier: 0.62,
+  shredder: 0.83,
+  tubePost: 0.46,
+  gavel: 1.4,
+  instanceUp: 0.48,
+  sentBack: 0.36,
 };

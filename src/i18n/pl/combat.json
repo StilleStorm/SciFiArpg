@@ -114,5 +114,28 @@
       "4": "Świadków nie wezwano. Przyszli sami.",
       "5": "Przypomina się, że zjawisko zawsze mówi ostatnie. Na razie."
     }
+  },
+  "instance": {
+    "next": "{perk} · do następnej: {n}",
+    "1": {
+      "name": "I instancja",
+      "perk": "szybszy krok"
+    },
+    "2": {
+      "name": "II instancja",
+      "perk": "ripostę słyszą sąsiedzi"
+    },
+    "3": {
+      "name": "Sąd Najwyższy",
+      "perk": "cięższe argumenty"
+    },
+    "4": {
+      "name": "Trybunał",
+      "perk": "riposta zwraca rację"
+    },
+    "5": {
+      "name": "Ostatnia instancja",
+      "perk": "odwołanie nie przysługuje"
+    }
   }
 }

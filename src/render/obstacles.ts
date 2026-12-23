@@ -16,6 +16,7 @@ import { gateFigureAt } from '../world/gate';
 import { hueOf, laySheet, tint } from './palette';
 import { drawRooms } from './roomFloor';
 import { drawWalls } from './walls';
+import { officeOf } from './devices';
 
 const solid = (node: SVGElement, fill: string): void => {
   node.style.fill = fill;
@@ -782,6 +783,7 @@ export function drawPage(layer: SVGGElement, page: Page, header?: PageHeader): S
     }
   }
   for (const c of page.content ?? []) ink.append(drawContentItem(c));
+  ink.append(...officeOf(page)); // devices and the table of a narada (render/devices.ts)
   if (page.stop) ink.append(drawStopPost(page.stop)); // the przystanek (world/stops.ts), under the exit and the header
   if (page.exit) ink.append(drawExit(page, page.exit, page.index * 977 + 13));
   if (header) ink.append(drawHeader(page, header));

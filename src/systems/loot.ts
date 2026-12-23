@@ -16,6 +16,7 @@ import { uniqueNote } from '../items/uniques';
 import { rollPotwierdzenie, takePotwierdzenie, tickRecovery } from './recovery';
 import type { DropSource, Item, ItemTier } from '../items/types';
 import { nextId, type RunState } from '../world/run';
+import { referralLoot } from '../world/referrals';
 import { isRetired } from '../enemies/anomalia/state';
 import { finalUnique } from '../world/finale';
 import { CAMPAIGN_LAST, PLANET_COUNT, planetDef, type PriorityId } from '../world/campaign';
@@ -110,7 +111,7 @@ export function dropLoot(s: RunState, x: number, y: number, source: LootRank, bu
   const rank = itemSource(source);
   const rng = s.rngs.loot;
   const law = s.law;
-  const mul = law.lootMul * levelDropMul(s.page.gen, source); // a common on a page of zones: LEVEL_DROP_MUL
+  const mul = law.lootMul * referralLoot(s) * levelDropMul(s.page.gen, source); // a common on a page of zones: LEVEL_DROP_MUL
   const priority = priorityOf(s);
   const level = dropLevel(s, rank === 'boss');
   let items = table.guaranteed;

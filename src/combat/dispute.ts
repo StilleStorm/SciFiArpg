@@ -12,6 +12,7 @@ import type { PadSlot } from '../heroes/defs';
 import { applyDamage } from '../systems/combat';
 import type { RunState } from '../world/run';
 import { isRebuttal } from './claims';
+import { instanceAnswer, sentBack } from './instance';
 import type { DamageType } from './damage';
 import { applyStatus } from './status';
 
@@ -44,6 +45,9 @@ export interface DisputeState {
   until: number;
   /** All answers of the run. */
   total: number;
+  /** The instance announced last and the highest reached (combat/instance.ts). */
+  instance?: number;
+  top?: number;
 }
 
 export function disputeOf(s: RunState): DisputeState {
@@ -85,13 +89,14 @@ export function riposte(s: RunState, bus: Bus, e: Enemy, type: DamageType): void
   bus.emit('dispute:answer', { id: e.id, x: e.x, y: e.y, r: e.r, textKey, type, streak: row.streak, boss: e.boss === true });
   if (!e.boss) applyStatus(e, 'zablokowany', STAGGER_S, null);
   applyDamage(s, bus, e, Math.max(1, Math.round(amount)), false, type);
+  instanceAnswer(s, bus, e, amount);
   if (STREAK_MARKS.includes(row.streak)) bus.emit('dispute:streak', { n: row.streak });
 }
 
-/** A pad was fired and no claim was answered: the row ends. */
+/** A pad was fired and no claim was answered: the case goes one instance back. */
 export function besideThePoint(s: RunState, bus: Bus, type: DamageType): void {
   const row = disputeOf(s);
-  row.streak = 0;
-  row.until = 0;
+  row.streak = sentBack(row.streak);
+  row.until = row.streak > 0 ? s.time + STREAK_S : 0;
   if (s.enemies.some((e) => e.claim && e.claim.struck !== true && Math.hypot(e.x - s.player.x, e.y - s.player.y) < RIPOSTE_RANGE)) bus.emit('dispute:miss', { type });
 }

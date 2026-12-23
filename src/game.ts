@@ -158,7 +158,7 @@ export function createGame(stage: Stage, bus: Bus, camera: Camera, input: Input,
       views.sync(collect(s), s.time * 1000, { drawIn: false }); // they were on the page all along: no drawing in again
     },
     start(seed, opts) {
-      const s = createRun(seed, opts);
+      const s = createRun(seed, { office: true, ...opts });
       pausedByGame = false;
       state = s;
       hero.onStart(s);
