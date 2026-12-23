@@ -619,6 +619,12 @@ function collideGrid(page: Page): CollideGrid {
   return made;
 }
 
+/** Every collider of the page; `key` is a new object whenever they change (world/route.ts keeps its grid by it). */
+export function pageColliders(page: Page): { key: object; all: readonly Circle[] } {
+  const g = collideGrid(page);
+  return { key: g, all: g.all };
+}
+
 /** Indices (in page order) of the colliders that may touch a body of radius `r` at `pos`. */
 function nearColliders(g: CollideGrid, pos: Vec, r: number, out: number[]): number[] {
   out.length = 0;

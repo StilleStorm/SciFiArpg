@@ -2,6 +2,7 @@
  * The way out: while nothing disputes the hero's case and the folded corner is off the screen, a red arrow stands at the edge of the
  * screen in its direction. It steps aside for the pads and the notes like any other print, and leaves when a phenomenon comes near.
  */
+import { alongRoute, routeTo } from '../world/route';
 import type { RunState } from '../world/run';
 import { type Camera, freeViewRect, keepOutBlocks } from './camera';
 import { avoidBoxes } from './keepOut';
@@ -10,6 +11,9 @@ import { el, n2 } from './svg';
 /** No arrow with a phenomenon nearer than this (world units): first the argument, then the road. */
 export const CALM_DIST = 360;
 const R = 24;
+/** How far along the road the arrow looks (world units), and a distance surely off any screen. */
+const LOOK_AHEAD = 260;
+const FAR = 4000;
 /** The corner counts as on the screen this far past its edge. */
 const SEEN = 70;
 
@@ -31,6 +35,9 @@ export function createExitPointer(layer: () => SVGGElement, camera: Camera): { f
   let g: SVGGElement | null = null;
   let arrow: SVGGElement | null = null;
   let on = false;
+  let page: object | null = null;
+  let asked = 0;
+  let ahead = { x: 0, y: 0 };
   const show = (v: boolean): void => {
     if (v === on) return;
     on = v;
@@ -44,7 +51,16 @@ export function createExitPointer(layer: () => SVGGElement, camera: Camera): { f
         show(false);
         return;
       }
-      const at = pointerAt(freeViewRect(camera), exit);
+      const view = freeViewRect(camera);
+      const seen = pointerAt(view, exit) === null;
+      // the arrow shows the road, not the bird's way: through the doors, a good step ahead (thought over twice a second)
+      if (!seen && (s.page !== page || Math.abs(s.time - asked) > 0.5)) {
+        page = s.page;
+        asked = s.time;
+        ahead = alongRoute(p, routeTo(s.page, p, exit, p.r), LOOK_AHEAD);
+      }
+      const k = FAR / Math.max(1, Math.hypot(ahead.x - p.x, ahead.y - p.y));
+      const at = seen ? null : pointerAt(view, { x: p.x + (ahead.x - p.x) * k, y: p.y + (ahead.y - p.y) * k });
       if (!at) {
         show(false);
         return;
