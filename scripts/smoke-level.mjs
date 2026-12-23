@@ -103,9 +103,14 @@ function viewNow() {
     if (d > 1400) hidden ? farHidden++ : farShown++;
     else if (d < 200) hidden ? nearHidden++ : nearShown++;
   }
+  // this leg walks a second at a time and gives the camera two frames for it, so it lags: until the hero is in the picture, what stands by them is off the view
+  const m = document.querySelector('#world').getScreenCTM();
+  const hx = m.a * s.player.x + m.e;
+  const hy = m.d * s.player.y + m.f;
+  const heroSeen = hx > 0 && hy > 0 && hx < innerWidth && hy < innerHeight;
   const plan = document.querySelector('.page-plan');
   const hatched = plan ? plan.querySelectorAll('.plan-zone.seen').length : -1;
-  return { farHidden, farShown, nearShown, nearHidden, hatched, planShown: !!plan && !plan.classList.contains('hidden') };
+  return { farHidden, farShown, nearShown, nearHidden, heroSeen, hatched, planShown: !!plan && !plan.classList.contains('hidden') };
 }
 
 export async function levelLeg({ browser, BASE, UA, check, problems, sleep }) {
@@ -197,7 +202,7 @@ export async function levelLeg({ browser, BASE, UA, check, problems, sleep }) {
     const last = log.at(-1) ?? {};
     const maxHatched = Math.max(...log.map((r) => r.hatchedAfter));
     check('LEVEL: the page plan is shown and colours the zones the hero walked into', log.some((r) => r.planShown) && hatched0 >= 1 && maxHatched >= hatched0 + 2, JSON.stringify({ hatched0, maxHatched }));
-    check('LEVEL: figures off the view are culled, figures by the hero are drawn', log.some((r) => r.farHidden > 0) && log.every((r) => r.farShown === 0) && log.every((r) => r.nearHidden === 0), JSON.stringify(log.map((r) => [r.farHidden, r.farShown, r.nearShown, r.nearHidden])).slice(0, 600));
+    check('LEVEL: figures off the view are culled, figures by the hero are drawn', log.some((r) => r.farHidden > 0) && log.every((r) => r.farShown === 0) && log.every((r) => r.nearHidden === 0 || !r.heroSeen), JSON.stringify(log.map((r) => [r.farHidden, r.farShown, r.nearShown, r.nearHidden, r.heroSeen])).slice(0, 900));
     check('LEVEL: the route reaches the exit and the page turns', last.page === 1 || last.turning === true, JSON.stringify(last).slice(0, 300));
 
     // an old-style bookmark (no `gen`, from the 1200x1600 pages) resumes at the entrance of the same page index on the new layout
